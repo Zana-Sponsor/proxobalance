@@ -62,13 +62,16 @@
     if (scrollTop() > 0 || blocked(e.target) || !canRefresh()) return;
     page = activePage(); if (!page) return;
     startY = e.touches[0].clientY; startX = e.touches[0].clientX; dy = 0; tracking = true; pulling = false;
+    // The move listener that may hold the page still exists only while a pull can start (the
+    // screen is at its very top). Everywhere else scrolling never waits for script.
+    document.addEventListener('touchmove', onMove, { passive: false });
   }, { passive: true });
 
-  document.addEventListener('touchmove', function(e){
+  function onMove(e){
     if (!tracking || busy) return;
     var t = e.touches[0], ddy = t.clientY - startY, ddx = t.clientX - startX;
     if (!pulling){
-      if (Math.abs(ddx) > Math.abs(ddy) || ddy < -6){ tracking = false; return; }        // sideways / scrolling up: not ours
+      if (Math.abs(ddx) > Math.abs(ddy) || ddy < -6){ tracking = false; document.removeEventListener('touchmove', onMove, { passive: false }); return; }        // sideways / scrolling up: not ours
       if (ddy < 10) return;
       if (scrollTop() > 0){ tracking = false; return; }
       pulling = true; build();
@@ -83,9 +86,10 @@
     setText(dy >= THRESHOLD ? 'ئازادی بکە بۆ نوێکردنەوە' : 'ڕایبکێشە بۆ نوێکردنەوە');
     var arrow = ptr.querySelector('.px-ptr-arrow');
     if (arrow) arrow.style.transform = 'rotate(' + Math.round(Math.min(1, dy / THRESHOLD) * 270) + 'deg)';
-  }, { passive: false });
+  }
 
   function release(){
+    document.removeEventListener('touchmove', onMove, { passive: false });
     if (!tracking && !pulling) return;
     tracking = false;
     if (!pulling) return;

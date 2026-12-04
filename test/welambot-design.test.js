@@ -67,3 +67,40 @@ test('deleting or cancelling asks with Welambot\'s confirm panel, not the browse
   assert.match(balance, /await wbConfirm\(\{title:'هەڵوەشاندنەوەی داواکاری'/);
   assert.match(app, /wbConfirm\(\{ title:'داواکارییەکە هەڵدەوەشێنیتەوە؟'/);
 });
+
+test('«پوختەی نرخ»: rows of 14/16 and the total in a tinted box at 24/34, the same on the order, its confirmation and its screen', () => {
+  assert.match(theme, /#xcBreakdown \.xc-sum-result \{\n\s*margin: 12px 0 0 !important; padding: 4px 16px !important;[^}]*background: var\(--c-tint\) !important;/);
+  assert.match(theme, /#xcBreakdown \.xc-sum-result > \.xc-sum-row :is\(\.v, \.total-value, #payoutDisplay, #totalDisplay\) \{\n\s*color: var\(--c-accent-text\) !important; font-size: 24px !important; line-height: 34px !important;/);
+  assert.match(theme, /#confirmSheet \.cf-rows \.confirm-row\.is-result \.confirm-row-value \{ color: var\(--c-accent-text\) !important; font-size: 24px !important; line-height: 34px !important; \}/);
+  assert.match(theme, /\.tf-flow \.tf-price-total \.tf-price-v \{ color: var\(--c-accent-text\) !important; font-size: 24px !important; line-height: 34px !important; \}/);
+  // one spacing rhythm
+  assert.match(theme, /:root \{ --sp-card: 16px; --sp-gap: 12px; --sp-section: 24px; \}/);
+});
+
+test('speed: every start request leaves at once, the orders and ratings in one trip, the last list shown at once', () => {
+  const start = app.slice(app.indexOf('async function startApp(user){'), app.indexOf('async function logout(){'));
+  assert.ok(start.indexOf('loadHistory()') < start.indexOf('ensureExProfile(user)'), 'data before the profile wait');
+  assert.match(start, /const \[profile,deletionState\]=await Promise\.all\(\[ensureExProfile\(user\),checkAccountDeletion\(\)\]\);/);
+  assert.match(start, /pxShowCachedOrders\(\);/);
+  assert.match(app, /const \[orders,feedback\]=await Promise\.all\(\[/);
+  assert.match(app, /pxCacheWrite\('orders',rows\);/);
+  // signing out removes the saved list
+  assert.match(app, /async function logout\(\)\{\n  pxCacheClear\(\);/);
+  assert.match(app, /if\(_event==='SIGNED_OUT'\)\{\n\s*pxCacheClear\(\);/);
+  // the page draws without waiting for the database script; the connection opens early; no unused PDF libraries
+  assert.match(html, /<script defer src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/);
+  assert.match(html, /<link rel="preconnect" href="https:\/\/pycxuugoblkslvwebxuu\.supabase\.co" crossorigin>/);
+  assert.doesNotMatch(html, /<script[^>]*src="[^"]*(?:html2canvas|jspdf)/);
+});
+
+test('scrolling: smooth inside a screen, under the app bar, and never waiting for the pull-to-refresh script mid-page', () => {
+  assert.match(theme, /html:has\(#mainApp\) \{ scroll-behavior: smooth; scroll-padding-top: calc\(72px \+ env\(safe-area-inset-top, 0px\)\);/);
+  assert.match(theme, /\.tx-item \{ content-visibility: auto; contain-intrinsic-size: auto 148px; \}/);
+  const ui = read('../assets/js/proxo-ui-v2.js');
+  // the blocking move listener exists only while a pull can start
+  assert.doesNotMatch(ui, /document\.addEventListener\('touchmove', function/);
+  assert.match(ui, /document\.addEventListener\('touchmove', onMove, \{ passive: false \}\);\n\s*\}, \{ passive: true \}\);/);
+  assert.match(ui, /function release\(\)\{\n\s*document\.removeEventListener\('touchmove', onMove, \{ passive: false \}\);/);
+  // a form that cannot be sent brings its first error into view
+  assert.match(app, /scrollIntoView\(\{ behavior:calm\?'auto':'smooth', block:'center' \}\)/);
+});

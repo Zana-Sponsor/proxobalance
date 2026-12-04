@@ -22,7 +22,7 @@ test('the customer app has no identity verification any more: no screen, no gate
   assert.doesNotMatch(app, /verify:'pageVerify'/);
   assert.equal(existsSync(new URL('../assets/css/kyc-screen.css', import.meta.url)), false);
   // the database rule that blocked new orders goes with the screen
-  const gate = read('../supabase/migrations/20261204120000_remove_customer_kyc_gate.sql');
+  const gate = read('../supabase/migrations/20261204114315_remove_customer_kyc_gate.sql');
   assert.match(gate, /drop trigger if exists trg_ex_orders_zz_kyc_gate on public\.ex_orders/);
   assert.match(gate, /create or replace function public\.ex_kyc_exchange_blocked\(p_user_id uuid\)[\s\S]*?select false;/);
 });

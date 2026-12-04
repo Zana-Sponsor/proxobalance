@@ -1374,10 +1374,18 @@ async function startApp(user){
   curUser=user;
   if(typeof resetCustomerConveniences==='function')resetCustomerConveniences();
   flushQueuedErrorLogs();
-  curProfile=await ensureExProfile(user);
-  if(curProfile?.is_banned){ pxBootEnd(); showBannedScreen(curProfile); return; }
+  // The orders this device saw last time show at once; the fresh list replaces them.
+  pxShowCachedOrders();
+  // Every request the app needs leaves now, together: the server is far away (each trip
+  // costs a few hundred ms from Iraq), so nothing waits for the request before it.
+  const configReady=Promise.all([loadWallets(),loadRates(),
+    ...(typeof loadCustomerConveniences==='function'?[loadCustomerConveniences()]:[])]);
+  const dataReady=Promise.all([loadHistory(),loadNotifications()]);
+  pxBalanceLoad();                                   // the sidebar shows the balance from the start
   // asked to delete the account: a new sign-in reactivates it, an older session is signed out
-  const deletionState=await checkAccountDeletion();
+  const [profile,deletionState]=await Promise.all([ensureExProfile(user),checkAccountDeletion()]);
+  curProfile=profile;
+  if(curProfile?.is_banned){ pxBootEnd(); showBannedScreen(curProfile); return; }
   if(deletionState==='pending') return;
   document.getElementById('authWrap').style.display='none';
   document.getElementById('mainApp').style.display='block';
@@ -1387,7 +1395,6 @@ async function startApp(user){
   applyProfileToUI();
   fillProfileForm();
   try{ renderDashboard(); }catch(_){}
-  pxBalanceLoad();                                   // the sidebar shows the balance from the start
   document.getElementById('adminBtn').style.display=curProfile?.is_admin?'flex':'none';
   if(curProfile?.phone){
     const _ph=document.getElementById('userPhone');
@@ -1404,8 +1411,7 @@ async function startApp(user){
   if(typeof window.__dismissAppSplash==='function') window.__dismissAppSplash();
   refreshFormHints();
   clearInterval(_proofTimer);                  // the public feed is gone from the signed-in app
-  await Promise.all([loadWallets(),loadRates(),
-    ...(typeof loadCustomerConveniences==='function'?[loadCustomerConveniences()]:[])]);
+  await configReady;
   pickInitialWallets();
   refreshTrigger('from');
   refreshTrigger('receiveVia');
@@ -1414,7 +1420,7 @@ async function startApp(user){
   if(typeof renderSavedRecipients==='function')renderSavedRecipients();
   subscribeWalletsUser();
   subscribeRatesUser();
-  await Promise.all([loadHistory(),loadNotifications()]);
+  await dataReady;
   if(typeof pxBannersStart==='function') pxBannersStart();
   // The Telegram promo is disabled in index.html (hidden attribute); setting
   // style.display here used to override that and cover the whole app.
@@ -1422,6 +1428,7 @@ async function startApp(user){
 }
 
 async function logout(){
+  pxCacheClear();
   try{ await sb.auth.signOut(); }catch(_){}
   // A signed-out visitor should never be left sitting on /profile or
   // /transactions — send them back to the domain root.
@@ -1925,8 +1932,18 @@ function _validateOrderFields(){
   else if(from!==to && !getWalletInfo(from).locked && !routeAllowed(from,to)){
     showToast('گۆڕینەوە لەم واڵێتەوە بۆ ئەوی تر داخراوە — واڵێتێکی تر بۆ وەرگرتن هەڵبژێرە','error','گۆڕینەوە داخراوە'); ok=false;
   }
-  if(!ok) showToast('تکایە خانە پێویستەکان پڕ بکەرەوە','error');
+  if(!ok){ showToast('تکایە خانە پێویستەکان پڕ بکەرەوە','error'); scrollToFirstOrderError(); }
   return ok;
+}
+// The first field with an error comes to the middle of the screen, smoothly, and takes focus.
+function scrollToFirstOrderError(){
+  const err=document.querySelector('#exchangeCard .field-error.show');
+  if(!err) return;
+  const box=err.closest('.xc-panel, .field, .file-field, .xc-step')||err;
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try{ box.scrollIntoView({ behavior:calm?'auto':'smooth', block:'center' }); }catch(_){ box.scrollIntoView(); }
+  const input=box.querySelector('input:not([type=hidden]):not([type=file]):not([readonly]), button.picker-trigger');
+  if(input) setTimeout(()=>{ try{ input.focus({ preventScroll:true }); }catch(_){} }, calm?0:350);
 }
 
 async function openOrderConfirm(){
@@ -2215,21 +2232,58 @@ async function processOrder(){
 
 let _historyChannel=null;
 let _ordersLoaded=false, _historyRetryTimer=null, _historyRetryDelay=3000;
+// ── the last order list on this device (localStorage, per account, 7 days) ──
+// Only for showing the home screen and the transactions at once while the fresh list
+// loads; every figure is replaced by the server's as soon as it answers. Signing out
+// removes it. Wallet numbers and prices are never taken from here.
+const PX_CACHE_PREFIX='px_cache:';
+const PX_CACHE_MAX_AGE=7*24*60*60*1000;
+function pxCacheKey(name){ return curUser&&curUser.id ? PX_CACHE_PREFIX+name+':'+curUser.id : null; }
+function pxCacheRead(name){
+  try{
+    const key=pxCacheKey(name); if(!key) return null;
+    const saved=JSON.parse(localStorage.getItem(key)||'null');
+    if(!saved || !Array.isArray(saved.rows) || !(Date.now()-saved.at<PX_CACHE_MAX_AGE)) return null;
+    return saved.rows;
+  }catch(_){ return null; }
+}
+function pxCacheWrite(name, rows){
+  try{ const key=pxCacheKey(name); if(key) localStorage.setItem(key, JSON.stringify({at:Date.now(), rows:(rows||[]).slice(0,200)})); }catch(_){ /* full or private: the app works without it */ }
+}
+function pxCacheClear(){
+  try{ Object.keys(localStorage).filter(k=>k.indexOf(PX_CACHE_PREFIX)===0).forEach(k=>localStorage.removeItem(k)); }catch(_){}
+}
+function pxShowCachedOrders(){
+  if(_ordersLoaded) return;
+  const rows=pxCacheRead('orders');
+  if(rows && rows.length) renderHistory(rows);
+}
 function scheduleHistoryRetry(){
   if(_historyRetryTimer) return;
   _historyRetryTimer=setTimeout(()=>{ _historyRetryTimer=null; if(curUser) loadHistory(); }, _historyRetryDelay);
   _historyRetryDelay=Math.min(_historyRetryDelay*2, 30000);
 }
 async function loadHistory(){
-  let data, error;
-  try{ ({data,error}=await sb.from('ex_orders').select('*').eq('user_id',curUser.id).order('created_at',{ascending:false})); }
+  let data, error, feedbackRows=null;
+  const owner=curUser.id;
+  try{
+    // the orders and their ratings are asked for together (one trip instead of two)
+    const [orders,feedback]=await Promise.all([
+      sb.from('ex_orders').select('*').eq('user_id',owner).order('created_at',{ascending:false}),
+      sb.from('ex_order_feedback').select('order_id,rating,comment,created_at').eq('user_id',owner)
+    ]);
+    ({data,error}=orders);
+    feedbackRows=feedback&&!feedback.error?feedback.data:null;
+  }
   catch(e){ error=e; }
+  if(!curUser || curUser.id!==owner) return;
   // a slow or failed connection never shows "no transactions": the skeleton (or the last list) stays and we retry
   if(error || !Array.isArray(data)){ scheduleHistoryRetry(); return; }
   _historyRetryDelay=3000;
-  const {data:feedbackRows}=await sb.from('ex_order_feedback').select('order_id,rating,comment,created_at').eq('user_id',curUser.id);
   const feedbackByOrder=new Map((feedbackRows||[]).map(row=>[String(row.order_id),row]));
-  renderHistory((data||[]).map(order=>({...order,feedback:feedbackByOrder.get(String(order.id))||null})));
+  const rows=(data||[]).map(order=>({...order,feedback:feedbackByOrder.get(String(order.id))||null}));
+  renderHistory(rows);
+  pxCacheWrite('orders',rows);
   if(_historyChannel){ try{ sb.removeChannel(_historyChannel); }catch(_){} }
   _historyChannel=sb.channel('ex_orders_'+curUser.id)
     .on('postgres_changes',{event:'*',schema:'public',table:'ex_orders',filter:'user_id=eq.'+curUser.id}, ()=>{ loadHistory(); })
@@ -5144,10 +5198,7 @@ function kuFmtDate(iso, withTime){
 // ══════════════════════════════════════════════════════════════
 // ═══ HEADER — shadow on scroll + live rate pill + nav state ════
 // ══════════════════════════════════════════════════════════════
-window.addEventListener('scroll', function(){
-  const h=document.getElementById('siteHeader');
-  if(h) h.classList.toggle('scrolled', window.scrollY>4);
-}, { passive:true });
+// The app bar's line once the page scrolls: wb-shell.js (one listener, once per frame).
 
 function focusExchangeForm(){
   navigate('exchange');
@@ -5412,6 +5463,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   sb.auth.onAuthStateChange((_event,nextSession)=>{
     activeSession=nextSession||null;
     if(_event==='SIGNED_OUT'){
+      pxCacheClear();
       if(typeof resetMyBalance==='function')resetMyBalance();
       if(typeof resetCustomerConveniences==='function')resetCustomerConveniences();
     }

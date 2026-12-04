@@ -714,3 +714,289 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
   border: 1px solid var(--c-line) !important; border-style: solid !important; border-radius: var(--r-card) !important;
   background: var(--c-surface) !important; box-shadow: var(--c-shadow-card) !important; color: var(--c-fg-2) !important;
 }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   BALANCE — one rhythm on every screen (v2)
+   Type: 12/18 small words · 14/22 labels · 16/24 values and body · 18/28 card titles ·
+         24/34 screen titles · 30/40 the one big figure of a screen.
+   Space: cards 16 inside (20 from 640px), 12 between cards (16 from 768px), 24 before a
+          title that stands outside the cards, 20 under a screen's title.
+   ═════════════════════════════════════════════════════════════════════════════ */
+:root { --sp-card: 16px; --sp-gap: 12px; --sp-section: 24px; }
+@media (min-width: 640px) { :root { --sp-card: 20px; } }
+@media (min-width: 768px) { :root { --sp-gap: 16px; } }
+
+/* figures line up: every amount and count uses digits of one width */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp :is(.v, .tf-v, .tf-price-v, .dbr-amt, .tx-item-amount, .bx-num, .dbo-num, #dbApproved, .confirm-row-value, .cf-amount, .wbn-card-val, .chip-count, .wallet-value, #amt) {
+  font-variant-numeric: tabular-nums !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay :is(.confirm-row-value, .cf-amount) { font-variant-numeric: tabular-nums !important; }
+
+/* ── HOME ─────────────────────────────────────────────────────────────────── */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db { gap: var(--sp-gap) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-top { margin-bottom: var(--sp-gap) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash :is(.home-feedback-prompt, .dbb, .notif-bar) { margin: 0 0 var(--sp-gap) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-new { margin-top: 20px !important; padding: var(--sp-card) !important; gap: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .notif-bar { padding: 12px var(--sp-card) !important; gap: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .notif-bar-title { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .notif-bar-msg { color: var(--c-fg-2) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo { padding: var(--sp-card) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo-head { margin: 0 0 8px !important; align-items: center !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo-total { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo-row { min-height: 44px !important; border-bottom-color: var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo-lbl { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo-num { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash #dbApproved { color: var(--c-fg) !important; font-size: 30px !important; line-height: 40px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo-ring-in small { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-sec-head { display: flex !important; align-items: center !important; justify-content: space-between !important; min-height: 44px !important; margin: 12px 0 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-link { display: inline-flex !important; align-items: center !important; min-height: 44px !important; padding: 0 8px !important; margin-inline-end: -8px !important; border-radius: var(--r-control) !important; color: var(--c-accent-text) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-link:hover { background: var(--c-tint) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr { min-height: 72px !important; padding: 12px var(--sp-card) !important; gap: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr-title, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr-title .tx-route-end { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr-sub { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr-amt { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr-st { font-size: 12px !important; line-height: 18px !important; }
+
+/* ── NEW ORDER ────────────────────────────────────────────────────────────── */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome {
+  --xf-gap: var(--sp-gap); --xf-after-line: 0px; --xf-s-title: 12px; --xf-title-h: 28px; --xf-title-size: 18px;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-cols, .ux-review-grid, .ux-review-column, .ux-proof-column) { gap: var(--sp-gap) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step, .xc-summary, #grpProof) { margin: 0 !important; padding: var(--sp-card) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-review-grid { margin-top: var(--sp-gap) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap { margin: calc(var(--sp-gap) * -1) 0 !important; height: 44px; align-items: center !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step-head, .xc-summary-head) { height: auto !important; min-height: 28px !important; margin: 0 0 12px !important; padding: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step-head, .xc-summary-head) h3 { color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-step-head .xc-badge:not(#etaBadge),
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #etaBadge {
+  height: 24px !important; padding: 0 10px !important; border-radius: var(--r-pill) !important;
+  background: var(--c-tint) !important; color: var(--c-accent-text) !important; font-size: 12px !important; line-height: 18px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-pick-label,
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .field-label { display: block !important; margin: 0 0 6px !important; color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .select-wrap { margin-bottom: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger { min-height: 56px !important; padding: 8px 12px !important; gap: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger-label { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger-value { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-panel, .ux-payment-destination) { margin: 0 0 12px !important; padding: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step > :last-child, .xc-step > .field:last-of-type) { margin-bottom: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .wallet-label { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .wallet-value { color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .copy-btn {
+  min-height: 36px !important; padding: 0 12px !important; border: 0 !important; border-radius: var(--r-pill) !important;
+  background: var(--c-tint) !important; color: var(--c-accent-text) !important; font-size: 14px !important; line-height: 22px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #amt { color: var(--c-fg) !important; font-size: 24px !important; line-height: 34px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #amtSuffix { color: var(--c-fg-3) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .quick-amounts { gap: 8px !important; margin-top: 8px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .quick-amount-btn { min-height: 36px !important; height: 36px !important; padding: 0 12px !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .quick-amount-btn.is-selected { border-color: var(--c-accent) !important; background: var(--c-tint) !important; color: var(--c-accent-text) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .qa-unit { font-size: 12px !important; line-height: 18px !important; color: inherit !important; opacity: .75; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-btn { width: 44px !important; height: 44px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-submit-wrap { margin-top: var(--sp-gap) !important; display: flex !important; flex-direction: column !important; gap: 8px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #submitBtn { min-height: 48px !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-progress small { color: var(--c-fg-2) !important; font-size: 12px !important; line-height: 18px !important; }
+
+/* ── «پوختەی نرخ»: one look on the new order, the confirmation and a transaction ──
+   rows of a label (14, grey) and its figure (16, ink), 40px apart; the total in a tinted
+   box: its name in blue words and the figure large (24/34). */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-summary-head { margin-bottom: 4px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-group { gap: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-row { min-height: 40px !important; padding: 0 !important; gap: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-row .lbl { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-row .v { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; white-space: nowrap; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-group > .xc-sum-row + .xc-sum-row { border-top: 1px dashed var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result {
+  margin: 12px 0 0 !important; padding: 4px 16px !important; border: 0 !important; border-radius: var(--r-control) !important;
+  background: var(--c-tint) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result > .xc-sum-row { min-height: 56px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result > .xc-sum-row .lbl { color: var(--c-accent-text) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result > .xc-sum-row :is(.v, .total-value, #payoutDisplay, #totalDisplay) {
+  color: var(--c-accent-text) !important; font-size: 24px !important; line-height: 34px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result :is(.total-value, #payoutDisplay).warn-text {
+  color: var(--c-warn) !important; font-size: 14px !important; line-height: 22px !important; white-space: normal !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-info { color: var(--c-icon) !important; }
+
+/* the confirmation sheet */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-summary { display: flex !important; flex-direction: column !important; gap: 12px !important; padding: 4px 4px 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-head {
+  margin: 0 !important; padding: 16px !important; gap: 12px !important; border: 0 !important; border-radius: var(--r-card) !important;
+  background: var(--c-subtle) !important; box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-amount { color: var(--c-fg) !important; font-size: 30px !important; line-height: 40px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-route .cf-w { min-height: 36px !important; padding: 0 12px 0 4px !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-pill) !important; background: var(--c-surface) !important; color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-arrow { color: var(--c-icon) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows { margin: 0 !important; padding: 0 16px !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-card) !important; background: var(--c-surface) !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row { min-height: 48px !important; padding: 8px 0 !important; gap: 12px !important; border-top: 1px solid var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row:first-child { border-top: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row-label { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row-value { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row.is-result {
+  margin: 8px -8px !important; padding: 8px 16px !important; min-height: 56px !important; border: 0 !important; border-radius: var(--r-control) !important; background: var(--c-tint) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row.is-result .confirm-row-label { color: var(--c-accent-text) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row.is-result .confirm-row-value { color: var(--c-accent-text) !important; font-size: 24px !important; line-height: 34px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row.is-result + .confirm-row { border-top: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-actions { display: flex !important; gap: 12px !important; padding: 16px !important; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important; border-top: 1px solid var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-actions .btn { flex: 1 1 0 !important; min-height: 48px !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-actions .btn-primary { flex: 2 1 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .payout-rounding-note { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; margin: -4px 4px 0 !important; }
+
+/* a transaction's own screen */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-hero-label { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-hero-amount { color: var(--c-fg) !important; font-size: 30px !important; line-height: 40px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-sec-title { margin: 0 0 4px !important; color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-sec-title::before { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-row { min-height: 48px !important; gap: 12px !important; border-color: var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-k { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-v { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-row { min-height: 40px !important; padding: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-rows > .tf-price-row + .tf-price-row { border-top: 1px dashed var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-k { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-v { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; white-space: nowrap; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-total { margin: 12px 0 0 !important; padding: 4px 16px !important; border: 0 !important; border-radius: var(--r-control) !important; background: var(--c-tint) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-total .tf-price-row { min-height: 56px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-total .tf-price-k { color: var(--c-accent-text) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-total .tf-price-v { color: var(--c-accent-text) !important; font-size: 24px !important; line-height: 34px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-info { color: var(--c-icon) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-status { font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary :is(.tf-sec, .tf-note, .tf-hero) { padding: var(--sp-card) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-flow { display: flex !important; flex-direction: column !important; gap: var(--sp-gap) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-flow > * { margin: 0 !important; }
+
+/* ── TRANSACTIONS ─────────────────────────────────────────────────────────── */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .tx-profit-panel { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .search-wrap { margin: 0 0 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx #txSearch { min-height: 48px !important; padding-inline-start: 44px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx :is(#txStatusFilters, #txTimeFilters) { gap: 8px !important; margin: 0 0 8px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .filter-chip { min-height: 36px !important; height: 36px !important; padding: 0 12px !important; gap: 6px !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .chip-count {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; height: 20px !important; min-width: 20px !important;
+  padding: 0 6px !important; border-radius: var(--r-pill) !important; background: var(--c-subtle) !important; color: var(--c-fg-2) !important; font-size: 12px !important; line-height: 18px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .filter-chip.on .chip-count { background: var(--c-surface) !important; color: var(--c-accent-text) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .tx-profit-title { margin: var(--sp-section) 0 12px !important; color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(#txList, .tx-list) { display: flex !important; flex-direction: column !important; gap: var(--sp-gap) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-item {
+  margin: 0 !important; padding: var(--sp-card) !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-card) !important;
+  background: var(--c-surface) !important; box-shadow: var(--c-shadow-card) !important;
+  transition: background-color 150ms var(--ease-soft), border-color 150ms var(--ease-soft) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-item:hover { border-color: var(--c-line-strong) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-item:active { background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-item-route, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-item-route .tx-route-end { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.tx-item-when, .tx-date, .tx-item-sub) { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-item-amount { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-item-foot { margin-top: 12px !important; padding-top: 12px !important; border-top: 1px solid var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-item-status { height: 24px !important; padding: 0 10px !important; border-radius: var(--r-pill) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-item-note { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+
+/* ── PROFILE ──────────────────────────────────────────────────────────────── */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: var(--sp-gap) !important; }
+/* one column, as Welambot's profile (at most 720px, from the start edge) */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile > :not(.pfx-bar) { width: 100% !important; max-width: 720px !important; box-sizing: border-box !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile.page:not(.active) { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile > .pfx-bar { margin-bottom: 8px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-hero { padding: var(--sp-card) !important; gap: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-avatar { width: 56px !important; height: 56px !important; flex: 0 0 56px !important; font-size: 24px !important; line-height: 34px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-email { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-balance { padding: var(--sp-card) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-head { gap: 12px !important; margin: 0 0 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-ico { width: 40px !important; height: 40px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-title { color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-amount { padding: 16px !important; margin: 0 0 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-num { color: var(--c-fg) !important; font-size: 30px !important; line-height: 40px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-cur { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-actions { gap: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-btn { min-height: 44px !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item { min-height: 64px !important; padding: 12px var(--sp-card) !important; gap: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item-ico { width: 40px !important; height: 40px !important; flex: 0 0 40px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item-ico .pxi { width: 20px !important; height: 20px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.acx-edit-tag, .acx-warn, .acx-ok) {
+  display: inline-flex !important; align-items: center !important; height: 22px !important; padding: 0 8px !important;
+  border-radius: var(--r-pill) !important; font-size: 12px !important; line-height: 18px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-logout { min-height: 48px !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-version { margin: 4px 0 0 !important; font-size: 12px !important; line-height: 18px !important; text-align: center !important; }
+
+/* ── the other screens keep the same rhythm ───────────────────────────────── */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.rules-list, #ratesNow, #changesList, #supportCasesList, .bh-list) { display: flex !important; flex-direction: column !important; gap: var(--sp-gap) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.rule-item, .rate-card, .chg-item, .bh-item) { margin: 0 !important; padding: var(--sp-card) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .rule-txt h4 { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .rule-txt p { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .section-title { margin: var(--sp-section) 0 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page > .pfx-bar + .section-title, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page > .page-head + .section-title { margin-top: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.sc-form, .support-form-card) { padding: var(--sp-card) !important; }
+
+/* ═════════════════════════════════ SCROLLING ═════════════════════════════════
+   Smooth for jumps inside a screen (a field to fix, «hemû»), never for a new screen
+   (that opens at its top at once); what scrolls into view stops under the app bar. */
+html:has(#mainApp) { scroll-behavior: smooth; scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px)); scroll-padding-bottom: 24px; }
+@media (min-width: 1024px) { html:has(#mainApp) { scroll-padding-top: calc(80px + env(safe-area-inset-top, 0px)); } }
+@media (prefers-reduced-motion: reduce) { html:has(#mainApp) { scroll-behavior: auto; } }
+/* panels scroll on their own and never drag the page behind them */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.sheet-body, .notif-panel-body, .wbn-scroll, .wbx-panel) { overscroll-behavior: contain !important; -webkit-overflow-scrolling: touch; }
+/* nothing blurs what scrolls under it: blur costs every frame on a phone */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-bar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* long lists draw only what is near the screen */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-item { content-visibility: auto; contain-intrinsic-size: auto 148px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.rule-item, .chg-item, .bh-item) { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+
+/* the number to pay into: one quiet panel, no box inside it */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-payment-destination .wallet-row-line {
+  margin: 4px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-payment-destination .ux-wallet-head { margin: 0 !important; }
+/* filter rows: a swipe stops on a chip, the first and last keep the screen's edge; an empty count is not drawn */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx :is(#txStatusFilters, #txTimeFilters) {
+  scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx :is(#txStatusFilters, #txTimeFilters)::-webkit-scrollbar { display: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .filter-chip { scroll-snap-align: start; flex: 0 0 auto !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .chip-count:empty { display: none !important; }
+
+/* ── the remaining screens on the same scale (measured: 10.5, 11.5, 12.5, 13.5, 14.5 and 15px
+   words become 12, 14 or 16; every line height becomes its size's own) ── */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageChanges :is(.rate-w, .rate-fee, .chg-delta, .chg-time, .chg-meaning, .notif-day, b) { font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageChanges :is(.rate-in, .chg-headline, .chg-old, .chg-new) { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageChanges .chg-headline { color: var(--c-fg) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageChanges .rate-out { font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageChanges :is(.rate-fee, .chg-time) { color: var(--c-fg-3) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageRules :is(.rule-txt b, .rule-txt span, .rules-note, .rules-note b) { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSupport :is(small, .sc-count-chip, .sc-private, #supportImageMeta) { font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSupport :is(#supportImageName, .sc-label, .sc-cat span) { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSupport .sc-cat span { font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSupport .sc-order-pick-txt { font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSupport :is(.support-form-title b, .sc-form-head b) { color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .acx-page label { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .acx-page :is(small, .acx-tag, .acx-current span, .acx-current label) { font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .acx-page .acx-current label { color: var(--c-fg-3) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .acx-page :is(#anCurrent, #cpCurrent, #ceCurrent, .acx-current b) { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .acx-page .acx-tag { display: inline-flex !important; align-items: center !important; height: 22px !important; padding: 0 8px !important; border-radius: var(--r-pill) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount :is(.dax-hero h3, .dax-hero b) { color: var(--c-danger) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount :is(.dax-hero p, p) { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-list b { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount :is(small, .dax-list small) { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount label { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-cancel { line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageBalance .bh-state b { color: var(--c-fg-2) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageBalance :is(.bh-main b) { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageBalance :is(.bh-main small, .bh-main time) { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageBalance .bh-amt { font-size: 16px !important; line-height: 24px !important; }
+/* buttons' own words: 14/22 (the main button of a screen 16/24) */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.acx-btn, .bx-btn, .pb-btn, .sc-submit, .support-submit-btn, .dax-btn, .dax-cancel, .bh-more) { line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-receipt-opt { min-height: 56px !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-receipt-opt :is(span, b) { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageRules :is(.rule-note, .rule-note span, .rule-note b) { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .acx-page .acx-cc b { font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .acx-page .acx-sent :is(span, b) { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSupport .sc-case-id { font-size: 14px !important; line-height: 22px !important; }
+/* the confirmation: a block that holds only «what the recipient gets» is that box alone, not a box in a frame */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows:has(> .confirm-row.is-result:only-child) { padding: 0 !important; border: 0 !important; background: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows > .confirm-row.is-result:only-child { margin: 0 !important; }

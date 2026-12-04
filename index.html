@@ -77,10 +77,13 @@ document.getElementById('themeColorMeta').setAttribute('content',d?'#0b1220':'#f
 </script>
 <script src="/assets/js/security-bootstrap.js?v=1"></script>
 
-<!-- Supabase — own dedicated project ("Exchange"), fully separate from Proxo -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- The connection to the database and to the script's CDN starts before anything asks for it -->
+<link rel="preconnect" href="https://pycxuugoblkslvwebxuu.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<!-- Supabase — own dedicated project ("Exchange"), fully separate from Proxo. Deferred: the page
+     draws without waiting for it, and it still runs before app.js's DOMContentLoaded start.
+     (html2canvas and jsPDF are not loaded here: only the admin panel's reports use them.) -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- Solar Icons (480 Design, CC BY 4.0) — all icons as CSS mask images -->
 <style id="splashStyle">

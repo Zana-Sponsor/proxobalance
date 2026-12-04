@@ -32,7 +32,9 @@ test('the app confirms the password, asks the server, and signs out', () => {
   const body = app.slice(app.indexOf('async function submitAccountDeletion'), app.indexOf('async function checkAccountDeletion'));
   assert.ok(body.indexOf('signInWithPassword') < body.indexOf("rpc('ex_account_deletion_request'"));
   assert.match(body, /signOut\(\{scope:'local'\}\)/);
-  assert.match(app, /const deletionState=await checkAccountDeletion\(\);\n  if\(deletionState==='pending'\) return;/);
+  // the deletion check runs together with the profile read (one trip), and still stops the start
+  assert.match(app, /const \[profile,deletionState\]=await Promise\.all\(\[ensureExProfile\(user\),checkAccountDeletion\(\)\]\);/);
+  assert.match(app, /if\(deletionState==='pending'\) return;/);
 });
 
 test('the app requests deletion through the existing authenticated database function', () => {
