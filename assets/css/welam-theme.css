@@ -386,7 +386,7 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 
 /* ═════════════════════════════════ CARDS ═════════════════════════════════
    White on the pale canvas, a 1px line, 16px corners and Welambot's light shadow. */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.pfx-card, .pfx-menu, .pfx-hero, .dbo, .db-recent, .xc-step, .xc-summary, .sc-form, .support-form-card,
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.pfx-card, .pfx-menu, .pfx-hero, .dbo, .db-recent, .sc-form, .support-form-card,
   .rule-item, .rate-card, .chg-item, .bh-item, .tx-profit-panel .tx-card, .acx-form, .acx-current, .acx-note, .db-new,
   .home-feedback-prompt, .notif-bar, .wbn-card) {
   border: 1px solid var(--c-line) !important;
@@ -497,32 +497,6 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo-num { color: var(--c-fg) !important; font-size: 16px !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-link { color: var(--c-accent-text) !important; font-size: 14px !important; min-height: 44px; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-recent { overflow: hidden; }
-
-/* ═════════════════════════════════ NEW ORDER ═════════════════════════════════
-   Each step is a card of its own; fields white with a line (Welambot's inputs). */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-cols { gap: 12px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-step { padding: 20px !important; margin: 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-step + .xc-swap, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap { margin-block: -6px !important; position: relative; z-index: 1; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-line { opacity: 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-btn {
-  width: 44px !important; height: 44px !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-pill) !important;
-  background: var(--c-surface) !important; color: var(--c-icon) !important; box-shadow: var(--c-shadow-raised) !important;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-summary { padding: 20px !important; margin: 12px 0 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #grpProof { margin-top: 12px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.picker-trigger, .xc-panel, .ux-payment-destination, .xc-receipt-opt, .xc-receipt-picked) {
-  border: 1px solid var(--c-line-strong) !important; border-radius: var(--r-control) !important; background: var(--c-surface) !important; box-shadow: none !important;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel:focus-within { border-color: var(--c-accent) !important; box-shadow: 0 0 0 4px var(--c-tint) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel .input { border: 0 !important; box-shadow: none !important; background: transparent !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-payment-destination { background: var(--c-subtle) !important; border-color: var(--c-line) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-sum-result { border-top: 1px solid var(--c-line) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-sum-row .lbl { color: var(--c-fg-2) !important; font-size: 14px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-sum-row .v { color: var(--c-fg) !important; font-size: 14px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .total-value { color: var(--c-accent-text) !important; font-size: 20px !important; line-height: 30px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-submit-wrap { margin-top: 16px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #submitBtn { width: 100% !important; min-height: 48px !important; font-size: 16px !important; }
 
 /* ═════════════════════════════════ PROFILE ═════════════════════════════════ */
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-hero { padding: 16px !important; }
@@ -757,116 +731,6 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr-amt { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr-st { font-size: 12px !important; line-height: 18px !important; }
 
-/* ── NEW ORDER ────────────────────────────────────────────────────────────── */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome {
-  --xf-gap: var(--sp-gap); --xf-after-line: 0px; --xf-s-title: 12px; --xf-title-h: 28px; --xf-title-size: 18px;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-cols, .ux-review-grid, .ux-review-column, .ux-proof-column) { gap: var(--sp-gap) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step, .xc-summary, #grpProof) { margin: 0 !important; padding: var(--sp-card) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-review-grid { margin-top: var(--sp-gap) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap { margin: calc(var(--sp-gap) * -1) 0 !important; height: 44px; align-items: center !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step-head, .xc-summary-head) { height: auto !important; min-height: 28px !important; margin: 0 0 12px !important; padding: 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step-head, .xc-summary-head) h3 { color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-step-head .xc-badge:not(#etaBadge),
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #etaBadge {
-  height: 24px !important; padding: 0 10px !important; border-radius: var(--r-pill) !important;
-  background: var(--c-tint) !important; color: var(--c-accent-text) !important; font-size: 12px !important; line-height: 18px !important;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-pick-label,
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .field-label { display: block !important; margin: 0 0 6px !important; color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .select-wrap { margin-bottom: 12px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger { min-height: 56px !important; padding: 8px 12px !important; gap: 12px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger-label { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger-value { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-panel, .ux-payment-destination) { margin: 0 0 12px !important; padding: 12px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step > :last-child, .xc-step > .field:last-of-type) { margin-bottom: 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .wallet-label { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .wallet-value { color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .copy-btn {
-  min-height: 36px !important; padding: 0 12px !important; border: 0 !important; border-radius: var(--r-pill) !important;
-  background: var(--c-tint) !important; color: var(--c-accent-text) !important; font-size: 14px !important; line-height: 22px !important;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #amt { color: var(--c-fg) !important; font-size: 24px !important; line-height: 34px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #amtSuffix { color: var(--c-fg-3) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .quick-amounts { gap: 8px !important; margin-top: 8px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .quick-amount-btn { min-height: 36px !important; height: 36px !important; padding: 0 12px !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .quick-amount-btn.is-selected { border-color: var(--c-accent) !important; background: var(--c-tint) !important; color: var(--c-accent-text) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .qa-unit { font-size: 12px !important; line-height: 18px !important; color: inherit !important; opacity: .75; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-btn { width: 44px !important; height: 44px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-submit-wrap { margin-top: var(--sp-gap) !important; display: flex !important; flex-direction: column !important; gap: 8px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #submitBtn { min-height: 48px !important; font-size: 16px !important; line-height: 24px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-progress small { color: var(--c-fg-2) !important; font-size: 12px !important; line-height: 18px !important; }
-
-/* ── «پوختەی نرخ»: one look on the new order, the confirmation and a transaction ──
-   rows of a label (14, grey) and its figure (16, ink), 40px apart; the total in a tinted
-   box: its name in blue words and the figure large (24/34). */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-summary-head { margin-bottom: 4px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-group { gap: 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-row { min-height: 40px !important; padding: 0 !important; gap: 12px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-row .lbl { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-row .v { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; white-space: nowrap; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-group > .xc-sum-row + .xc-sum-row { border-top: 1px dashed var(--c-line) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result {
-  margin: 12px 0 0 !important; padding: 4px 16px !important; border: 0 !important; border-radius: var(--r-control) !important;
-  background: var(--c-tint) !important;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result > .xc-sum-row { min-height: 56px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result > .xc-sum-row .lbl { color: var(--c-accent-text) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result > .xc-sum-row :is(.v, .total-value, #payoutDisplay, #totalDisplay) {
-  color: var(--c-accent-text) !important; font-size: 24px !important; line-height: 34px !important;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result :is(.total-value, #payoutDisplay).warn-text {
-  color: var(--c-warn) !important; font-size: 14px !important; line-height: 22px !important; white-space: normal !important;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-info { color: var(--c-icon) !important; }
-
-/* the confirmation sheet */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-summary { display: flex !important; flex-direction: column !important; gap: 12px !important; padding: 4px 4px 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-head {
-  margin: 0 !important; padding: 16px !important; gap: 12px !important; border: 0 !important; border-radius: var(--r-card) !important;
-  background: var(--c-subtle) !important; box-shadow: none !important;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-amount { color: var(--c-fg) !important; font-size: 30px !important; line-height: 40px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-route .cf-w { min-height: 36px !important; padding: 0 12px 0 4px !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-pill) !important; background: var(--c-surface) !important; color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-arrow { color: var(--c-icon) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows { margin: 0 !important; padding: 0 16px !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-card) !important; background: var(--c-surface) !important; box-shadow: none !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row { min-height: 48px !important; padding: 8px 0 !important; gap: 12px !important; border-top: 1px solid var(--c-line) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row:first-child { border-top: 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row-label { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row-value { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row.is-result {
-  margin: 8px -8px !important; padding: 8px 16px !important; min-height: 56px !important; border: 0 !important; border-radius: var(--r-control) !important; background: var(--c-tint) !important;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row.is-result .confirm-row-label { color: var(--c-accent-text) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row.is-result .confirm-row-value { color: var(--c-accent-text) !important; font-size: 24px !important; line-height: 34px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row.is-result + .confirm-row { border-top: 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-actions { display: flex !important; gap: 12px !important; padding: 16px !important; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important; border-top: 1px solid var(--c-line) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-actions .btn { flex: 1 1 0 !important; min-height: 48px !important; font-size: 16px !important; line-height: 24px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-actions .btn-primary { flex: 2 1 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .payout-rounding-note { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; margin: -4px 4px 0 !important; }
-
-/* a transaction's own screen */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-hero-label { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-hero-amount { color: var(--c-fg) !important; font-size: 30px !important; line-height: 40px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-sec-title { margin: 0 0 4px !important; color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-sec-title::before { display: none !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-row { min-height: 48px !important; gap: 12px !important; border-color: var(--c-line) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-k { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-v { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-row { min-height: 40px !important; padding: 0 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-rows > .tf-price-row + .tf-price-row { border-top: 1px dashed var(--c-line) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-k { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-v { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; white-space: nowrap; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-total { margin: 12px 0 0 !important; padding: 4px 16px !important; border: 0 !important; border-radius: var(--r-control) !important; background: var(--c-tint) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-total .tf-price-row { min-height: 56px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-total .tf-price-k { color: var(--c-accent-text) !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-total .tf-price-v { color: var(--c-accent-text) !important; font-size: 24px !important; line-height: 34px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-price-info { color: var(--c-icon) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .tf-flow .tf-status { font-size: 12px !important; line-height: 18px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary :is(.tf-sec, .tf-note, .tf-hero) { padding: var(--sp-card) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-flow { display: flex !important; flex-direction: column !important; gap: var(--sp-gap) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-flow > * { margin: 0 !important; }
-
 /* ── TRANSACTIONS ─────────────────────────────────────────────────────────── */
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .tx-profit-panel { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .search-wrap { margin: 0 0 12px !important; }
@@ -947,12 +811,6 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr { content-visibility: auto; contain-intrinsic-size: auto 72px; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.rule-item, .chg-item, .bh-item) { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 
-/* the number to pay into: one quiet panel, no box inside it */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-payment-destination .wallet-row-line {
-  margin: 4px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
-  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
-}
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-payment-destination .ux-wallet-head { margin: 0 !important; }
 /* filter rows: a swipe stops on a chip, the first and last keep the screen's edge; an empty count is not drawn */
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx :is(#txStatusFilters, #txTimeFilters) {
   scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; overscroll-behavior-x: contain;
@@ -991,12 +849,311 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageBalance .bh-amt { font-size: 16px !important; line-height: 24px !important; }
 /* buttons' own words: 14/22 (the main button of a screen 16/24) */
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.acx-btn, .bx-btn, .pb-btn, .sc-submit, .support-submit-btn, .dax-btn, .dax-cancel, .bh-more) { line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-receipt-opt { min-height: 56px !important; font-size: 14px !important; line-height: 22px !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-receipt-opt :is(span, b) { font-size: 14px !important; line-height: 22px !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageRules :is(.rule-note, .rule-note span, .rule-note b) { font-size: 14px !important; line-height: 22px !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .acx-page .acx-cc b { font-size: 16px !important; line-height: 24px !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .acx-page .acx-sent :is(span, b) { font-size: 14px !important; line-height: 22px !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSupport .sc-case-id { font-size: 14px !important; line-height: 22px !important; }
-/* the confirmation: a block that holds only «what the recipient gets» is that box alone, not a box in a frame */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows:has(> .confirm-row.is-result:only-child) { padding: 0 !important; border: 0 !important; background: none !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows > .confirm-row.is-result:only-child { margin: 0 !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   NEW ORDER — a bank's transfer form (v3)
+   Two quiet cards instead of five: ① the transfer (send · ⇅ · receive) and ② the review
+   (the price, then the receipt), then the button. Inside them no card and no panel
+   stands out: one 48px field height, 12/18 labels in grey above 16/24 values, the amount
+   20/30 (Rabar's letters are tall: 20px reads like 24 in a Latin face), 12px between
+   fields, 16px inside a card, 12px between cards.
+   ═════════════════════════════════════════════════════════════════════════════ */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome > .pfx-bar { margin-bottom: 16px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard { display: flex !important; flex-direction: column !important; gap: var(--sp-gap) !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard > :is(.xc-cols, .ux-review-grid) {
+  display: flex !important; flex-direction: column !important; gap: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible;
+  border: 1px solid var(--c-line) !important; border-radius: var(--r-card) !important; background: var(--c-surface) !important; box-shadow: var(--c-shadow-card) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-review-grid > :is(.ux-review-column, .ux-proof-column) { display: block !important; gap: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(#grpSend, #grpRecv, #grpProof, #xcBreakdown) {
+  display: flex !important; flex-direction: column !important; gap: 12px !important;
+  margin: 0 !important; padding: 16px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #grpProof { border-top: 1px solid var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(#grpSend, #grpRecv, #grpProof, #xcBreakdown) > * { margin: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step, #xcBreakdown, .xc-sum-row, .xc-badge, .field)[hidden]:not(#_shown) { display: none !important; }
+
+/* a part's name: 14/22 in ink, what limits it 12/18 in grey at the end (no pill) */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step-head, .xc-summary-head) {
+  display: flex !important; align-items: center !important; gap: 8px !important; height: auto !important; min-height: 22px !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step-head, .xc-summary-head) h3 { flex: 1 1 auto !important; margin: 0 !important; color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-step-ico { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-badge, #etaBadge) {
+  flex: 0 0 auto !important; height: auto !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: none !important; color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; white-space: nowrap !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-help-btn { width: 32px !important; height: 32px !important; min-height: 0 !important; margin: -5px 0 !important; color: var(--c-icon) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-help-btn .pxi { width: 18px !important; height: 18px !important; }
+
+/* the wallet chooser: one 48px row, the wallet's mark, its name, the chevron */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-pick-label { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .select-wrap { margin: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger {
+  height: 48px !important; min-height: 48px !important; padding: 0 12px !important; gap: 10px !important;
+  border: 1px solid var(--c-line-strong) !important; border-radius: var(--r-control) !important; background: var(--c-surface) !important; box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger:hover { background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger .method-icon { flex: 0 0 28px !important; width: 28px !important; height: 28px !important; border-radius: 8px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger-value { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .picker-trigger .select-chevron { color: var(--c-icon) !important; }
+
+/* a field: its name 12/18 in grey above the value, both inside one 1px frame; focused, the frame turns blue with a ring */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel {
+  position: relative !important; display: flex !important; flex-direction: column !important; gap: 2px !important;
+  margin: 0 !important; padding: 8px 12px !important; min-height: 60px !important; box-sizing: border-box !important;
+  border: 1px solid var(--c-line-strong) !important; border-radius: var(--r-control) !important; background: var(--c-surface) !important; box-shadow: none !important;
+  transition: border-color 100ms ease, box-shadow 100ms ease !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel:focus-within { border-color: var(--c-accent) !important; box-shadow: 0 0 0 4px var(--c-tint) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel:has(.input:is([aria-invalid="true"], .has-error)) { border-color: var(--c-danger) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel > :is(.field-label, .ux-wallet-head) {
+  position: static !important; display: flex !important; align-items: center !important; gap: 6px !important; height: auto !important;
+  margin: 0 !important; padding: 0 !important; color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel > .ux-wallet-head .wallet-label { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel:focus-within > .field-label { color: var(--c-accent-text) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel .xc-input-wrap { display: flex !important; align-items: center !important; gap: 8px !important; margin: 0 !important; padding: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel .xc-input-wrap .input {
+  flex: 1 1 auto !important; height: 28px !important; min-height: 28px !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important;
+  color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; letter-spacing: .02em !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel .xc-input-wrap .input::placeholder { color: var(--c-fg-3) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel.xc-locked .xc-input-wrap .input { letter-spacing: 0 !important; color: var(--c-fg-2) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel.xc-locked { background: var(--c-subtle) !important; border-color: var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-locked-tag { height: 20px !important; padding: 0 8px !important; border-radius: var(--r-pill) !important; background: var(--c-surface) !important; color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-in-ok { width: 20px !important; height: 20px !important; }
+
+/* the amount: the one bigger figure of the form (20/30), the currency a quiet word at its end */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-amount-field { padding: 8px 12px 10px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #amt { height: 32px !important; min-height: 32px !important; font-size: 20px !important; line-height: 30px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #amtSuffix {
+  position: static !important; flex: 0 0 auto !important; height: auto !important; padding: 0 !important; border: 0 !important; background: none !important;
+  color: var(--c-fg-3) !important; font-size: 14px !important; line-height: 22px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .quick-amounts { display: flex !important; gap: 6px !important; margin: 6px 0 0 !important; padding: 8px 0 0 !important; border-top: 1px solid var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .quick-amount-btn {
+  flex: 1 1 0 !important; height: 32px !important; min-height: 32px !important; padding: 0 8px !important; gap: 4px !important;
+  border: 1px solid var(--c-line) !important; border-radius: var(--r-pill) !important; background: var(--c-subtle) !important; box-shadow: none !important;
+  color: var(--c-fg-2) !important; font-size: 12px !important; line-height: 18px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .quick-amount-btn:is(.is-selected, [aria-pressed="true"]) { border-color: var(--c-accent) !important; background: var(--c-tint) !important; color: var(--c-accent-text) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .qa-unit { font-size: 12px !important; line-height: 18px !important; opacity: .7; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-hint, .formatted-amount) { margin: 2px 0 0 !important; padding: 0 !important; color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel > .xc-hint { margin-top: 4px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .field-error { margin: 4px 0 0 !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .field-error:not(.show):empty { display: none !important; }
+
+/* the number to pay into: a quiet grey row, the copy a small pill */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-payment-destination { min-height: 0 !important; padding: 8px 12px !important; border-color: transparent !important; background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-payment-destination .wallet-row-line {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+  height: auto !important; min-height: 32px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-payment-destination .wallet-value { margin: 0 !important; color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; letter-spacing: .02em !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-payment-destination .copy-btn {
+  height: 32px !important; min-height: 32px !important; padding: 0 12px !important; gap: 6px !important; border: 0 !important; border-radius: var(--r-pill) !important;
+  background: var(--c-surface) !important; color: var(--c-accent-text) !important; box-shadow: var(--c-shadow-button) !important; font-size: 12px !important; line-height: 18px !important;
+}
+
+/* ⇅ between sending and receiving: a hairline across the card and a small round button on it */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap {
+  position: relative !important; display: block !important; height: 1px !important; margin: 0 !important; padding: 0 !important;
+  background: var(--c-line) !important; align-self: stretch !important; overflow: visible !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-line { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-btn {
+  position: absolute !important; top: 50% !important; inset-inline-start: 50% !important; z-index: 1;
+  width: 36px !important; height: 36px !important; min-height: 36px !important; margin: 0 !important; padding: 0 !important; transform: translate(50%, -50%) !important;
+  border: 1px solid var(--c-line) !important; border-radius: 50% !important; background: var(--c-surface) !important; color: var(--c-icon) !important; box-shadow: var(--c-shadow-button) !important;
+}
+html[dir="ltr"] body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-btn { transform: translate(-50%, -50%) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-btn:active { transform: translate(50%, -50%) scale(.94) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-btn .icn { width: 18px !important; height: 18px !important; }
+
+/* ② the review: the price, a hairline, then the receipt */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown { gap: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-summary-head { margin: 0 0 4px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-group { display: flex !important; flex-direction: column !important; gap: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-row {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+  min-height: 34px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-row .lbl { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-row :is(.v, .v > *) { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; white-space: nowrap !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result {
+  display: flex !important; flex-direction: column !important; margin: 6px 0 0 !important; padding: 6px 0 0 !important;
+  border: 0 !important; border-top: 1px solid var(--c-line) !important; border-radius: 0 !important; background: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result > .xc-sum-row { min-height: 40px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result > .xc-sum-row .lbl { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result > .xc-sum-row :is(.v, .total-value, #payoutDisplay, #totalDisplay) { color: var(--c-accent-text) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result :is(.total-value, #payoutDisplay).warn-text { color: var(--c-warn) !important; font-size: 14px !important; line-height: 22px !important; white-space: normal !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-info { color: var(--c-icon) !important; }
+
+/* the receipt: two equal 44px buttons side by side; once added, one row with the picture */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #grpProof { gap: 10px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt { display: flex !important; flex-direction: column !important; gap: 8px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-opts { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-opts[hidden] { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-opts:has(> .xc-receipt-opt:only-of-type) { grid-template-columns: 1fr !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-opt {
+  display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
+  height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 12px !important; box-sizing: border-box !important;
+  border: 1px solid var(--c-line-strong) !important; border-style: solid !important; border-radius: var(--r-control) !important;
+  background: var(--c-surface) !important; color: var(--c-fg) !important; box-shadow: var(--c-shadow-button) !important;
+  font-size: 14px !important; line-height: 22px !important; cursor: pointer;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-opt:hover { background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-opt :is(span, b) { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-opt .pxi { width: 18px !important; height: 18px !important; color: var(--c-icon) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-picked {
+  display: flex !important; align-items: center !important; gap: 12px !important; min-height: 56px !important; margin: 0 !important; padding: 8px 8px 8px 12px !important;
+  border: 1px solid var(--c-line) !important; border-radius: var(--r-control) !important; background: var(--c-subtle) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-picked[hidden] { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-picked img { width: 40px !important; height: 40px !important; border-radius: 8px !important; object-fit: cover !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-picked b { flex: 1 1 auto !important; color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-receipt-clear { width: 36px !important; height: 36px !important; border-radius: 50% !important; color: var(--c-fg-2) !important; }
+
+/* the button: 48px, the screen's one blue; its progress line under it while it sends */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard > .xc-submit-wrap { display: flex !important; flex-direction: column !important; gap: 8px !important; margin: 4px 0 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #submitBtn { width: 100% !important; min-height: 48px !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-progress small { color: var(--c-fg-2) !important; font-size: 12px !important; line-height: 18px !important; }
+
+/* a computer: the transfer at the start, the review and the button beside it */
+@media (min-width: 1024px) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; grid-template-rows: auto auto 1fr !important;
+    column-gap: var(--sp-gap) !important; row-gap: var(--sp-gap) !important; align-items: start !important;
+  }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard > .xc-cols { grid-column: 1 !important; grid-row: 1 / span 3 !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard > .ux-review-grid { grid-column: 2 !important; grid-row: 1 !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard > .xc-submit-wrap { grid-column: 2 !important; grid-row: 2 !important; margin: 0 !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard > .hp-field { grid-column: 1 / -1 !important; }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   THE CONFIRMATION — a bank's «review transfer»: the amount, the route, one list
+   ═════════════════════════════════════════════════════════════════════════════ */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-summary { display: flex !important; flex-direction: column !important; gap: 12px !important; padding: 4px 4px 8px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-head { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 10px !important; margin: 0 !important; padding: 8px 0 4px !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-amount { color: var(--c-fg) !important; font-size: 24px !important; line-height: 34px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-route { display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-route .cf-w {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important; height: 32px !important; min-height: 0 !important; padding: 0 10px 0 4px !important;
+  border: 1px solid var(--c-line) !important; border-radius: var(--r-pill) !important; background: var(--c-surface) !important;
+  color: var(--c-fg) !important; font-size: 12px !important; line-height: 18px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-route .method-icon { width: 24px !important; height: 24px !important; border-radius: 7px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-arrow { flex: 0 0 16px !important; width: 16px !important; height: 16px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; color: var(--c-icon) !important; stroke: currentColor !important; fill: none !important; stroke-width: 2 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows { margin: 0 !important; padding: 4px 16px !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-card) !important; background: var(--c-surface) !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows + .cf-rows { margin-top: -12px !important; border-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows:has(+ .cf-rows) { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; border-bottom: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows + .cf-rows::before { content: ""; display: block; height: 1px; background: var(--c-line); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+  min-height: 44px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row-label { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row-value { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row.is-result .confirm-row-label { color: var(--c-fg) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .cf-rows .confirm-row.is-result .confirm-row-value { color: var(--c-accent-text) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .payout-rounding-note { margin: -4px 4px 0 !important; color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-actions { display: flex !important; gap: 12px !important; padding: 12px 16px !important; padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important; border-top: 1px solid var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-actions .btn { flex: 1 1 0 !important; min-height: 48px !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #confirmSheet .confirm-actions .btn-primary { flex: 2 1 0 !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   A TRANSACTION — a bank's receipt: the status and the amount on the page itself,
+   then ONE list (the price, then the transaction's facts), then the rating and the
+   actions. Section names are small grey words inside the list, not titles.
+   ═════════════════════════════════════════════════════════════════════════════ */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary > .pfx-bar { margin-bottom: 8px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-flow { display: flex !important; flex-direction: column !important; gap: var(--sp-gap) !important; margin: 0 !important; padding: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-flow > * { margin: 0 !important; }
+/* the top: no card */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-flow > .tf-hero {
+  display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0 !important;
+  padding: 8px 0 12px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-hero-ico { width: 44px !important; height: 44px !important; margin: 0 0 10px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-hero-ico svg { width: 22px !important; height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-hero-label { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-hero-amount { margin: 2px 0 8px !important; color: var(--c-fg) !important; font-size: 24px !important; line-height: 34px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-status { height: 24px !important; padding: 0 10px !important; border-radius: var(--r-pill) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-hero-route { display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; margin: 12px 0 0 !important; padding: 0 !important; border: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-hero-route .tf-w {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important; height: 32px !important; padding: 0 10px 0 4px !important;
+  border: 1px solid var(--c-line) !important; border-radius: var(--r-pill) !important; background: var(--c-surface) !important;
+  color: var(--c-fg) !important; font-size: 12px !important; line-height: 18px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-hero-route .method-icon { width: 24px !important; height: 24px !important; flex: 0 0 24px !important; border-radius: 7px !important; }
+/* the sections: one look, 16px inside; the price and the facts join into one list */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary :is(.tf-sec, .tf-note) {
+  padding: 12px 16px !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-card) !important; background: var(--c-surface) !important; box-shadow: var(--c-shadow-card) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-price + .tf-sec:not(.tf-fb):not(.tf-media) { margin-top: calc(var(--sp-gap) * -1) !important; border-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; box-shadow: var(--c-shadow-card) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-price:has(+ .tf-sec:not(.tf-fb):not(.tf-media)) { border-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-price + .tf-sec:not(.tf-fb):not(.tf-media)::before { content: ""; display: block; height: 1px; margin: -12px 0 12px; background: var(--c-line); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-sec-title { margin: 0 0 2px !important; padding: 0 !important; color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-sec-title::before { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary :is(.tf-row, .tf-price-row) {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+  min-height: 40px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary :is(.tf-k, .tf-price-k) { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary :is(.tf-v, .tf-price-v) { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; white-space: nowrap; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-v :is(bdi, span) { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-copy { display: inline-flex !important; align-items: center !important; gap: 6px !important; min-height: 32px !important; padding: 0 !important; border: 0 !important; background: none !important; color: var(--c-fg) !important; font-size: 14px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-copy svg { width: 16px !important; height: 16px !important; color: var(--c-icon) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-price-total { margin: 4px 0 0 !important; padding: 4px 0 0 !important; border: 0 !important; border-top: 1px solid var(--c-line) !important; border-radius: 0 !important; background: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-price-total .tf-price-k { color: var(--c-fg) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-price-total .tf-price-v { color: var(--c-accent-text) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-price-info { color: var(--c-icon) !important; }
+/* a note from the team: its tone on the edge, 14/22 words */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-note p { margin: 2px 0 0 !important; color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-note.is-bad { border-color: color-mix(in srgb, var(--c-danger) 25%, var(--c-line)) !important; background: var(--c-danger-tint) !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-note.is-warn { border-color: color-mix(in srgb, var(--c-warn) 25%, var(--c-line)) !important; background: var(--c-warn-tint) !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-note.is-bad .tf-sec-title { color: var(--c-danger) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-note.is-warn .tf-sec-title { color: var(--c-warn) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-btn { min-height: 44px !important; margin-top: 10px !important; font-size: 14px !important; line-height: 22px !important; border-radius: var(--r-control) !important; }
+/* the rating: one row, the stars 28px */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-fb { display: flex !important; flex-direction: column !important; gap: 6px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-fb .tf-stars { display: flex !important; gap: 4px !important; justify-content: flex-start !important; margin: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-fb .tf-star { width: 36px !important; height: 36px !important; min-width: 36px !important; padding: 4px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-fb .tf-star svg { width: 24px !important; height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-fb :is(.tf-input, textarea) { min-height: 72px !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-fb-comment { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+/* the actions: two equal quiet buttons side by side; cancelling below them, the full width */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-actions { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin: 4px 0 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-actions .tf-ghost {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
+  min-height: 44px !important; height: 44px !important; margin: 0 !important; padding: 0 10px !important;
+  border: 1px solid var(--c-line-strong) !important; border-radius: var(--r-control) !important; background: var(--c-surface) !important;
+  color: var(--c-fg) !important; box-shadow: var(--c-shadow-button) !important; font-size: 14px !important; line-height: 22px !important; white-space: nowrap !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-actions .tf-ghost:hover { background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-actions .tf-ghost:active { transform: scale(.97); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-actions .tf-ghost svg { width: 18px !important; height: 18px !important; color: var(--c-icon) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-actions .tf-ghost.is-danger { grid-column: 1 / -1 !important; color: var(--c-danger) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-actions .tf-ghost.is-danger svg { color: var(--c-danger) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-media img { width: 100% !important; border-radius: var(--r-control) !important; }
+@media (min-width: 1024px) { html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary .tf-flow { max-width: 560px !important; } }
+
+/* what the app hides stays hidden: a field it switched off (style="display:none"), the sender's
+   name unless it has something to say, the total that a split replaces */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel[style*="none"],
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #senderNameField:not(:has(#userSenderNameError:not(:empty))) { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-result.has-payout > #bdExpectedRow,
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #xcBreakdown .xc-sum-row[hidden] { display: none !important; }
+/* the tick of a right number sits in the field's row, at its end */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-input-wrap .xc-in-ok {
+  position: static !important; inset: auto !important; transform: none !important; flex: 0 0 20px !important; margin: 0 !important;
+}

@@ -10,7 +10,7 @@ const theme = read('../assets/css/welam-theme.css');
 
 test('Welambot\'s design is the last style sheet, with its fonts preloaded', () => {
   const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=1');
+  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=2');
   for (const font of ['rabar-arabic-ckb-v2.woff2', 'rabar-latin-v2.woff2']) {
     assert.ok(existsSync(new URL('../assets/fonts/' + font, import.meta.url)), font);
     assert.match(html, new RegExp(`<link rel="preload" href="/assets/fonts/${font.replace(/\./g, '\\.')}" as="font" type="font/woff2" crossorigin>`));
@@ -68,13 +68,34 @@ test('deleting or cancelling asks with Welambot\'s confirm panel, not the browse
   assert.match(app, /wbConfirm\(\{ title:'داواکارییەکە هەڵدەوەشێنیتەوە؟'/);
 });
 
-test('«پوختەی نرخ»: rows of 14/16 and the total in a tinted box at 24/34, the same on the order, its confirmation and its screen', () => {
-  assert.match(theme, /#xcBreakdown \.xc-sum-result \{\n\s*margin: 12px 0 0 !important; padding: 4px 16px !important;[^}]*background: var\(--c-tint\) !important;/);
-  assert.match(theme, /#xcBreakdown \.xc-sum-result > \.xc-sum-row :is\(\.v, \.total-value, #payoutDisplay, #totalDisplay\) \{\n\s*color: var\(--c-accent-text\) !important; font-size: 24px !important; line-height: 34px !important;/);
-  assert.match(theme, /#confirmSheet \.cf-rows \.confirm-row\.is-result \.confirm-row-value \{ color: var\(--c-accent-text\) !important; font-size: 24px !important; line-height: 34px !important; \}/);
-  assert.match(theme, /\.tf-flow \.tf-price-total \.tf-price-v \{ color: var\(--c-accent-text\) !important; font-size: 24px !important; line-height: 34px !important; \}/);
+test('bank-style order form: two cards, one field height, 12/18 labels above 16/24 values, the amount 20/30', () => {
+  // ① the transfer and ② the review are the only two cards; the parts inside them are flat
+  assert.match(theme, /#exchangeCard > :is\(\.xc-cols, \.ux-review-grid\) \{\n\s*display: flex !important; flex-direction: column !important; gap: 0 !important;[^}]*border: 1px solid var\(--c-line\) !important; border-radius: var\(--r-card\) !important;/);
+  assert.match(theme, /#exchangeCard :is\(#grpSend, #grpRecv, #grpProof, #xcBreakdown\) \{\n\s*display: flex !important; flex-direction: column !important; gap: 12px !important;\n\s*margin: 0 !important; padding: 16px !important; border: 0 !important;/);
+  // a field's name sits above its value instead of floating over it
+  assert.match(theme, /#exchangeCard \.xc-panel > :is\(\.field-label, \.ux-wallet-head\) \{\n\s*position: static !important;[^}]*font-size: 12px !important; line-height: 18px !important;/);
+  assert.match(theme, /#exchangeCard \.xc-panel \.xc-input-wrap \.input \{\n[^}]*padding: 0 !important;[^}]*font-size: 16px !important; line-height: 24px !important;/);
+  assert.match(theme, /#exchangeCard #amt \{ height: 32px !important; min-height: 32px !important; font-size: 20px !important; line-height: 30px !important; \}/);
+  assert.match(theme, /#exchangeCard \.picker-trigger \{\n\s*height: 48px !important;/);
+  // what the app switched off stays off
+  assert.match(theme, /#exchangeCard \.xc-panel\[style\*="none"\]/);
+});
+
+test('«پوختەی نرخ»: rows of 14/22, the total over a hairline at 18/28 — the same on the order, its confirmation and its screen', () => {
+  assert.match(theme, /#xcBreakdown \.xc-sum-result \{\n[^}]*border-top: 1px solid var\(--c-line\) !important;[^}]*background: none !important;/);
+  assert.match(theme, /#xcBreakdown \.xc-sum-result > \.xc-sum-row :is\(\.v, \.total-value, #payoutDisplay, #totalDisplay\) \{ color: var\(--c-accent-text\) !important; font-size: 18px !important; line-height: 28px !important; \}/);
+  assert.match(theme, /#confirmSheet \.cf-rows \.confirm-row\.is-result \.confirm-row-value \{ color: var\(--c-accent-text\) !important; font-size: 18px !important; line-height: 28px !important; \}/);
+  assert.match(theme, /#pageSummary \.tf-price-total \.tf-price-v \{ color: var\(--c-accent-text\) !important; font-size: 16px !important; line-height: 24px !important; \}/);
   // one spacing rhythm
   assert.match(theme, /:root \{ --sp-card: 16px; --sp-gap: 12px; --sp-section: 24px; \}/);
+});
+
+test('a transaction reads like a bank receipt: the amount on the page, the price and the facts in one list, two actions side by side', () => {
+  assert.match(theme, /#pageSummary \.tf-flow > \.tf-hero \{\n[^}]*border: 0 !important;[^}]*background: none !important; box-shadow: none !important;/);
+  assert.match(theme, /#pageSummary \.tf-hero-amount \{ margin: 2px 0 8px !important; color: var\(--c-fg\) !important; font-size: 24px !important; line-height: 34px !important; \}/);
+  assert.match(theme, /#pageSummary \.tf-price \+ \.tf-sec:not\(\.tf-fb\):not\(\.tf-media\) \{ margin-top: calc\(var\(--sp-gap\) \* -1\) !important; border-top: 0 !important;/);
+  assert.match(theme, /#pageSummary \.tf-actions \{ display: grid !important; grid-template-columns: 1fr 1fr !important;/);
+  assert.match(theme, /#pageSummary \.tf-actions \.tf-ghost\.is-danger \{ grid-column: 1 \/ -1 !important;/);
 });
 
 test('speed: every start request leaves at once, the orders and ratings in one trip, the last list shown at once', () => {
