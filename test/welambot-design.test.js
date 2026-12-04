@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { existsSync, readFileSync } from 'node:fs';
+
+const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+const html = read('../index.html');
+const app = read('../assets/js/app.js');
+const shell = read('../assets/js/wb-shell.js');
+const theme = read('../assets/css/welam-theme.css');
+
+test('Welambot\'s design is the last style sheet, with its fonts preloaded', () => {
+  const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=1');
+  for (const font of ['rabar-arabic-ckb-v2.woff2', 'rabar-latin-v2.woff2']) {
+    assert.ok(existsSync(new URL('../assets/fonts/' + font, import.meta.url)), font);
+    assert.match(html, new RegExp(`<link rel="preload" href="/assets/fonts/${font.replace(/\./g, '\\.')}" as="font" type="font/woff2" crossorigin>`));
+    assert.match(theme, new RegExp(`src: url\\("/assets/fonts/${font.replace(/\./g, '\\.')}"\\) format\\("woff2"\\)`));
+  }
+  // the same descriptors as the old faces, so the old 321 KB TTF is never chosen
+  assert.equal((theme.match(/font-weight: 300 800;/g) || []).length, 2);
+});
+
+test('Welambot\'s tokens: colours, corners, shadows and motion', () => {
+  for (const token of ['--c-canvas: #f5f8fc', '--c-accent: #005aee', '--c-icon: #3a8dff', '--c-line: #e3e8ef', '--c-fg: #101828',
+    '--r-control: 12px', '--r-card: 16px', '--r-panel: 24px', '--ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1)']) {
+    assert.ok(theme.includes(token), token);
+  }
+  assert.match(theme, /@keyframes wb-screen-in \{ from \{ opacity: 0; transform: translateY\(4px\); \}/);
+  assert.match(theme, /\.page\.active\.wb-screen-in \{ animation: wb-screen-in 160ms var\(--ease-soft\) both !important; \}/);
+  // one weight: hierarchy from size and colour
+  assert.match(theme, /font-weight: 400 !important;\s*font-synthesis: none !important;/);
+});
+
+test('a sidebar replaces the bottom bar: fixed on a computer, a drawer on phones', () => {
+  assert.doesNotMatch(html, /id="bottomNav"|class="pxn|pxh-nav/);
+  assert.match(html, /<aside class="wbn" id="sideNav" aria-labelledby="wbnTitle">/);
+  assert.match(html, /<button type="button" class="wb-icon-btn" id="wbMenuBtn" aria-label="کردنەوەی لیست" aria-haspopup="dialog" aria-expanded="false" aria-controls="sideNav">/);
+  assert.match(html, /id="notifBellBtn" onclick="toggleNotifPanel\(\)"/);
+  assert.match(theme, /@media \(min-width: 1024px\) \{\n\s*@?[^\n]*#mainApp\.app-wrapper \{ padding-inline-start: 280px !important; \}/);
+  assert.match(theme, /width: min\(320px, 86vw\);/);
+  assert.match(theme, /transition: transform 240ms var\(--ease-soft\), visibility 0s linear 240ms;/);
+  // the sidebar marks the screen's own section; a sub-screen marks its parent
+  assert.match(app, /function sideRouteOf\(route\)\{\n  if\(route==='summary'\) return 'transactions';/);
+  assert.match(app, /document\.querySelectorAll\('#sideNav \.wbn-item\[data-route\]'\)/);
+  // the waiting orders are counted in the sidebar and on the menu button
+  assert.match(app, /document\.getElementById\('wbnTxCount'\), menu=document\.getElementById\('wbMenuBadge'\)/);
+});
+
+test('back closes an open panel first, as in Welambot; a screen opened from a panel takes its entry', () => {
+  assert.match(app, /window\.addEventListener\('popstate', function\(\)\{\n  if\(window\.pxOverlay && pxOverlay\.onPop\(\)\) return;/);
+  assert.match(app, /if\(window\.pxOverlay && pxOverlay\.takeEntry\(\)\) history\.replaceState\(\{route:route\}, '', urlFor\(route\)\);/);
+  for (const name of ['openSheet', 'closeSheet', 'openNotifPanel', 'closeNotifPanel', 'showResultModal', 'closeResultModal']) {
+    assert.match(shell, new RegExp(`wrap\\('${name}'`), name);
+  }
+  // a new screen opens at its top at once; back returns to where it was left
+  assert.match(app, /window\.scrollTo\(\{ top:0, left:0, behavior:'instant' \}\);/);
+  assert.match(app, /const _scrollMemory=new Map\(\);/);
+  assert.doesNotMatch(app, /behavior: route==='summary' \? 'auto' : 'smooth'/);
+});
+
+test('deleting or cancelling asks with Welambot\'s confirm panel, not the browser\'s', () => {
+  assert.match(shell, /window\.wbConfirm = function \(opts\)/);
+  assert.match(theme, /\.wbx-yes \{ flex: 1 1 auto; border: 0; background: var\(--c-danger\);/);
+  const features = read('../assets/js/exchange-customer-features.js');
+  const balance = read('../assets/js/exchange-balance.js');
+  assert.match(features, /await wbConfirm\(\{title:'سڕینەوەی وەرگر'/);
+  assert.match(balance, /await wbConfirm\(\{title:'هەڵوەشاندنەوەی داواکاری'/);
+  assert.match(app, /wbConfirm\(\{ title:'داواکارییەکە هەڵدەوەشێنیتەوە؟'/);
+});

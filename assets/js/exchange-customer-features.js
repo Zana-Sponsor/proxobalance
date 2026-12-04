@@ -93,7 +93,6 @@ function renderSavedRecipients(){
  ).join(''):'<p class="xc-hint">هێشتا وەرگرێکت پاشەکەوت نەکردووە.</p>';
 }
 function chooseSavedRecipient(id){
- if(typeof kycExchangeBlocked==='function'&&kycExchangeBlocked()){showToast('پێش ناردن، ناسنامەکەت پشتڕاست بکەرەوە','warning');return;}
  const r=_savedRecipients.find(r=>r.id===id);
  if(!r||!recipientAvailable(r)){showToast('ئەم ڕێڕەوە بەردەست نییە','warning');return;}
  document.getElementById('receiveVia').value=r.wallet_key;
@@ -138,7 +137,10 @@ async function saveRecipient(){
 }
 async function deleteSavedRecipient(id){
  const owner=curUser?.id;if(!owner||!_savedRecipients.some(r=>r.id===id))return;
- if(!window.confirm('ئایا ئەم وەرگرە پاشەکەوتکراوە دەسڕیتەوە؟'))return;
+ const sure=window.wbConfirm
+  ? await wbConfirm({title:'سڕینەوەی وەرگر',body:'ئەم وەرگرە پاشەکەوتکراوە دەسڕدرێتەوە.',action:'سڕینەوە'})
+  : window.confirm('ئایا ئەم وەرگرە پاشەکەوتکراوە دەسڕیتەوە؟');
+ if(!sure)return;
  try{
   const {data,error}=await sb.from('ex_saved_recipients').delete().eq('id',id).eq('user_id',owner).select('id').single();
   if(error||!data?.id)throw error||new Error('نەتوانرا سڕینەوە پشتڕاست بکرێتەوە');

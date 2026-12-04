@@ -25,9 +25,6 @@ test('KYC approval name comparisons use the shared normalizer instead of an unde
   assert.match(admin, /p_confirm_name_change: decision==='approve'/);
 });
 
-test('customer OCR draft failures expose only known server error codes', () => {
-  assert.match(app, /KYC_DRAFT_RATE_LIMIT:/);
-  assert.match(app, /KYC_DRAFT_EXISTS:/);
-  assert.match(app, /Object\.prototype\.hasOwnProperty\.call\(KYC_ERRORS,rawCode\)/);
-  assert.match(app, /error_code:knownCode\|\|'UNKNOWN'/);
+test('the customer app no longer starts identity readings (the verification screen is gone)', () => {
+  assert.doesNotMatch(app, /ex_kyc_ocr_draft_|KYC_DRAFT_RATE_LIMIT|KYC_ERRORS/);
 });

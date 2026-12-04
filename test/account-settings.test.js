@@ -73,9 +73,12 @@ test('v44: plain Kurdish labels, no explanations, and a new code only after the 
   assert.match(sql44, /before insert on public\.ex_otp_codes/);
 });
 
-test('v47: every profile screen starts with the same toolbar (back right, centered title) and no subtitle', () => {
+test('v47: every profile screen starts with the same toolbar and no subtitle; Welambot\'s screen title (24/34 at the start, back before it)', () => {
   const css = readFileSync(new URL('../assets/css/profile-screens.css', import.meta.url), 'utf8');
-  for (const id of ['pageProfile', 'pageAccountName', 'pageChangePhone', 'pageChangeEmail', 'pageChangePassword', 'pageDeleteAccount', 'pageVerify', 'pageSupport', 'pageBalance', 'pageChanges']) {
+  const theme = readFileSync(new URL('../assets/css/welam-theme.css', import.meta.url), 'utf8');
+  assert.match(theme, /\.page \.pfx-bar h2 \{[^}]*font-size: 24px !important; line-height: 34px !important;/);
+  assert.match(theme, /\.page \.pfx-bar \{[^}]*justify-content: flex-start !important;/);
+  for (const id of ['pageProfile', 'pageAccountName', 'pageChangePhone', 'pageChangeEmail', 'pageChangePassword', 'pageDeleteAccount', 'pageSupport', 'pageBalance', 'pageChanges']) {
     const start = html.indexOf(`id="${id}"`);
     const section = html.slice(start, html.indexOf('</section>', start));
     assert.match(section, /^[^>]*>\s*<div class="pfx-bar">\s*<button type="button" class="pfx-bar-btn"/, id);
@@ -134,23 +137,9 @@ test('v49: account screens use the site\'s measured card, label, field and butto
   assert.match(html, /account-delete\.css\?v=4/);
 });
 
-test('v50: identity verification rebuilt on the same values; six code boxes in the profile; no decorative icons', () => {
-  const kv = readFileSync(new URL('../assets/css/kyc-screen.css', import.meta.url), 'utf8');
+test('v50: six code boxes in the profile; no decorative icons (the identity screen itself is gone)', () => {
   const css = readFileSync(new URL('../assets/css/account-settings.css', import.meta.url), 'utf8');
-  const start = html.indexOf('id="kycBanner"');   // after the toolbar (its back arrow is the one functional icon)
-  const verify = html.slice(start, html.indexOf('<!-- ══════════════ PAGE: CUSTOMER SUPPORT', start));
-  // fresh classes only: none of the old layered kyc-* layout classes, no stepper, no tips, no icons
-  assert.doesNotMatch(verify, /class="kyc-|kycStep1|icon--solar|<svg/);
-  for (const id of ['kycFormCard', 'kycSecType', 'kycSecInfo', 'kycSecImages', 'kycName', 'kycDob', 'kycNumber', 'kycNumberLabel', 'kycFrontCamera', 'kycFrontGallery', 'kycBackBox', 'kycConsent', 'kycSubmitBtn', 'kycProgress', 'kycSuccess', 'kycFormError'])
-    assert.match(verify, new RegExp(`id="${id}"`), id);
-  assert.match(kv, /\.kv-card \{[^}]*padding: 18px 16px;[^}]*border-radius: 20px;[^}]*box-shadow: var\(--kv-shadow\);/);
-  assert.match(kv, /\.kv-h \{ margin: 0 0 14px;[^}]*font-size: 14px; font-weight: 600;/);
-  assert.match(kv, /\.kv-label \{[^}]*margin: 14px 0 6px;[^}]*font-size: 12px; font-weight: 400;/);
-  assert.match(kv, /\.kv-input \{[^}]*height: 48px;[^}]*border-radius: 14px !important;/);
-  assert.match(kv, /\.kv-btn:disabled \{ opacity: \.55( !important)?;/);
-  assert.match(app, /document\.querySelectorAll\('\.kv-doc'\)/);
-  assert.match(app, /e\.target\.closest\('label\.kv-src, label\.kv-mini'\)/);
-  assert.match(html, /\/assets\/css\/kyc-screen\.css\?v=3/);
+  assert.doesNotMatch(html, /id="pageVerify"|id="kycBanner"|kyc-screen\.css/);
   // the profile code step = the sign-in code screen: six boxes, value kept in the hidden field
   for (const p of ['cp', 'ce']) {
     assert.match(html, new RegExp(`<div class="acx-otp" dir="ltr" role="group" aria-label="کۆدی دڵنیایی" data-code="${p}Code" data-sync="${p}Sync">(<input class="acx-digit"[^>]*>){6}</div>\\s*<input type="hidden" id="${p}Code">`));

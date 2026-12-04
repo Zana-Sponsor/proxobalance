@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { validateIdentityImages, KYC_IMAGE_ERRORS } from '../supabase/functions/receipt-read/identity-validation.js';
 
@@ -16,44 +16,16 @@ const migration = read('../supabase/migrations/20261121233709_kyc_customer_ocr_d
 const nameModule = read('../assets/js/kyc-name.js');
 const KycName = runInNewContext(`${nameModule}\nwindow.KycName;`, { window: {} });
 
-test('customer sees issue/expiry fields and a live status, without direct OCR-table access', () => {
-  assert.match(html, /id="kycIssueDate"/);
-  assert.match(html, /id="kycExpiryDate"/);
-  assert.match(html, /id="kycOcrStatus"[^>]*aria-live="polite"/);
-  assert.match(app, /sb\.rpc\('ex_kyc_ocr_draft_result'/);
-  assert.doesNotMatch(app, /ex_identity_verification_ocr/);
-  assert.doesNotMatch(app, /ex_admin_kyc_ocr_result/);
+test('the customer app has no identity verification any more: no screen, no gate, no status calls', () => {
+  assert.doesNotMatch(html, /id="pageVerify"|id="exchangeKycGate"|openVerifyPage|kyc-screen\.css|kyc-name\.js|pfMenuKycSub|pfVerifiedDot/);
+  assert.doesNotMatch(app, /ex_kyc_my_status|ex_kyc_submit|ex_kyc_ocr_draft_|submitKyc|renderVerifyPage|kycExchangeBlocked|showKycExchangeBlocked/);
+  assert.doesNotMatch(app, /verify:'pageVerify'/);
+  assert.equal(existsSync(new URL('../assets/css/kyc-screen.css', import.meta.url)), false);
+  // the database rule that blocked new orders goes with the screen
+  const gate = read('../supabase/migrations/20261204120000_remove_customer_kyc_gate.sql');
+  assert.match(gate, /drop trigger if exists trg_ex_orders_zz_kyc_gate on public\.ex_orders/);
+  assert.match(gate, /create or replace function public\.ex_kyc_exchange_blocked\(p_user_id uuid\)[\s\S]*?select false;/);
 });
-
-test('photos are pre-read before submission, OCR replaces existing fields, and final submission sends dates', () => {
-  assert.match(app, /sb\.rpc\('ex_kyc_ocr_draft_start'/);
-  assert.match(app, /sb\.rpc\('ex_kyc_ocr_draft_queue'/);
-  assert.match(app, /kycApplyOcrResult\(data\)/);
-  assert.match(app, /if\(value==null \|\| String\(value\)\.trim\(\)===''\) return;[\s\S]*?input\.value=String\(value\); input\.dataset\.ocrValue=String\(value\);/);
-  assert.match(app, /وێنەکان دەخوێنرێنەوە چاوەڕوان بە\.\.\./);
-  assert.doesNotMatch(app, /وێنەکان بار دەکرێن و ناسنامەکە بەخۆکار دەخوێندرێتەوە/);
-  assert.match(app, /پڕۆسەی خوێندنەوە بەسەرکەوتوویی تەواوبوو، تکایە دووبارە زانیاریەکان بپشکنەوە\./);
-  assert.match(app, /kv-ocr-progress[\s\S]*?setAttribute\('role','progressbar'\)[\s\S]*?aria-valuetext/);
-  assert.match(app, /aria-busy',currentState==='working'\?'true':'false'/);
-  assert.match(html, /kyc-screen\.css\?v=6/);
-  assert.match(html, /app\.js\?v=132/);
-  assert.match(app, /kycSelectDoc\(result\.document_type,true\)/);
-  assert.match(app, /تکایە وێنەی ناسنامەی گونجاو باربکە/);
-  assert.match(app, /if\(_kycImageValidationError\)/);
-  assert.match(app, /p_document_issue_date:fields\.issue/);
-  assert.match(app, /p_document_expiry_date:fields\.expiry/);
-  assert.match(app, /if\(!_kycDraftImagesUploaded\)\{[\s\S]*?await kycUpload\(frontPath, front\)/);
-  assert.match(app, /try\{ await _kycOcrPromise; \}/);
-  assert.match(app, /ناوی ھەژمار و ناوی سەر ناسنامە ھاوتا نین!/);
-  assert.match(app, /const identityName=fields\.name/);
-});
-
-test('OCR progress is indeterminate, smooth, and respects reduced motion', () => {
-  const css = read('../assets/css/kyc-screen.css');
-  assert.match(css, /\.kv-ocr-progress-indicator[^\n]*animation: kv-ocr-sweep/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.kv-ocr-progress-indicator \{ animation: none/);
-});
-
 test('identity OCR classifies each front/back image and rejects mixed types or wrong sides', () => {
   const valid = validateIdentityImages({
     is_identity_document:true, document_type:'driving_license', image_checks:[
@@ -83,18 +55,6 @@ test('identity OCR classifies each front/back image and rejects mixed types or w
   assert.equal(validateIdentityImages({is_identity_document:true}, ['front']).errorCode, KYC_IMAGE_ERRORS.uncertain);
   assert.match(edge, /validateIdentityImages\(result, imageSlots\.map\(slot => slot\.side\)\)/);
   assert.match(edge, /image_checks: \{ type: 'ARRAY'/);
-});
-
-test('rejected status is compact and expands rejection details on demand', () => {
-  assert.match(app, /class="kv-rejected-compact"/);
-  assert.match(app, /class="kv-rejection-details"><summary>بینینی زیاتر<\/summary>/);
-  const css = read('../assets/css/kyc-screen.css');
-  assert.match(css, /\.kv-status\[data-state="rejected"\][^\n]*padding: 10px 12px/);
-  assert.match(css, /\.kv-rejection-details summary/);
-  const smoke = read('../.github/workflows/exchange-production-smoke.yml');
-  assert.match(smoke, /app\.js\?v=132/);
-  assert.match(smoke, /kyc-screen\.css\?v=6/);
-  assert.match(smoke, /kv-rejection-details/);
 });
 
 test('full three-part English, Arabic, and Kurdish spellings are accepted; incomplete names are not', () => {

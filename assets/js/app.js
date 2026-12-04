@@ -137,7 +137,7 @@ function closeSheet(overlay){
   const timer=setTimeout(()=>{
     if(!overlay.classList.contains('open')) overlay.style.display='none';
     _sheetCloseTimers.delete(overlay);
-  },200);
+  },240);                                   // Welambot's sheet: 240ms out (welam-theme.css)
   _sheetCloseTimers.set(overlay,timer);
 }
 
@@ -415,8 +415,6 @@ async function loadNotifications(){
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'ex_notifications',filter:'user_id=eq.'+curUser.id}, (payload)=>{
       _notifItems.unshift(payload.new);
       renderNotifPanel(); updateNotifBadge(); showNotifBar(payload.new);
-      // An admin requested / approved / rejected verification: refresh the badge live.
-      if(payload.new && payload.new.type==='kyc') loadKycStatus(true);
     })
     .subscribe();
 }
@@ -521,12 +519,6 @@ function toggleNotifPanel(){
 async function openNotifItem(id){
   const item=_notifItems.find(n=>n.id===id);
   await markNotifRead(id);
-  if(item && item.type==='kyc'){
-    closeNotifPanel();
-    navigate('profile');
-    await loadKycStatus(true);
-    return;
-  }
   if(item && item.type==='support_case'){
     closeNotifPanel();
     navigate('support');
@@ -1215,7 +1207,7 @@ function kuErr(msg){
     'Auth session missing':'تکایە دووبارە بچۆ ژوورەوە',
     'PROFILE_UPDATE_COOLDOWN':'ناو و ژمارەی مۆبایل تا تەواوبوونی 7 ڕۆژەکە قوفڵن',
     'PROFILE_NAME_LOCKED_BY_KYC':'ناوەکەت بە ناسنامە پشتڕاستکراوەتەوە و ناتوانرێت بگۆڕدرێت',
-    'KYC_REQUIRED_FOR_EXCHANGE':'پێش ئەنجامدانی ئاڵوگۆڕ، پێویستە ناسنامەکەت پشتڕاست بکرێتەوە.',
+    'KYC_REQUIRED_FOR_EXCHANGE':'ئاڵوگۆڕ بۆ ئەم هەژمارە ڕاگیراوە؛ تکایە پەیوەندی بە پشتگیرییەوە بکە.',
     'SENDER_PHONE_REQUIRED':'ژمارەی مۆبایلی نێرەر پێویستە',
     'SENDER_PHONE_INVALID':'ژمارەی نێرەر دەبێت بە 07 دەست پێبکات و 11 ژمارە بێت',
     'Invalid sender number':'ژمارەی نێرەر دەبێت بە 07 دەست پێبکات و 11 ژمارە بێت',
@@ -1367,7 +1359,6 @@ function pxPaintSkeletons(){
   fill('changesList', PXS.changeItems(3));
   fill('bhList', PXS.balHist(3));
   if(!_notifLoaded) fill('notifPanelBody', PXS.notifItems(4));
-  fill('kycBanner', PXS.kycBanner());
   fill('txScreenBody', PXS.summary());
 }
 function pxBootShell(route){
@@ -1375,8 +1366,7 @@ function pxBootShell(route){
   document.body.classList.add('app-booting');
   pxPaintSkeletons();
   Object.keys(ROUTES).forEach(r=>{ const el=document.getElementById(ROUTES[r]); if(el) el.classList.toggle('active', r===route); });
-  const navRoute = navRouteOf(route);
-  pxMarkNav(route, navRoute);
+  pxMarkNav(route);
 }
 function pxBootEnd(){ document.body.classList.remove('app-booting'); }
 
@@ -1397,7 +1387,7 @@ async function startApp(user){
   applyProfileToUI();
   fillProfileForm();
   try{ renderDashboard(); }catch(_){}
-  loadKycStatus(true);
+  pxBalanceLoad();                                   // the sidebar shows the balance from the start
   document.getElementById('adminBtn').style.display=curProfile?.is_admin?'flex':'none';
   if(curProfile?.phone){
     const _ph=document.getElementById('userPhone');
@@ -1640,11 +1630,6 @@ function formatAmtField(el){
 function updateSubmitState(from,to){
   const btn=document.getElementById('submitBtn');
   if(!btn || btn.dataset.submitting==='1') return;
-  if(kycExchangeBlocked()){
-    btn.disabled=true;
-    btn.innerHTML='پشتڕاستکردنەوەی ناسنامە پێویستە';
-    return;
-  }
   if(!hasWallets()){
     btn.disabled=true;
     btn.innerHTML = WALLETS_STATE==='loading' ? 'بارکردنی واڵێتەکان…' : 'هیچ واڵێتێک بەردەست نییە';
@@ -1946,7 +1931,6 @@ function _validateOrderFields(){
 
 async function openOrderConfirm(){
   if(document.getElementById('from').value==='AccountBalance')await loadMyBalance();
-  if(kycExchangeBlocked()){ showKycExchangeBlocked(); return; }
   if(!_validateOrderFields()) return;
   // the figures in the confirmation are the database's: wait for its answer, and stop without one
   const quoteState=await xcQuoteReady();
@@ -2076,34 +2060,6 @@ async function uploadReceiptWithRetry(fileData,ext,contentType='image/jpeg'){
   throw new Error(isTransientNetworkError(lastError)?'RECEIPT_UPLOAD_NETWORK':'RECEIPT_UPLOAD_FAILED');
 }
 
-async function runCustomerReceiptPreflight({from,to,amount,receiptUrl,receiptHash}){
-  const checkId=crypto.randomUUID();
-  const {error:startError}=await sb.rpc('ex_customer_receipt_preflight_start',{
-    p_check_id:checkId,p_from_method:from,p_to_method:to,p_amount:amount,
-    p_receipt_url:receiptUrl,p_receipt_hash:receiptHash
-  });
-  if(startError) throw new Error('RECEIPT_PREFLIGHT_START_FAILED');
-  const {error:queueError}=await sb.rpc('ex_customer_receipt_preflight_queue',{p_check_id:checkId});
-  if(queueError) throw new Error('RECEIPT_PREFLIGHT_QUEUE_FAILED');
-  const deadline=Date.now()+125000;
-  while(Date.now()<deadline){
-    await new Promise(resolve=>setTimeout(resolve,1500));
-    const {data,error}=await sb.rpc('ex_customer_receipt_preflight_result',{p_check_id:checkId});
-    if(error) throw new Error('RECEIPT_PREFLIGHT_RESULT_FAILED');
-    if(data?.status==='complete'){
-      const messages=[];
-      if(data.is_receipt!==true) throw new Error('RECEIPT_PREFLIGHT_UNCERTAIN');
-      if(data.amount_matches!==true) messages.push('بڕی ناردراو یەکناگرێتەوە لەگەڵ بڕی نوسراو!');
-      if(data.receiver_matches!==true) messages.push('باڵانس بۆ ژمارەیەکی ھەڵە نێردراوە!');
-      if(messages.length) throw Object.assign(new Error(messages.join('<br>')),{code:'RECEIPT_PREFLIGHT_MISMATCH'});
-      return checkId;
-    }
-    if(data?.status==='error') throw new Error(data.error_code==='not_a_receipt'?'RECEIPT_NOT_A_RECEIPT':'RECEIPT_PREFLIGHT_UNCERTAIN');
-    if(data?.status==='expired'||data?.status==='not_found') throw new Error('RECEIPT_PREFLIGHT_EXPIRED');
-  }
-  throw new Error('RECEIPT_PREFLIGHT_TIMEOUT');
-}
-
 // Sending an order shows the identity screen's bar under the button (#orderProgress,
 // assets/css/exchange-form.css): the same track, fill and line of text, step by step.
 function orderSetProgress(pct, text){
@@ -2155,18 +2111,12 @@ async function processOrder(){
   orderLockForm(true);
   let orderStage='prepare';
   try{
-    // Fresh check against the database before anything is uploaded: an admin
-    // may have requested verification after this page was opened.
-    orderStage='kyc_gate';
-    orderSetProgress(6,'پشکنینی هەژمار...');
-    const kycNow=await loadKycStatus(true);
-    if(kycNow && kycNow.exchange_blocked){
-      throw Object.assign(new Error('KYC_REQUIRED_FOR_EXCHANGE'),{code:'KYC_REQUIRED_FOR_EXCHANGE'});
-    }
-    let receiptUrl=null, receiptHash=null, receiptPreflightId=null;
+    orderSetProgress(6,'ئامادەکردن...');
+    // The receipt goes straight to the order: no automatic reading before it is sent.
+    let receiptUrl=null, receiptHash=null;
     if(selectedFile){
       orderStage='receipt_read';
-      orderSetProgress(18,'ئامادەکردنی پسووڵە...');
+      orderSetProgress(20,'ئامادەکردنی پسووڵە...');
       const file=_receiptFileSnapshot || await _receiptFileSnapshotPromise;
       if(!file) throw new Error('FILE_READ_PERMISSION');
       orderStage='receipt_hash';
@@ -2174,11 +2124,8 @@ async function processOrder(){
       receiptHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
       const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'jpg';
       orderStage='receipt_upload';
-      orderSetProgress(32,'بارکردنی پسووڵە...');
+      orderSetProgress(40,'بارکردنی پسووڵە...');
       receiptUrl=await uploadReceiptWithRetry(file.bytes,ext,file.type);
-      orderStage='receipt_preflight';
-      orderSetProgress(48,'پشکنینی بڕ و ژمارەی وەرگر لەسەر پسووڵە...');
-      receiptPreflightId=await runCustomerReceiptPreflight({from,to,amount:Number(amtValue),receiptUrl,receiptHash});
     }
 
     orderStage='session';
@@ -2195,7 +2142,7 @@ async function processOrder(){
           from_method:from,to_method:to,amount:parseFloat(amtValue),phone,
           sender_name:needsSenderPhone(from)?null:senderName,
           sender_phone:needsSenderPhone(from)?senderPhone:null,
-          receipt_url:receiptUrl,receipt_hash:receiptHash,receipt_preflight_id:receiptPreflightId,contact_reference:'',
+          receipt_url:receiptUrl,receipt_hash:receiptHash,contact_reference:'',
           request_key:from==='AccountBalance'?(_balanceOrderKey=_balanceOrderKey||crypto.randomUUID()):undefined
         })
       });
@@ -2241,19 +2188,9 @@ async function processOrder(){
     clearAllOrderFieldErrors();
     calc();
   }catch(e){
-    if(e?.code==='RECEIPT_PREFLIGHT_MISMATCH'){
-      setFieldError('fileInput',e.message);
-      return;
-    }
-    if(/^RECEIPT_(?:PREFLIGHT|NOT_A_RECEIPT)/.test(String(e?.message||''))){
-      const message=e.message==='RECEIPT_NOT_A_RECEIPT'?'تکایە وێنەی پسووڵەی ڕاستەقینە باربکە':'نەتوانرا پسووڵەکە بە دڵنیایی پشتڕاست بکرێتەوە؛ تکایە وێنەیەکی ڕوونتر باربکە و دووبارە هەوڵ بدەرەوە';
-      setFieldError('fileInput',message);
-      return;
-    }
-    if(e && (e.code==='KYC_REQUIRED_FOR_EXCHANGE' || /KYC_REQUIRED_FOR_EXCHANGE/.test(String(e.message||'')))){
-      // Expected business rule, not an application error.
-      await loadKycStatus(true);
-      showKycExchangeBlocked();
+    if(/KYC_REQUIRED_FOR_EXCHANGE/.test(String(e?.code||'')+' '+String(e?.message||''))){
+      // A rule of the database, not an application error: there is no verification screen any more.
+      showResultModal({ tone:'warning', title:'ئاڵوگۆڕ ڕاگیراوە', message:kuErr('KYC_REQUIRED_FOR_EXCHANGE'), primaryText:'باشە' });
       return;
     }
     reportAppError(e,{
@@ -3060,12 +2997,19 @@ function confirmCancelOrder(orderId){
   const o=_orders.find(x=>String(x.id)===String(orderId));
   if(!orderCancellable(o)){ showToast('ئەم داواکارییە ناتوانرێت هەڵبوەشێنرێتەوە','error'); return; }
   const amount=formatNum(Math.floor(Number(o.amount)||0))+' د.ع';
+  const message=o.from_method==='AccountBalance'
+    ? 'بڕی '+amount+' یەکسەر دەگەڕێتەوە بۆ باڵانسەکەت.'
+    : 'دوای پشکنینی پسوولەکە، بڕی '+amount+' دەخرێتە سەر باڵانسەکەت.';
+  // Welambot's confirm panel: the destructive action, and «Cancel» beside it.
+  if(window.wbConfirm){
+    wbConfirm({ title:'داواکارییەکە هەڵدەوەشێنیتەوە؟', body:message, action:'هەڵوەشاندنەوە', keep:'پاشگەزبوونەوە' })
+      .then(yes=>{ if(yes) cancelOrder(orderId); });
+    return;
+  }
   showResultModal({
     tone:'warning',
     title:'داواکارییەکە هەڵدەوەشێنیتەوە؟',
-    message:o.from_method==='AccountBalance'
-      ? 'بڕی '+amount+' یەکسەر دەگەڕێتەوە بۆ باڵانسەکەت.'
-      : 'دوای پشکنینی پسوولەکە، بڕی '+amount+' دەخرێتە سەر باڵانسەکەت.',
+    message,
     primaryText:'هەڵوەشاندنەوە',
     secondaryText:'پاشگەزبوونەوە',
     onPrimary:()=>cancelOrder(orderId)
@@ -3498,11 +3442,11 @@ function dbOpenStatus(key){
 }
 
 function updateNavBadge(){
-  const dot=document.getElementById('bnTxDot');
-  if(!dot) return;
   const pending=_orders.filter(o=>!o.balance_refunded_at && ['چاوەڕوانە','لەژێر پێداچوونەوەدایە','پێویستی بە ڕاستکردنەوەیە','ڕاستکراوەتەوە'].includes(o.status)).length;
-  if(pending>0){ dot.style.display='flex'; dot.textContent=String(pending); }
-  else dot.style.display='none';
+  const count=document.getElementById('wbnTxCount'), menu=document.getElementById('wbMenuBadge'), btn=document.getElementById('wbMenuBtn');
+  if(count){ count.hidden=!pending; count.textContent=pending>99?'99+':String(pending); }
+  if(menu){ menu.hidden=!pending; menu.textContent=pending>9?'9+':String(pending); }
+  if(btn) btn.setAttribute('aria-label', pending ? 'کردنەوەی لیست، '+pending+' داواکاری چاوەڕوانە' : 'کردنەوەی لیست');
 }
 
 // ── /transactions ───────────────────────────────────────────────
@@ -3630,7 +3574,7 @@ Object.assign(ICON, {
 //   'hash' → www.domain.com/#/profile. Works on ANY static host with no
 //            server config at all. Switch to this if you cannot add rewrites.
 const ROUTE_MODE = 'path';
-const ROUTES = { home:'pageDash', exchange:'pageHome', transactions:'pageTx', changes:'pageChanges', rules:'pageRules', profile:'pageProfile', support:'pageSupport', verify:'pageVerify', balance:'pageBalance', 'delete-account':'pageDeleteAccount', 'account-name':'pageAccountName', 'change-phone':'pageChangePhone', 'change-email':'pageChangeEmail', 'change-password':'pageChangePassword', summary:'pageSummary' };
+const ROUTES = { home:'pageDash', exchange:'pageHome', transactions:'pageTx', changes:'pageChanges', rules:'pageRules', profile:'pageProfile', support:'pageSupport', balance:'pageBalance', 'delete-account':'pageDeleteAccount', 'account-name':'pageAccountName', 'change-phone':'pageChangePhone', 'change-email':'pageChangeEmail', 'change-password':'pageChangePassword', summary:'pageSummary' };
 const ROUTE_TITLES = {
   home:'Proxo — ئاڵوگۆڕی دراو',
   exchange:'ئاڵوگۆڕی نوێ — Proxo',
@@ -3639,7 +3583,6 @@ const ROUTE_TITLES = {
   rules:'یاساکانی ئەپ — Proxo',
   profile:'پڕۆفایل — Proxo',
   support:'پشتگیری — Proxo',
-  verify:'پشتڕاستکردنەوەی ناسنامە — Proxo',
   balance:'مێژووی مامەڵەکان — Proxo',
   summary:'پوختەی مامەڵە — Proxo',
   'delete-account':'سڕینەوەی هەژمار — Proxo',
@@ -3679,6 +3622,7 @@ function navigate(route, push){
   if(push===undefined) push=true;
   if(!ROUTES[route]) route='home';
   const _prevRoute=_route;
+  if(_prevRoute) _scrollMemory.set(_prevRoute, window.scrollY||0);
   _route=route;
   // leaving a section: whatever was typed, picked or filtered there starts fresh next time
   // opening/closing a transaction keeps the list's search and filters as they were
@@ -3688,13 +3632,22 @@ function navigate(route, push){
     const el=document.getElementById(ROUTES[r]);
     if(el) el.classList.toggle('active', r===route);
   });
-  // /changes lives under the profile tab
-  const navRoute = navRouteOf(route);
-  pxMarkNav(route, navRoute);
-  if(push && location.pathname+location.hash!==urlFor(route)){ try{ history.pushState({route:route}, '', urlFor(route)); }catch(_){} }
+  pxMarkNav(route);
+  if(push && location.pathname+location.hash!==urlFor(route)){
+    try{
+      if(window.pxOverlay && pxOverlay.takeEntry()) history.replaceState({route:route}, '', urlFor(route));
+      else history.pushState({route:route}, '', urlFor(route));
+    }catch(_){}
+  }
   document.title = ROUTE_TITLES[route] || 'Proxo';
   closeNotifPanel();
-  window.scrollTo({ top:0, behavior: route==='summary' ? 'auto' : 'smooth' });
+  // As in Welambot: a new screen opens at its top at once (no smooth scroll); the
+  // phone's back button returns to the place the screen was left at.
+  if(_prevRoute!==route || push){
+    const top=push ? 0 : (_scrollMemory.get(route)||0);
+    window.scrollTo({ top:0, left:0, behavior:'instant' });
+    if(top) requestAnimationFrame(()=>window.scrollTo({ top, left:0, behavior:'instant' }));
+  }
   if(route==='summary') renderTxScreen();
   if(route==='transactions') renderTxPage();
   if(route==='home'){
@@ -3707,9 +3660,8 @@ function navigate(route, push){
     if(curUser && typeof loadMyBalance==='function')loadMyBalance();
   }
   if(route==='changes')      loadChangeLog();
-  if(route==='profile')    { fillProfileForm(); loadKycStatus(true); if(typeof loadWhatsappSettings==='function')loadWhatsappSettings(); if(curUser && typeof loadMyBalance==='function')loadMyBalance(); pxBalanceLoad(); }
+  if(route==='profile')    { fillProfileForm(); if(typeof loadWhatsappSettings==='function')loadWhatsappSettings(); if(curUser && typeof loadMyBalance==='function')loadMyBalance(); pxBalanceLoad(); }
   if(route==='balance')    pxBalHistLoad(true);
-  if(route==='verify')     { renderVerifyPage(); loadKycStatus(true); }
   if(route==='support')      loadSupportCases();
   if(route==='delete-account') loadAccountDeletionInfo();
   if(route==='account-name')    openAccountNameScreen();
@@ -3717,6 +3669,8 @@ function navigate(route, push){
   if(route==='change-email')    openChangeEmailScreen();
   if(route==='change-password') openPasswordScreen();
 }
+// Where each screen was left, so the back button returns to the same place (navigate).
+const _scrollMemory=new Map();
 // «داواکاری نوێ بکە!» over the new-order card (#dbNewTip, assets/css/dashboard.css): once each time
 // the app opens, when the home screen is in view. It types for a moment like a chat message, says it,
 // and is gone 5 seconds after it appeared. Leaving home takes it away; it never shows while the
@@ -3755,13 +3709,6 @@ function dbNewTip(){
     later(dbNewTipStop,5000);
   };
   later(show,900);
-}
-// Which bottom-bar tab a screen belongs to. The new-order screen (/exchange) opens from the dashboard.
-function navRouteOf(route){
-  if(['changes','support','verify','balance','delete-account','account-name','change-phone','change-email','change-password'].includes(route)) return 'profile';
-  if(route==='summary') return 'transactions';
-  if(route==='exchange') return 'home';
-  return route;
 }
 // ══════════════════════════════════════════════════════════════
 // ═══ SECTION LIFECYCLE
@@ -3807,7 +3754,6 @@ function resetSection(route){
   if(route==='exchange')     resetHomeForm();
   else if(route==='transactions') { resetTxFilters(); renderTxPage(); }
   else if(route==='profile') resetProfileForms();
-  else if(route==='verify')  { if(!_kycSubmitting) kycResetForm(); }
   else if(route==='support') resetSupportForm();
   else if(route==='balance') pxBalHistReset();
   else if(route==='delete-account') daxReset();
@@ -3830,11 +3776,10 @@ async function refreshSection(route, opts){
     if(route==='home')              jobs.push(loadHistory());
     else if(route==='exchange')     jobs.push(loadRates(), loadWallets(), legacy());
     else if(route==='transactions') jobs.push(loadHistory());
-    else if(route==='profile')      jobs.push(loadKycStatus(true), pxBalanceLoad(true), legacy(), (typeof loadWhatsappSettings==='function'?loadWhatsappSettings():null));
+    else if(route==='profile')      jobs.push(pxBalanceLoad(true), legacy(), (typeof loadWhatsappSettings==='function'?loadWhatsappSettings():null));
     else if(route==='balance')      jobs.push(pxBalHistLoad(true), pxBalanceLoad(true));
     else if(route==='changes')      jobs.push(loadChangeLog(true));
     else if(route==='support')      jobs.push(loadSupportCases());
-    else if(route==='verify')       jobs.push(loadKycStatus(true));
     const out=await Promise.all(jobs);
     if(out.some(v=>v===false)) return false;
     if(route==='exchange'){ try{ calc(); }catch(_){} }
@@ -3857,7 +3802,10 @@ let _balAt=0, _balBusy=null;
 let _bhRows=[], _bhDone=false, _bhBusy=false, _bhError=false;
 function pxIqd(n){ return Number(n||0).toLocaleString('en-US')+' د.ع'; }
 // Balance card: the number is large, the currency is a quiet unit next to it.
-function pxBalanceShow(el, n){ el.innerHTML='<bdi class="bx-num">'+Number(n||0).toLocaleString('en-US')+'</bdi><small class="bx-cur">د.ع</small>'; }
+function pxBalanceShow(el, n){
+  el.innerHTML='<bdi class="bx-num">'+Number(n||0).toLocaleString('en-US')+'</bdi><small class="bx-cur">د.ع</small>';
+  const side=document.getElementById('wbnBalance'); if(side) side.textContent=Number(n||0).toLocaleString('en-US')+' د.ع';
+}
 function pxBalanceLoad(force){
   if(!curUser || typeof sb==='undefined' || !sb) return Promise.resolve(true);
   if(_balBusy) return _balBusy;
@@ -3943,12 +3891,23 @@ function pxBalHistMore(){ return pxBalHistLoad(false); }
 
 // The bottom bar has no exchange tab, so the exchange screen lights «home» there; the
 // wide screen's top bar does have one, and lights the screen itself when it has a link.
-function pxMarkNav(route, navRoute){
-  const hdrRoute=document.querySelectorAll('.pxh-link[data-route="'+route+'"]').length ? route : navRoute;
-  document.querySelectorAll('.bn-item, .hdr-nav-link, .pxn-item, .pxn-fab').forEach(b=>b.classList.toggle('on', b.dataset.route===navRoute));
-  document.querySelectorAll('.pxh-link').forEach(b=>b.classList.toggle('on', b.dataset.route===hdrRoute));
+// The sidebar (#sideNav) lists every section: a screen lights its own item, and a
+// screen opened from another one (a transaction, an account setting) lights its parent.
+function sideRouteOf(route){
+  if(route==='summary') return 'transactions';
+  if(['balance','delete-account','account-name','change-phone','change-email','change-password'].includes(route)) return 'profile';
+  return route;
+}
+function pxMarkNav(route){
+  const side=sideRouteOf(route);
+  document.querySelectorAll('#sideNav .wbn-item[data-route]').forEach(a=>{
+    const on=a.dataset.route===side;
+    a.classList.toggle('on', on);
+    if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
 }
 window.addEventListener('popstate', function(){
+  if(window.pxOverlay && pxOverlay.onPop()) return;
   const requested=authRouteFromLocation();
   if(!curUser){
     let route=requested||'login';
@@ -4182,7 +4141,7 @@ function acxNextChange(stamp){
   const at=new Date(stamp).getTime()+ACCOUNT_CHANGE_DAYS*DAY_MS;
   return Number.isFinite(at) && at>Date.now() ? at : null;
 }
-function acxDay(ms){ return String(kycFmtDate(new Date(ms).toISOString())); }
+function acxDay(ms){ return String(kuFmtDate(new Date(ms).toISOString())); }
 function acxDaysLeft(ms){ return Math.max(1, Math.ceil((ms-Date.now())/DAY_MS)); }
 // A calm notice instead of an error: why it can't be done now, and when it can.
 // Every text here is our own copy (no user input).
@@ -4299,7 +4258,7 @@ function renderAccountMenu(){
     }
   }
 }
-// Kept for older call sites (sign-in, KYC refresh, leaving the profile).
+// Kept for older call sites (sign-in, leaving the profile).
 function fillProfileForm(){ applyProfileToUI(); renderAccountMenu(); }
 function updateProfileCooldownUI(){
   renderAccountMenu();
@@ -4310,6 +4269,8 @@ function updateProfileCooldownUI(){
 
 // ── /account-name ─────────────────────────────────────────────
 let _anBusy=false;
+// Set when the server answers that this account's name is fixed (PROFILE_NAME_LOCKED_BY_KYC).
+let _nameLocked=false;
 function anReset(){
   const i=document.getElementById('anInput'); if(i) i.value='';
   acxErr('anErr','');
@@ -4317,16 +4278,16 @@ function anReset(){
 function openAccountNameScreen(){
   anReset();
   renderAccountNameScreen();
-  Promise.all([refreshProfileRow(), curUser ? loadKycStatus(true) : null])
+  refreshProfileRow()
     .then(()=>{ if(_route==='account-name') renderAccountNameScreen(); }).catch(()=>{});
 }
 function renderAccountNameScreen(){
   const cur=document.getElementById('anCurrent');
   if(cur) cur.textContent=(curProfile && curProfile.full_name) || '—';
   let note=null;
-  if(kycNameLocked()){
+  if(_nameLocked){
     note={tone:'lock', title:'ناتوانیت ناوی هەژمار بگۆڕیت',
-          text:'ناوەکەت بە ناسنامە پشتڕاستکراوەتەوە، بۆیە جێگیر کراوە و هەمیشە وەک ناوی ناو بەڵگەنامەکەت دەمێنێتەوە.'};
+          text:'ناوی ئەم هەژمارە جێگیر کراوە و ناگۆڕدرێت.'};
   }else{
     const at=(curProfile && !curProfile.is_admin) ? acxNextChange(curProfile.name_changed_at) : null;
     if(at) note={tone:'wait', title:'ئێستا ناتوانیت ناوی هەژمار بگۆڕیت',
@@ -4366,8 +4327,7 @@ async function submitAccountName(ev){
       else await refreshProfileRow();
       renderAccountNameScreen();                       // the calm notice, not an error
     }else if(msg.includes('PROFILE_NAME_LOCKED_BY_KYC')){
-      await loadKycStatus(true);
-      if(_kyc && _kyc.data) _kyc.data.name_locked=true;
+      _nameLocked=true;
       renderAccountNameScreen();
     }else if(msg.includes('PROFILE_NAME_INVALID')){
       acxErr('anErr','ناو دەبێت لە نێوان 3 بۆ 80 پیت بێت');
@@ -4661,6 +4621,9 @@ function applyProfileToUI(){
   setAvatar(document.getElementById('pfAvatar'), name);
   renderUsernameRow();
   const pfName=document.getElementById('pfNameLbl'); if(pfName) pfName.textContent=name||'—';
+  const sideName=document.getElementById('wbnName'); if(sideName) sideName.textContent=name||'—';
+  const sideSub=document.getElementById('wbnSub'); if(sideSub) sideSub.textContent=pxAccountLabel()||'—';
+  setAvatar(document.getElementById('wbnAvatar'), name);
   const pfMail=document.getElementById('pfEmailLbl'); if(pfMail) pfMail.textContent=pxAccountLabel()||'—';
   syncSenderIdentity();
   // creation date: a row of the account list, like the phone number (2026/01/02)
@@ -5165,942 +5128,17 @@ function renderSupportCases(){
 }
 
 // ══════════════════════════════════════════════════════════════
-// ═══ IDENTITY VERIFICATION (KYC) ══════════════════════════════
-// Status comes from the ex_kyc_my_status RPC. Images go to the private
-// "identity-documents" bucket under {user_id}/{verification_id}/, and the
-// ex_kyc_submit RPC only accepts a submission once both files exist in
-// Storage. Status changes (approve / reject) are made by admins only —
-// the browser has no write access to the verification tables.
+// ═══ KURDISH DATES
 // ══════════════════════════════════════════════════════════════
-// Customers may start verification without an admin request.
-const KYC_SELF_START_ENABLED = true;
-const KYC_BUCKET = 'identity-documents';
-const KYC_MAX_INPUT_BYTES = 15*1024*1024;   // raw file from the phone
-const KYC_MAX_UPLOAD_BYTES = 10*1024*1024;  // bucket limit
-const KYC_MAX_IMAGE_SIDE = 2200;            // px — re-encoded above this
-// Local clarity check (Canvas only — nothing leaves the device before it passes).
-const KYC_MIN_SHORT_SIDE = 480;             // px — below this a card is unreadable
-const KYC_MIN_LONG_SIDE = 640;
-const KYC_ANALYSIS_SIDE = 640;              // temporary downscaled copy for analysis
-// Calibrated on 193 synthetic ID-card photos (12 MP → 0.3 MP, dim/bright,
-// WhatsApp-compressed, Gaussian blur, horizontal/vertical/diagonal shake):
-// every readable photo scored ≥ 120, every unreadable one ≤ 51.
-const KYC_MIN_SHARPNESS = 55;               // weakest-direction 2nd-derivative variance
-const KYC_MIN_CONTRAST = 6;                 // luminance std-dev; below = blank/black frame
-const KYC_UNCLEAR_MSG = 'وێنەکە ناڕوونە، تکایە وێنەیەکی ڕوونتر بگرە.';
-const KYC_DOC_TYPES = {
-  national_id:     { label:'کارتی نیشتیمانی', numberLabel:'ژمارەی کارتی نیشتیمانی', numberHint:'A12345678', front:'ڕووی پێشەوەی کارت', back:'ڕووی دواوەی کارت', needsBack:true },
-  driving_license: { label:'مۆڵەتی شوفێری', numberLabel:'ژمارەی مۆڵەت', numberHint:'DL-123456', front:'ڕووی پێشەوەی مۆڵەت', back:'ڕووی دواوەی مۆڵەت', needsBack:true }
-};
-const KYC_STATES = {
-  loading:  { label:'دۆخی ناسنامە...',                       icon:'refresh-linear',        spin:true },
-  error:    { label:'دۆخی ناسنامە بەردەست نییە',            icon:'danger-triangle-linear' },
-  none:     { label:'پشتڕاست نەکراوەتەوە',                    icon:'shield-linear' },
-  required: { label:'پشتڕاستکردنەوەی ناسنامە پێویستە',         icon:'shield-warning-linear' },
-  pending:  { label:'لە ژێر پشکنینە',                          icon:'clock-circle-linear' },
-  approved: { label:'پشتڕاستکراوەتەوە',              icon:'verified-check-linear' },
-  rejected: { label:'پێویستی بە دووبارە ناردنەوە هەیە',        icon:'shield-cross-linear' }
-};
-const KYC_ERRORS = {
-  AUTH_REQUIRED:'تکایە دووبارە بچۆ ژوورەوە',
-  ACCOUNT_BANNED:'ئەم هەژمارە بۆیکۆتکراوە',
-  PROFILE_NOT_FOUND:'پڕۆفایلەکەت نەدۆزرایەوە؛ پەڕەکە نوێ بکەرەوە',
-  KYC_ALREADY_PENDING:'داواکارییەکی تۆ پێشتر نێردراوە و لە ژێر پشکنینە',
-  KYC_ALREADY_APPROVED:'ناسنامەکەت پێشتر پشتڕاستکراوەتەوە',
-  KYC_DUPLICATE_SUBMISSION:'ئەم داواکارییە پێشتر نێردراوە',
-  KYC_RATE_LIMIT:'لە 24 کاتژمێردا زۆر داواکاریت ناردووە؛ تکایە دواتر هەوڵبدەوە',
-  KYC_DOCUMENT_TYPE_INVALID:'جۆری بەڵگەنامە هەڵبژێرە',
-  KYC_NAME_INVALID:'ناوی سیانی بە سێ بەش و بەبێ ژمارە یان هێما بنووسە',
-  KYC_DOB_INVALID:'بەرواری لەدایکبوون دروست نییە',
-  KYC_ISSUE_DATE_INVALID:'بەرواری دەرچوون دروست نییە',
-  KYC_EXPIRY_DATE_INVALID:'بەرواری بەسەرچوون دروست نییە',
-  KYC_DOCUMENT_DATES_INVALID:'بەرواری بەسەرچوون دەبێت دوای بەرواری دەرچوون بێت',
-  KYC_DRAFT_RATE_LIMIT:'زۆر هەوڵی خوێندنەوەی ناسنامەت داوە؛ تکایە دواتر هەوڵبدەوە',
-  KYC_DRAFT_EXISTS:'ئەم پڕۆسەی خوێندنەوەیە پێشتر بەکارهاتووە؛ تکایە وێنەکان دووبارە هەڵبژێرە',
-  KYC_DRAFT_INVALID:'جۆری ناسنامە دیاری بکە و دووبارە هەوڵبدەوە',
-  KYC_NUMBER_INVALID:'ژمارەی بەڵگەنامە دەبێت 4 بۆ 30 پیت/ژمارەی ئینگلیزی بێت',
-  KYC_FRONT_PATH_INVALID:'وێنەی ڕووی پێشەوە دروست نییە؛ دووبارە هەڵیبژێرە',
-  KYC_BACK_PATH_INVALID:'وێنەی ڕووی دواوە دروست نییە؛ دووبارە هەڵیبژێرە',
-  KYC_BACK_REQUIRED:'وێنەی ڕووی دواوەی بەڵگەنامە پێویستە',
-  KYC_FRONT_IMAGE_MISSING:'وێنەی ڕووی پێشەوە بارنەکرابوو؛ تکایە دووبارە هەوڵبدەوە',
-  KYC_BACK_IMAGE_MISSING:'وێنەی ڕووی دواوە بارنەکرابوو؛ تکایە دووبارە هەوڵبدەوە',
-  KYC_UPLOAD_FAILED:'وێنەکە بارنەکرا؛ هیچ داواکارییەک نەنێردرا. تکایە دووبارە هەوڵبدەوە',
-  KYC_UPLOAD_NETWORK:'بەهۆی کێشەی تۆڕەوە وێنەکە بارنەکرا؛ پەیوەندییەکەت بپشکنە و دووبارە هەوڵبدەوە',
-  KYC_IMAGE_DECODE:'ئەم فایلە وەک وێنە ناخوێندرێتەوە؛ وێنەیەکی تر هەڵبژێرە',
-  KYC_IMAGE_TOO_SMALL:KYC_UNCLEAR_MSG,
-  KYC_IMAGE_BLURRY:KYC_UNCLEAR_MSG,
-  KYC_IMAGE_TOO_LARGE:'قەبارەی وێنەکە زۆر گەورەیە (زیاتر لە 10MB)',
-  KYC_IMAGE_TYPE:'تکایە تەنها وێنە هەڵبژێرە (بە کامێرا یان لە گەلەری)',
-  KYC_IMAGE_ENCODE:'نەتوانرا وێنەکە ئامادە بکرێت؛ تکایە وێنەیەکی تر بگرە',
-  FILE_READ_PERMISSION:'براوزەر نەتوانی وێنەکە بخوێنێتەوە؛ تکایە دووبارە هەڵیبژێرە'
-};
-
-let _kyc = { status:'loading', data:null, loadedAt:0 };
-let _kycLoadPromise = null;
-let _kycDocType = null;
-let _kycDraftId = null;          // one storage folder per attempt; reused on retry
-let _kycDraftImagesUploaded = false;
-let _kycSubmitting = false;
-let _kycPrefilledFor = null;
-let _kycOcrToken = 0, _kycOcrPromise = null, _kycOcrResult = null, _kycImageValidationError = false;
-const _kycImages = { front:null, back:null };   // { prepared, url, name, promise, token }
-const _kycImageTokens = { front:0, back:0 };
-
-function kycErrorMessage(error){
-  const raw=String(error?.message||error?.code||error||'');
-  const code=Object.keys(KYC_ERRORS).find(k=>raw.includes(k));
-  if(code) return KYC_ERRORS[code];
-  if(/row-level security|violates|unauthorized|403/i.test(raw)) return 'مۆڵەتی ناردنی ئەم وێنەیە نییە؛ پەڕەکە نوێ بکەرەوە و دووبارە هەوڵبدەوە';
-  if(/mime|content type|invalid_mime/i.test(raw)) return KYC_ERRORS.KYC_IMAGE_TYPE;
-  if(/payload too large|maximum allowed size|413/i.test(raw)) return KYC_ERRORS.KYC_IMAGE_TOO_LARGE;
-  const translated=kuErr(raw);
-  return translated && translated!==raw ? translated : 'هەڵەیەک ڕوویدا؛ تکایە دووبارە هەوڵبدەوە';
-}
-
-function kycUuid(){
-  if(globalThis.crypto?.randomUUID) return crypto.randomUUID();
-  const b=new Uint8Array(16); crypto.getRandomValues(b);
-  b[6]=(b[6]&0x0f)|0x40; b[8]=(b[8]&0x3f)|0x80;
-  const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
-  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
-}
-
 // Browsers ship no Sorani month names for 'ku-IQ' (Chrome prints "M09"),
 // so dates are composed explicitly.
 const KU_MONTHS=['کانوونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','کانوونی یەکەم'];
-function kycFmtDate(iso, withTime){
+function kuFmtDate(iso, withTime){
   if(!iso) return '—';
   const d=new Date(iso); if(isNaN(d)) return '—';
   const date=d.getDate()+'ی '+KU_MONTHS[d.getMonth()]+' '+d.getFullYear();
   if(!withTime) return date;
   return date+' — '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-}
-function kycSolar(name, extra){
-  return '<span class="icn '+(extra||'')+' icon--solar icon--solar--'+name+'" aria-hidden="true"></span>';
-}
-
-/* One badge system for every verification state: a shield with a mark.
-   ok ✓ verified · warn ! not verified / required · wait ◔ under review · bad ✕ rejected · idle – unknown */
-// the verification badge: a rosette (blue with a tick when verified; the other states share its shape)
-const KYC_SHIELD_PATH='M12 0.9 12.9 1.3 13.8 2.1 14.4 3 15 3.7 15.7 4 16.7 3.9 17.8 3.7 18.9 3.7 19.8 4.2 20.3 5.1 20.3 6.2 20.1 7.3 20 8.3 20.3 9 21 9.6 21.9 10.2 22.7 11.1 23.1 12 22.7 12.9 21.9 13.8 21 14.4 20.3 15 20 15.7 20.1 16.7 20.3 17.8 20.3 18.9 19.8 19.8 18.9 20.3 17.8 20.3 16.7 20.1 15.7 20 15 20.3 14.4 21 13.8 21.9 12.9 22.7 12 23.1 11.1 22.7 10.2 21.9 9.6 21 9 20.3 8.3 20 7.3 20.1 6.2 20.3 5.1 20.3 4.2 19.8 3.7 18.9 3.7 17.8 3.9 16.7 4 15.7 3.7 15 3 14.4 2.1 13.8 1.3 12.9 0.9 12 1.3 11.1 2.1 10.2 3 9.6 3.7 9 4 8.3 3.9 7.3 3.7 6.2 3.7 5.1 4.2 4.2 5.1 3.7 6.2 3.7 7.3 3.9 8.3 4 9 3.7 9.6 3 10.2 2.1 11.1 1.3Z';
-const KYC_GLYPH={ ok:'M8.2 12.3l2.6 2.6 5-5.4', warn:'M12 7.6v5M12 16.2h.01', wait:'M12 7.6v4.6l3 1.8', bad:'M9.3 9.3l5.4 5.4M14.7 9.3l-5.4 5.4', idle:'M9 12h6' };
-function kycTone(status){
-  return status==='approved' ? 'ok'
-    : (status==='none'||status==='required') ? 'warn'
-    : status==='pending' ? 'wait'
-    : status==='rejected' ? 'bad' : 'idle';
-}
-function kycBadgeSvg(status){
-  return '<svg class="kyc-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ks-bg" d="'+KYC_SHIELD_PATH+'"/><path class="ks-glyph" d="'+KYC_GLYPH[kycTone(status)]+'"/></svg>';
-}
-function kycIco(status, cls){
-  return '<span class="kyc-ico'+(cls?' '+cls:'')+'" data-tone="'+kycTone(status)+'">'+kycBadgeSvg(status)+'</span>';
-}
-
-async function loadKycStatus(silent){
-  if(!sb || !curUser) return null;
-  if(_kycLoadPromise) return _kycLoadPromise;
-  if(!silent || !_kyc.data){ _kyc.status=_kyc.data?_kyc.status:'loading'; renderKycProfile(); }
-  _kycLoadPromise=(async()=>{
-    try{
-      const {data,error}=await sb.rpc('ex_kyc_my_status');
-      if(error) throw error;
-      const info=data||{};
-      // Fallback for a site deployed before the database migration: derive the
-      // exchange gate and the name lock from the data we already have, using
-      // the same rule as the database (an active admin request blocks).
-      if(typeof info.exchange_blocked!=='boolean'){
-        info.exchange_blocked=!!(info.request && (info.request.status==='open' || info.request.status==='submitted'));
-      }
-      if(typeof info.name_locked!=='boolean'){
-        info.name_locked=!!(info.verification && info.verification.status==='approved');
-      }
-      _kyc={ status:info.status||'none', data:info, loadedAt:Date.now() };
-      if(curProfile && data?.username && curProfile.username!==data.username){
-        curProfile.username=data.username;
-        applyProfileToUI();
-      }
-      // An approval makes the verified legal name the account name.
-      if(curProfile && typeof data?.account_name==='string' && curProfile.full_name!==data.account_name){
-        curProfile.full_name=data.account_name;
-        applyProfileToUI();
-      }
-      updateProfileCooldownUI();
-    }catch(e){
-      if(!_kyc.data) _kyc.status='error';
-      reportAppError(e,{operation:'kyc_status',stage:'rpc'});
-    }finally{
-      _kycLoadPromise=null;
-    }
-    renderKycProfile();
-    if(_route==='verify') renderVerifyPage();
-    return _kyc.data;
-  })();
-  return _kycLoadPromise;
-}
-
-function openVerifyPage(){
-  navigate('verify');
-}
-
-function renderKycProfile(){
-  const status=_kyc.status||'loading';
-  const meta=KYC_STATES[status]||KYC_STATES.none;
-  const badge=document.getElementById('pfKycBadge');
-  if(badge){
-    badge.dataset.state=status;
-    const ico=document.getElementById('pfKycBadgeIco');
-    if(ico) ico.innerHTML = status==='loading' ? _skb(16,16,true) : kycBadgeSvg(status);
-    const txt=document.getElementById('pfKycBadgeText');
-    if(txt){ if(status==='loading') txt.innerHTML=_skb(92,10); else txt.textContent=meta.label; }
-  }
-  const dot=document.getElementById('pfVerifiedDot');
-  if(dot){
-    dot.hidden = status==='loading' || status==='error';
-    dot.dataset.tone = kycTone(status);
-    dot.title = meta.label;
-    dot.innerHTML = kycBadgeSvg(status);
-  }
-  const sub=document.getElementById('pfMenuKycSub');
-  if(sub) sub.textContent = status==='loading'||status==='error' ? 'کارتی نیشتیمانی یان مۆڵەتی شوفێری' : meta.label;
-  // Profile tab shows the verification state: approved / pending / not verified.
-  const bn=document.getElementById('bnProfileDot');
-  if(bn){
-    const dotKind = status==='approved' ? 'ok' : status==='pending' ? 'wait' : (status==='none'||status==='required'||status==='rejected') ? 'warn' : '';
-    const dotGlyph = { ok:'<path d="m5.5 12.5 4.2 4.2L18.5 8"/>', wait:'<path d="M12 6.5V12l3.5 2"/>', warn:'<path d="M12 6.5v6.5M12 17.4h.01"/>' };
-    if(dotKind){
-      bn.dataset.state=dotKind;
-      bn.setAttribute('aria-label', meta.label);
-      bn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+dotGlyph[dotKind]+'</svg>';
-      bn.style.display='flex';
-    }else{
-      bn.style.display='none';
-    }
-  }
-  renderExchangeGate();
-
-  const card=document.getElementById('pfKycCard');
-  if(!card) return;
-  card.dataset.state=status;
-  const d=_kyc.data||{};
-  const v=d.verification||null;
-  const req=d.request||null;
-  const docLabel=v && KYC_DOC_TYPES[v.document_type] ? KYC_DOC_TYPES[v.document_type].label : '';
-  let html='';
-  if(status==='loading' || status==='error'){
-    card.hidden = status==='loading';
-    if(status==='error'){
-      html=`<div class="kyc-card-head">${kycIco('error','kyc-card-ico')}
-        <div><b>نەتوانرا دۆخی ناسنامە باربکرێت</b><small>پەیوەندییەکەت بپشکنە و دووبارە هەوڵبدەوە.</small></div></div>
-        <button type="button" class="btn btn-ghost btn-block kyc-card-btn" onclick="loadKycStatus()">${kycSolar('refresh-linear')} دووبارە هەوڵدانەوە</button>`;
-    }
-    card.innerHTML=html;
-    return;
-  }
-  card.hidden=false;
-  if(status==='required'){
-    html=`<div class="kyc-card-head">${kycIco('required','kyc-card-ico')}
-      <div><b>پشتڕاستکردنەوەی ناسنامە پێویستە</b><small>تیمی پڕۆکسۆ داوای پشتڕاستکردنەوەی ناسنامەکەتی کردووە${req?.created_at?' — '+escHtml(kycFmtDate(req.created_at)):''}.</small></div></div>
-      ${req?.reason?`<div class="kyc-note"><b>تێبینی ئادمین</b><p>${escHtml(req.reason)}</p></div>`:''}
-      <button type="button" class="btn btn-primary btn-block kyc-card-btn" onclick="openVerifyPage()">${kycSolar('user-id-linear')} دەستپێکردنی پشتڕاستکردنەوە</button>`;
-  }else if(status==='rejected'){
-    html=`<div class="kyc-card-head">${kycIco('rejected','kyc-card-ico')}
-      <div><b>پشتڕاستکردنەوەکەت ڕەتکرایەوە</b><small>زانیاری یان وێنەکان ڕاست بکەرەوە و دووبارە بینێرە.</small></div></div>
-      <div class="kyc-note danger"><b>هۆکاری ڕەتکردنەوە</b><p>${escHtml(v?.rejection_reason||'—')}</p></div>
-      ${req?.reason?`<div class="kyc-note"><b>تێبینی ئادمین</b><p>${escHtml(req.reason)}</p></div>`:''}
-      <button type="button" class="btn btn-primary btn-block kyc-card-btn" onclick="openVerifyPage()">${kycSolar('refresh-linear')} ڕاستکردنەوە و دووبارە ناردن</button>`;
-  }else if(status==='pending'){
-    html=`<div class="kyc-card-head">${kycIco('pending','kyc-card-ico')}
-      <div><b>داواکارییەکەت نێردرا و لە ژێر پشکنینە</b><small>ئەنجامەکەت بە ئاگادارییەک پێ ڕادەگەیەنین.</small></div></div>
-      <div class="kyc-facts">
-        <span><small>جۆری بەڵگەنامە</small><b>${escHtml(docLabel||'—')}</b></span>
-        <span><small>کاتی ناردن</small><b>${escHtml(kycFmtDate(v?.submitted_at,true))}</b></span>
-      </div>`;
-  }else if(status==='approved'){
-    html=`<div class="kyc-card-head">${kycIco('approved','kyc-card-ico')}
-      <div><b>ناسنامە پشتڕاستکراوەتەوە</b><small>هەژمارەکەت بە بەڵگەنامەی فەرمی پشتڕاستکراوەتەوە.</small></div></div>
-      <div class="kyc-facts">
-        <span><small>جۆری بەڵگەنامە</small><b>${escHtml(docLabel||'—')}</b></span>
-        <span><small>بەرواری پشتڕاستکردنەوە</small><b>${escHtml(kycFmtDate(v?.reviewed_at))}</b></span>
-      </div>`;
-  }else{ // none
-    if(!KYC_SELF_START_ENABLED){ card.hidden=true; card.innerHTML=''; return; }
-    html=`<div class="kyc-card-head">${kycIco('none','kyc-card-ico')}
-      <div><b>ناسنامەکەت پشتڕاست بکەرەوە</b><small>بە کارتی نیشتیمانی یان مۆڵەتی شوفێری، هەژمارەکەت پارێزراوتر و متمانەپێکراوتر دەبێت.</small></div></div>
-      <button type="button" class="btn btn-ghost btn-block kyc-card-btn" onclick="openVerifyPage()">${kycSolar('shield-check-linear')} دەستپێکردنی پشتڕاستکردنەوە</button>`;
-  }
-  card.innerHTML=html;
-}
-
-function renderVerifyPage(){
-  const banner=document.getElementById('kycBanner');
-  const form=document.getElementById('kycFormCard');
-  const success=document.getElementById('kycSuccess');
-  if(!banner || !form) return;
-  const status=_kyc.status||'loading';
-  const d=_kyc.data||{};
-  const v=d.verification||null;
-  const req=d.request||null;
-  if(success && !success.hidden && status==='pending'){ form.hidden=true; banner.hidden=true; return; }
-  if(success) success.hidden=true;
-  banner.hidden=false;
-  banner.dataset.state=status;
-
-  let canSubmit=!!d.can_submit;
-  if(status==='none' && !KYC_SELF_START_ENABLED) canSubmit=false;
-
-  if(status==='loading'){
-    banner.innerHTML=window.PXS?`<div aria-hidden="true"><b>${PXS.bar(168,12)}</b><p>${PXS.bar('92%',10)}</p></div>`:'<div><b>بارکردنی دۆخی ناسنامە...</b></div>';
-    form.hidden=true; return;
-  }
-  if(status==='error'){
-    banner.innerHTML=`<div><b>نەتوانرا دۆخی ناسنامە باربکرێت</b><p>پەیوەندییەکەت بپشکنە.</p>
-      <button type="button" class="kv-mini" onclick="loadKycStatus()">دووبارە هەوڵدانەوە</button></div>`;
-    form.hidden=true; return;
-  }
-  if(status==='pending'){
-    banner.innerHTML=`<div><b>داواکارییەکەت نێردرا و لە ژێر پشکنینە</b>
-      <p>${escHtml(KYC_DOC_TYPES[v?.document_type]?.label||'')} — ${escHtml(kycFmtDate(v?.submitted_at,true))}</p></div>`;
-  }else if(status==='approved'){
-    banner.innerHTML=`<div><b>ناسنامە پشتڕاستکراوەتەوە</b>
-      <p>پێویست بە هیچ کارێکی تر ناکات. بەرواری پشتڕاستکردنەوە: ${escHtml(kycFmtDate(v?.reviewed_at))}</p></div>`;
-  }else if(status==='required'){
-    banner.innerHTML=`<div><b>پشتڕاستکردنەوەی ناسنامە پێویستە</b>
-      <p>${escHtml(req?.reason||'تکایە بۆ بەردەوامبوون لە بەکارهێنانی خزمەتگوزارییەکان ناسنامەکەت پشتڕاست بکەرەوە.')}</p></div>`;
-  }else if(status==='rejected'){
-    banner.innerHTML=`<div class="kv-rejected-compact">
-      <div class="kv-rejected-copy"><b>پشتڕاستکردنەوە ڕەتکرایەوە</b><span>زانیاری یان وێنەکان ڕاست بکەرەوە و دووبارە بینێرە.</span></div>
-      <details class="kv-rejection-details"><summary>بینینی زیاتر</summary><p><strong>هۆکاری ڕەتکردنەوە:</strong> ${escHtml(v?.rejection_reason||'هۆکارێکی تایبەت تۆمار نەکراوە.')}</p></details>
-    </div>`;
-  }else{
-    banner.innerHTML=`<div><b>پشتڕاست نەکراوەتەوە</b></div>`;
-  }
-  form.hidden=!canSubmit;
-  if(canSubmit){
-    const dob=document.getElementById('kycDob');
-    if(dob) dob.max=kycToday();
-    // A rejected submission is pre-filled so only the wrong part needs fixing.
-    if(status==='rejected' && v && _kycPrefilledFor!==v.id){
-      _kycPrefilledFor=v.id;
-      kycSelectDoc(v.document_type, true);
-      const n=document.getElementById('kycName'); if(n && !n.value) n.value=v.full_legal_name||'';
-      const b=document.getElementById('kycDob'); if(b && !b.value) b.value=v.date_of_birth||'';
-      const num=document.getElementById('kycNumber'); if(num && !num.value) num.value=v.document_number||'';
-    }
-    const nameEl=document.getElementById('kycName');
-    if(nameEl && !nameEl.value && curProfile && curProfile.full_name){
-      nameEl.value=String(curProfile.full_name).replace(/\s+/g,' ').trim();
-    }
-    kycUpdateSteps();
-  }
-}
-
-// Baghdad calendar date (YYYY-MM-DD), aligned with the KYC database validation.
-function kycToday(){
-  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baghdad',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-  const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
-  return values.year+'-'+values.month+'-'+values.day;
-}
-function kycIsRealDate(value){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'')) return false;
-  const [y,m,d]=value.split('-').map(Number);
-  const dt=new Date(Date.UTC(y,m-1,d));
-  return dt.getUTCFullYear()===y && dt.getUTCMonth()===m-1 && dt.getUTCDate()===d;
-}
-
-function kycSelectDoc(type, silent){
-  if(!KYC_DOC_TYPES[type]) return;
-  _kycDocType=type;
-  const cfg=KYC_DOC_TYPES[type];
-  document.querySelectorAll('.kv-doc').forEach(b=>{
-    const on=b.dataset.doc===type;
-    b.classList.toggle('on',on);
-    b.setAttribute('aria-checked',on?'true':'false');
-  });
-  const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=val; };
-  set('kycNumberLabel',cfg.numberLabel);
-  set('kycFrontTitle',cfg.front);
-  set('kycBackTitle',cfg.back);
-  const num=document.getElementById('kycNumber'); if(num) num.placeholder=cfg.numberHint;
-  const backBox=document.getElementById('kycBackBox'); if(backBox) backBox.hidden=!cfg.needsBack;
-  clearFieldError('kycDocType');
-  kycUpdateSteps();
-  if(!silent){
-    const info=document.getElementById('kycSecInfo');
-    if(info && window.matchMedia('(max-width: 640px)').matches) info.scrollIntoView({behavior:'smooth',block:'start'});
-  }
-}
-
-function kycNameLocked(){ return !!(_kyc && _kyc.data && _kyc.data.name_locked); }
-function kycExchangeBlocked(){ return !!(_kyc && _kyc.data && _kyc.data.exchange_blocked); }
-
-const KYC_EXCHANGE_MSG='پێش ئەنجامدانی ئاڵوگۆڕ، پێویستە ناسنامەکەت پشتڕاست بکرێتەوە.';
-// While an admin-requested verification is not approved, the exchange form
-// (including the wallet number to pay into) is replaced by this notice. The
-// database and /api/orders enforce the same rule.
-function renderExchangeGate(){
-  const card=document.getElementById('exchangeCard');
-  const gate=document.getElementById('exchangeKycGate');
-  if(!card || !gate) return;
-  const blocked=kycExchangeBlocked();
-  card.classList.toggle('kyc-locked', blocked);
-  gate.hidden=!blocked;
-  if(blocked){
-    const sub=document.getElementById('exchangeKycGateSub');
-    const st=_kyc.status;
-    if(sub) sub.textContent = st==='pending'
-      ? 'بەڵگەنامەکەت نێردراوە و لە ژێر پشکنینە؛ دوای پەسەندکردن ئاڵوگۆڕ دەکرێتەوە.'
-      : st==='rejected'
-        ? 'پشتڕاستکردنەوەکەت ڕەتکرایەوە؛ تکایە زانیارییەکان ڕاست بکەرەوە و دووبارە بینێرە.'
-        : 'تیمی پڕۆکسۆ داوای پشتڕاستکردنەوەی ناسنامەکەتی کردووە.';
-    const sheet=document.getElementById('confirmSheet');
-    if(sheet && sheet.classList.contains('open')) closeOrderConfirm();
-  }
-  const from=document.getElementById('from'), to=document.getElementById('receiveVia');
-  if(from && to && from.value && to.value) updateSubmitState(from.value,to.value);
-}
-function showKycExchangeBlocked(){
-  renderExchangeGate();
-  showResultModal({
-    tone:'warning',
-    title:'پشتڕاستکردنەوەی ناسنامە پێویستە',
-    message:KYC_EXCHANGE_MSG,
-    primaryText:'دەستپێکردنی پشتڕاستکردنەوە',
-    onPrimary:()=>openVerifyPage(),
-    secondaryText:'داخستن'
-  });
-}
-
-function kycFormatNumber(el){
-  const v=String(el.value||'')
-    .replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-0x660))
-    .replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-0x6F0))
-    .toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,30);
-  if(v!==el.value) el.value=v;
-}
-
-function kycUpdateSteps(){
-  const hasType=!!_kycDocType;
-  const name=(document.getElementById('kycName')?.value||'').trim();
-  const dob=document.getElementById('kycDob')?.value||'';
-  const num=(document.getElementById('kycNumber')?.value||'').trim();
-  const infoDone=hasType && name.length>=5 && !!dob && num.length>=4;
-  const needsBack=hasType && KYC_DOC_TYPES[_kycDocType].needsBack;
-  const imgsDone=!!_kycImages.front?.prepared && (!needsBack || !!_kycImages.back?.prepared);
-  const infoSec=document.getElementById('kycSecInfo'); if(infoSec) infoSec.dataset.locked=hasType?'false':'true';
-  const imgSec=document.getElementById('kycSecImages'); if(imgSec) imgSec.dataset.locked=hasType?'false':'true';
-  const s1=document.getElementById('kycStep1'), s2=document.getElementById('kycStep2'), s3=document.getElementById('kycStep3');
-  if(s1){ s1.classList.toggle('done',hasType); s1.classList.toggle('on',!hasType); }
-  if(s2){ s2.classList.toggle('done',infoDone); s2.classList.toggle('on',hasType && !infoDone); }
-  if(s3){ s3.classList.toggle('done',infoDone && imgsDone); s3.classList.toggle('on',infoDone && !imgsDone); }
-}
-
-// Decode → validate → re-encode as JPEG. Re-encoding strips EXIF/GPS data,
-// fixes phone orientation and keeps uploads well under the bucket limit.
-async function kycDecodeImage(blob){
-  if(window.createImageBitmap){
-    try{ return await createImageBitmap(blob,{imageOrientation:'from-image'}); }catch(_){}
-    try{ return await createImageBitmap(blob); }catch(_){}
-  }
-  return await new Promise((resolve,reject)=>{
-    const url=URL.createObjectURL(blob);
-    const img=new Image();
-    img.onload=()=>{ URL.revokeObjectURL(url); resolve(img); };
-    img.onerror=()=>{ URL.revokeObjectURL(url); reject(Object.assign(new Error('KYC_IMAGE_DECODE'),{code:'KYC_IMAGE_DECODE'})); };
-    img.src=url;
-  });
-}
-// Sharpness = variance of the second derivative, measured in four directions
-// (horizontal, vertical and both diagonals), per tile, on a small grayscale
-// copy. Each direction is scored by the mean of its sharpest 20% of tiles, so
-// a card on a plain table is judged by the card and not by the background.
-// The weakest direction decides: hand shake smears one direction only, which
-// a plain 2-D Laplacian does not notice.
-function kycClarityFromGray(gray, w, h){
-  const n=w*h;
-  let sum=0, sum2=0;
-  for(let i=0;i<n;i++){ const v=gray[i]; sum+=v; sum2+=v*v; }
-  const mean=sum/n;
-  const contrast=Math.sqrt(Math.max(0, sum2/n-mean*mean));
-  const tile=Math.max(24, Math.round(Math.max(w,h)/10));
-  const dirs=[[],[],[],[]];
-  for(let ty=1; ty<h-1; ty+=tile){
-    for(let tx=1; tx<w-1; tx+=tile){
-      const yEnd=Math.min(h-1, ty+tile), xEnd=Math.min(w-1, tx+tile);
-      const s1=[0,0,0,0], s2=[0,0,0,0];
-      let c=0;
-      for(let y=ty; y<yEnd; y++){
-        let i=y*w+tx;
-        for(let x=tx; x<xEnd; x++, i++){
-          const g2=2*gray[i];
-          const a=g2-gray[i-1]-gray[i+1];            // horizontal
-          const b=g2-gray[i-w]-gray[i+w];            // vertical
-          const d=g2-gray[i-w-1]-gray[i+w+1];        // diagonal ↘
-          const e=g2-gray[i-w+1]-gray[i+w-1];        // diagonal ↙
-          s1[0]+=a; s2[0]+=a*a; s1[1]+=b; s2[1]+=b*b;
-          s1[2]+=d; s2[2]+=d*d; s1[3]+=e; s2[3]+=e*e;
-          c++;
-        }
-      }
-      if(c>=64){
-        for(let k=0;k<4;k++){ const m=s1[k]/c; dirs[k].push(s2[k]/c-m*m); }
-      }
-    }
-  }
-  const topMean=a=>{
-    if(!a.length) return 0;
-    a.sort((p,q)=>q-p);
-    const k=Math.min(a.length, Math.max(3, Math.ceil(a.length*0.2)));
-    let t=0; for(let i=0;i<k;i++) t+=a[i];
-    return t/k;
-  };
-  const perDirection=dirs.map(topMean);
-  return { sharpness:Math.min(...perDirection), perDirection, contrast };
-}
-function kycMeasureClarity(bmp, w, h){
-  const scale=Math.min(1, KYC_ANALYSIS_SIDE/Math.max(w,h));
-  const aw=Math.max(3, Math.round(w*scale)), ah=Math.max(3, Math.round(h*scale));
-  const canvas=document.createElement('canvas');
-  canvas.width=aw; canvas.height=ah;
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  ctx.imageSmoothingEnabled=true;
-  ctx.imageSmoothingQuality='high';
-  ctx.drawImage(bmp,0,0,aw,ah);
-  const px=ctx.getImageData(0,0,aw,ah).data;
-  const gray=new Float32Array(aw*ah);
-  for(let i=0,j=0;i<gray.length;i++,j+=4) gray[i]=0.299*px[j]+0.587*px[j+1]+0.114*px[j+2];
-  canvas.width=canvas.height=0;   // release the temporary copy
-  return Object.assign(kycClarityFromGray(gray, aw, ah), { width:w, height:h });
-}
-function kycClarityVerdict(m){
-  if(Math.min(m.width,m.height)<KYC_MIN_SHORT_SIDE || Math.max(m.width,m.height)<KYC_MIN_LONG_SIDE) return 'KYC_IMAGE_TOO_SMALL';
-  if(m.contrast<KYC_MIN_CONTRAST || m.sharpness<KYC_MIN_SHARPNESS) return 'KYC_IMAGE_BLURRY';
-  return null;
-}
-
-async function kycPrepareImage(snapshot){
-  const source=new Blob([snapshot.bytes],{type:snapshot.type||'image/jpeg'});
-  const bmp=await kycDecodeImage(source);
-  try{
-    const w=bmp.naturalWidth||bmp.width, h=bmp.naturalHeight||bmp.height;
-    if(!w || !h) throw Object.assign(new Error('KYC_IMAGE_DECODE'),{code:'KYC_IMAGE_DECODE'});
-    // 1) clarity gate — runs before anything can be uploaded
-    const clarity=kycMeasureClarity(bmp, w, h);
-    const verdict=kycClarityVerdict(clarity);
-    if(verdict) throw Object.assign(new Error(verdict),{code:verdict, clarity});
-    // 2) re-encode as JPEG: fixes orientation and drops EXIF/GPS metadata.
-    //    The original bytes are never uploaded.
-    const scale=Math.min(1, KYC_MAX_IMAGE_SIDE/Math.max(w,h));
-    const cw=Math.round(w*scale), ch=Math.round(h*scale);
-    const canvas=document.createElement('canvas');
-    canvas.width=cw; canvas.height=ch;
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,cw,ch);
-    ctx.drawImage(bmp,0,0,cw,ch);
-    for(const quality of [0.9, 0.8, 0.7]){
-      const out=await new Promise(res=>canvas.toBlob(res,'image/jpeg',quality));
-      if(out && out.size>0 && out.size<=KYC_MAX_UPLOAD_BYTES){
-        canvas.width=canvas.height=0;
-        return { blob:out, type:'image/jpeg', ext:'jpg', width:cw, height:ch, clarity };
-      }
-    }
-    throw Object.assign(new Error('KYC_IMAGE_ENCODE'),{code:'KYC_IMAGE_ENCODE'});
-  }finally{
-    try{ bmp.close && bmp.close(); }catch(_){}
-  }
-}
-
-function kycSideEls(side){
-  const S=side==='front'?'Front':'Back';
-  return {
-    camera:document.getElementById('kyc'+S+'Camera'),
-    gallery:document.getElementById('kyc'+S+'Gallery'),
-    drop:document.getElementById('kyc'+S+'Drop'),
-    preview:document.getElementById('kyc'+S+'Preview'),
-    img:document.getElementById('kyc'+S+'Img'),
-    meta:document.getElementById('kyc'+S+'Meta'),
-    hint:document.getElementById('kyc'+S+'Hint'),
-    box:document.getElementById('kyc'+S+'Box'),
-    errId:'kyc'+S
-  };
-}
-
-const KYC_PICK_HINT='';   // the box shows only its title until a photo is being checked
-function kycRemoveImage(side){
-  kycResetOcrDraft();
-  _kycImageTokens[side]++;
-  const cur=_kycImages[side];
-  if(cur?.url) URL.revokeObjectURL(cur.url);
-  _kycImages[side]=null;
-  const el=kycSideEls(side);
-  if(el.camera) el.camera.value='';
-  if(el.gallery) el.gallery.value='';
-  if(el.preview) el.preview.hidden=true;
-  if(el.img) el.img.removeAttribute('src');
-  if(el.drop){ el.drop.hidden=false; }
-  if(el.hint) el.hint.textContent=KYC_PICK_HINT;
-  if(el.box) el.box.classList.remove('ready','busy');
-  clearFieldError(el.errId);
-  kycUpdateSteps();
-}
-
-function kycOnImage(side, input){
-  const el=kycSideEls(side);
-  clearFieldError(el.errId);
-  const file=input?.files?.[0]||null;
-  if(!file) return;   // picker cancelled: keep the current image
-  kycResetOcrDraft();
-  // Keep the input populated until the file has been read. Clearing it first can
-  // revoke the file handle on some Android camera providers.
-  let token=null;
-  const release=()=>{ if(token!==null && token!==_kycImageTokens[side]) return; try{ if(input) input.value=''; }catch(_){} };
-  if(file.type && !/^image\//i.test(file.type)){
-    release();
-    kycRemoveImage(side);
-    setFieldError(el.errId, KYC_ERRORS.KYC_IMAGE_TYPE);
-    return;
-  }
-  if(file.size>KYC_MAX_INPUT_BYTES){
-    release();
-    kycRemoveImage(side);
-    setFieldError(el.errId, KYC_ERRORS.KYC_IMAGE_TOO_LARGE);
-    return;
-  }
-  token=++_kycImageTokens[side];
-  if(el.box) el.box.classList.add('busy');
-  if(el.hint) el.hint.textContent='پشکنینی ڕوونی وێنە...';
-  const promise=readSelectedFileSnapshot(file)
-    .then(snapshot=>{ release(); return kycPrepareImage(snapshot); })
-    .then(prepared=>{
-      if(token!==_kycImageTokens[side]) return null;
-      const old=_kycImages[side];
-      if(old?.url) URL.revokeObjectURL(old.url);
-      const url=URL.createObjectURL(prepared.blob);
-      _kycImages[side]={ prepared, url, name:file.name, promise:null };
-      if(el.img) el.img.src=url;
-      if(el.meta) el.meta.textContent=prepared.width+'×'+prepared.height+' • '+(prepared.blob.size/1024/1024).toFixed(2)+' MB';
-      if(el.drop) el.drop.hidden=true;
-      if(el.preview) el.preview.hidden=false;
-      if(el.box){ el.box.classList.remove('busy'); el.box.classList.add('ready'); }
-      clearFieldError(el.errId);
-      kycUpdateSteps();
-      void kycMaybeReadIdentity();
-      return prepared;
-    })
-    .catch(err=>{
-      release();
-      if(token!==_kycImageTokens[side]) return null;
-      // Report a fixed diagnostic code only; never send the raw browser error or filename.
-      const failure=String(err?.code||err?.message||'').match(/FILE_READ_PERMISSION|KYC_IMAGE_DECODE|KYC_IMAGE_ENCODE/);
-      if(failure){ try{ void reportAppError(new Error(failure[0]),{operation:'kyc_image_pick',stage:failure[0]+'_'+side,file_size:file.size||null,file_type:file.type||null}).catch(()=>{}); }catch(_){} }
-      // A rejected photo replaces whatever was there: the side goes back to
-      // the Camera / Gallery choice so nothing unclear can be submitted.
-      kycRemoveImage(side);
-      setFieldError(el.errId, kycErrorMessage(err));
-      return null;
-    });
-  _kycImages[side]=Object.assign(_kycImages[side]||{}, { promise });
-}
-
-// The Camera / Gallery choices are <label>s (they open the file inputs
-// natively on iOS and Android); make them work from the keyboard too.
-document.addEventListener('keydown', e=>{
-  if(e.key!=='Enter' && e.key!==' ') return;
-  const l=e.target && e.target.closest ? e.target.closest('label.kv-src, label.kv-mini') : null;
-  if(!l) return;
-  e.preventDefault();
-  l.click();
-});
-
-async function kycAwaitImage(side){
-  const cur=_kycImages[side];
-  if(cur?.promise){ await cur.promise; }
-  return _kycImages[side]?.prepared||null;
-}
-
-function kycSetProgress(pct, text){
-  const wrap=document.getElementById('kycProgress');
-  const fill=document.getElementById('kycProgressFill');
-  const label=document.getElementById('kycProgressText');
-  if(!wrap) return;
-  if(pct===null){ wrap.hidden=true; return; }
-  wrap.hidden=false;
-  if(fill) fill.style.width=Math.max(0,Math.min(100,pct))+'%';
-  if(label) label.textContent=text||'';
-}
-
-async function kycUpload(path, prepared){
-  let lastError=null;
-  for(let attempt=0;attempt<3;attempt++){
-    try{
-      const {error}=await sb.storage.from(KYC_BUCKET).upload(path, prepared.blob, {
-        contentType:prepared.type, upsert:true, cacheControl:'0'
-      });
-      if(error) throw error;
-      return;
-    }catch(error){
-      lastError=error;
-      if(!isTransientNetworkError(error) || attempt===2) break;
-      await waitForNetworkRetry(800*(attempt+1));
-    }
-  }
-  const code=isTransientNetworkError(lastError)?'KYC_UPLOAD_NETWORK':'KYC_UPLOAD_FAILED';
-  const err=new Error(code+': '+String(lastError?.message||''));
-  err.code=code; err.status=lastError?.statusCode||lastError?.status;
-  throw err;
-}
-
-async function kycMaybeReadIdentity(){
-  if(_kycOcrPromise || !curUser || !_kycDocType) return _kycOcrPromise;
-  const needsBack=KYC_DOC_TYPES[_kycDocType].needsBack;
-  const front=_kycImages.front?.prepared, back=needsBack?_kycImages.back?.prepared:null;
-  if(!front || (needsBack&&!back)) return null;
-  const cleared=img=>!!(img?.clarity && !kycClarityVerdict(img.clarity));
-  if(!cleared(front) || (back&&!cleared(back))) return null;
-  const token=++_kycOcrToken, draftId=_kycDraftId||(_kycDraftId=kycUuid());
-  const base=curUser.id+'/'+draftId+'/';
-  const frontPath=base+'front.'+front.ext, backPath=back?base+'back.'+back.ext:null;
-  kycSetOcrStatus('working','وێنەکان دەخوێنرێنەوە چاوەڕوان بە...');
-  _kycOcrPromise=(async()=>{
-    try{
-      await getOrderSession();
-      const {error:startError}=await sb.rpc('ex_kyc_ocr_draft_start',{p_draft_id:draftId,p_document_type:_kycDocType});
-      if(startError) throw startError;
-      await Promise.all([kycUpload(frontPath,front), ...(back?[kycUpload(backPath,back)]:[])]);
-      _kycDraftImagesUploaded=true;
-      const {error:queueError}=await sb.rpc('ex_kyc_ocr_draft_queue',{p_draft_id:draftId,p_front_path:frontPath,p_back_path:backPath});
-      if(queueError) throw queueError;
-      for(let i=0;i<50 && token===_kycOcrToken;i++){
-        const {data,error}=await sb.rpc('ex_kyc_ocr_draft_result',{p_draft_id:draftId});
-        if(error) throw error;
-        if(data?.status==='complete'){ if(token===_kycOcrToken) kycApplyOcrResult(data); return data; }
-        if(data?.status==='error'||data?.status==='expired'||data?.status==='not_found') throw new Error('KYC_OCR_UNAVAILABLE');
-        await new Promise(resolve=>setTimeout(resolve,1800));
-      }
-      if(token===_kycOcrToken) kycSetOcrStatus('error','خوێندنەوەکە درێژ بوو؛ زانیارییەکان دەتوانیت بە دەست پڕبکەیتەوە.');
-      return null;
-    }catch(error){
-      if(token===_kycOcrToken){
-        const rawCode=String(error?.message||'').match(/\bKYC_[A-Z0-9_]+\b/)?.[0]||'';
-        const knownCode=Object.prototype.hasOwnProperty.call(KYC_ERRORS,rawCode)?rawCode:'';
-        const statusMessage=knownCode?KYC_ERRORS[knownCode]:'نەتوانرا زانیارییەکان بخوێندرێنەوە؛ تکایە خانەکان بە دەست پڕبکەرەوە و وێنەکان دڵنیابکەرەوە.';
-        kycSetOcrStatus('error',statusMessage);
-        try{ void reportAppError(new Error('KYC_OCR_DRAFT_FAILED'+(knownCode?':'+knownCode:'')),{operation:'kyc_ocr_draft',stage:'customer_ocr',error_code:knownCode||'UNKNOWN'}).catch(()=>{}); }catch(_){}
-      }
-      return null;
-    }finally{ if(token===_kycOcrToken) _kycOcrPromise=null; }
-  })();
-  return _kycOcrPromise;
-}
-
-function kycShowFormError(msg){
-  const box=document.getElementById('kycFormError');
-  if(!box) return;
-  if(!msg){ box.hidden=true; box.textContent=''; return; }
-  box.hidden=false;
-  box.textContent=msg;
-}
-
-function kycValidate(){
-  let ok=true, first=null;
-  const fail=(id,msg,focusId)=>{ setFieldError(id,msg); ok=false; if(!first) first=document.getElementById(focusId||id); };
-  ['kycDocType','kycName','kycDob','kycNumber','kycIssueDate','kycExpiryDate','kycFront','kycBack','kycConsent'].forEach(clearFieldError);
-  if(!_kycDocType) fail('kycDocType','تکایە جۆری بەڵگەنامە هەڵبژێرە','kycSecType');
-  const name=(document.getElementById('kycName').value||'').trim().replace(/\s+/g,' ');
-  if(!window.KycName?.validThreePartName(name)) fail('kycName','ناوی ناسنامە دەبێت سێ بەش هەبێت (ناوی یەکەم، باوک و باپیر)');
-  else if(/[0-9٠-٩۰-۹<>{}\[\]\\\/@#$%^*=+_|~]/.test(name)) fail('kycName','ناو نابێت ژمارە یان هێمای تێدابێت');
-  const dob=document.getElementById('kycDob').value;
-  if(!dob) fail('kycDob','بەرواری لەدایکبوون دیاری بکە');
-  else if(!kycIsRealDate(dob) || dob<'1900-01-01' || dob>kycToday()) fail('kycDob','بەرواری لەدایکبوون دروست نییە');
-  const num=(document.getElementById('kycNumber').value||'').trim();
-  if(!/^[A-Z0-9-]{4,30}$/.test(num)) fail('kycNumber','ژمارەی بەڵگەنامە دەبێت 4 بۆ 30 پیت/ژمارەی ئینگلیزی بێت');
-  const issue=document.getElementById('kycIssueDate')?.value||'';
-  const expiry=document.getElementById('kycExpiryDate')?.value||'';
-  if(issue && (!kycIsRealDate(issue) || issue>kycToday())) fail('kycIssueDate','بەرواری دەرچوون دروست نییە');
-  if(expiry && (!kycIsRealDate(expiry) || expiry<'1900-01-01')) fail('kycExpiryDate','بەرواری بەسەرچوون دروست نییە');
-  if(issue && expiry && expiry<=issue) fail('kycExpiryDate','بەرواری بەسەرچوون دەبێت دوای بەرواری دەرچوون بێت');
-  if(!_kycImages.front?.prepared && !_kycImages.front?.promise) fail('kycFront','وێنەی ڕووی پێشەوە پێویستە','kycFrontBox');
-  if(_kycDocType && KYC_DOC_TYPES[_kycDocType].needsBack && !_kycImages.back?.prepared && !_kycImages.back?.promise)
-    fail('kycBack','وێنەی ڕووی دواوە پێویستە','kycBackBox');
-  if(!document.getElementById('kycConsent').checked) fail('kycConsent','تکایە ڕاستی زانیارییەکان پشتڕاست بکەرەوە');
-  if(first && first.scrollIntoView) first.scrollIntoView({behavior:'smooth',block:'center'});
-  return ok ? { name, dob, num, issue:issue||null, expiry:expiry||null } : null;
-}
-
-function kycSetOcrStatus(state,message){
-  const el=document.getElementById('kycOcrStatus'); if(!el) return;
-  const currentState=state||'idle';
-  el.dataset.state=currentState;
-  el.replaceChildren();
-  el.hidden=!message;
-  el.setAttribute('aria-busy',currentState==='working'?'true':'false');
-  if(!message) return;
-  const text=document.createElement('p');
-  text.className='kv-ocr-message'; text.textContent=message; el.appendChild(text);
-  if(currentState==='working'){
-    const progress=document.createElement('div');
-    progress.className='kv-ocr-progress'; progress.setAttribute('role','progressbar');
-    progress.setAttribute('aria-label','خوێندنەوەی ناسنامە');
-    progress.setAttribute('aria-valuetext','لە پڕۆسەی خوێندنەوەدایە');
-    const track=document.createElement('span'); track.className='kv-ocr-progress-track';
-    const indicator=document.createElement('span'); indicator.className='kv-ocr-progress-indicator';
-    track.appendChild(indicator); progress.appendChild(track); el.appendChild(progress);
-  }
-}
-function kycResetOcrDraft(){
-  _kycOcrToken++; _kycOcrPromise=null; _kycOcrResult=null; _kycImageValidationError=false; _kycDraftId=null; _kycDraftImagesUploaded=false;
-  kycSetOcrStatus('idle','');
-}
-function kycOcrFill(inputId,value){
-  if(value==null || String(value).trim()==='') return;
-  const input=document.getElementById(inputId); if(!input) return;
-  input.value=String(value); input.dataset.ocrValue=String(value);
-}
-function kycApplyOcrResult(result){
-  if(!result || result.status!=='complete') return;
-  _kycOcrResult=result;
-  if(result.error_code?.startsWith('KYC_IDENTITY_IMAGE_') || result.is_identity_document===false){
-    _kycImageValidationError=true;
-    kycSetOcrStatus('error','تکایە وێنەی ناسنامەی گونجاو باربکە');
-    return;
-  }
-  if(KYC_DOC_TYPES[result.document_type] && result.document_type!==_kycDocType) kycSelectDoc(result.document_type,true);
-  kycOcrFill('kycName',result.full_legal_name);
-  kycOcrFill('kycDob',result.date_of_birth);
-  kycOcrFill('kycNumber',result.document_number);
-  kycOcrFill('kycIssueDate',result.issue_date);
-  kycOcrFill('kycExpiryDate',result.expiry_date);
-  ['kycName','kycDob','kycNumber','kycIssueDate','kycExpiryDate'].forEach(clearFieldError);
-  kycSetOcrStatus('complete','پڕۆسەی خوێندنەوە بەسەرکەوتوویی تەواوبوو، تکایە دووبارە زانیاریەکان بپشکنەوە.');
-  kycUpdateSteps();
-}
-
-async function submitKyc(mismatchConfirmed=false){
-  if(_kycSubmitting) return;               // double-click guard (DB also enforces it)
-  kycShowFormError(null);
-  if(!curUser){ showToast('تکایە دووبارە بچۆ ژوورەوە','error'); return; }
-  if(!_kyc.data?.can_submit){ showToast(kycErrorMessage(_kyc.status==='pending'?'KYC_ALREADY_PENDING':'KYC_ALREADY_APPROVED'),'warning'); return; }
-  if(_kycImageValidationError){ kycSetOcrStatus('error','تکایە وێنەی ناسنامەی گونجاو باربکە'); return; }
-  if(_kycOcrPromise){
-    const waitBtn=document.getElementById('kycSubmitBtn'), waitHtml=waitBtn?.innerHTML;
-    _kycSubmitting=true;
-    if(waitBtn){ waitBtn.disabled=true; waitBtn.innerHTML=ICON.spin+' چاوەڕێی خوێندنەوە...'; }
-    kycSetProgress(8,'چاوەڕێی تەواوبوونی خوێندنەوەی ناسنامە...');
-    try{ await _kycOcrPromise; }
-    finally{
-      _kycSubmitting=false;
-      if(waitBtn){ waitBtn.disabled=false; waitBtn.innerHTML=waitHtml; }
-      kycSetProgress(null);
-    }
-    return submitKyc(mismatchConfirmed);
-  }
-  const fields=kycValidate();
-  if(!fields) return;
-  const accountName=_kyc.data?.account_name||curProfile?.full_name||'';
-  const identityName=fields.name;
-  const relation=window.KycName?.relation(accountName,identityName)||'unknown';
-  if(!mismatchConfirmed && relation!=='same' && relation!=='same_translit'){
-    showResultModal({tone:'warning',title:'ناوی ھەژمار و ناوی سەر ناسنامە ھاوتا نین!',message:'ناوی هەژمار و ناوی سەر ناسنامە هاوتا نین! تکایە سێ بەشی ناو بە وردی بپشکنە. دەتوانیت پێداچوونەوە بکەیت یان بەردەوام بیت؛ بڕیاری کۆتایی لەلایەن ئادمینەوە دەدرێت.',primaryText:'بەردەوامبوون',onPrimary:()=>submitKyc(true),secondaryText:'پێداچوونەوە'});
-    return;
-  }
-
-  const btn=document.getElementById('kycSubmitBtn');
-  const btnHtml=btn.innerHTML;
-  _kycSubmitting=true;
-  btn.disabled=true; btn.innerHTML=ICON.spin+' ناردن...';
-  document.querySelectorAll('#kycFormCard input, #kycFormCard .kv-doc, #kycFormCard .kv-mini').forEach(el=>el.setAttribute('disabled',''));
-  let stage='session';
-  try{
-    kycSetProgress(5,'پشتڕاستکردنەوەی چوونەژوورەوە...');
-    await getOrderSession();
-
-    stage='image_prepare';
-    kycSetProgress(12,'ئامادەکردنی وێنەکان...');
-    const needsBack=KYC_DOC_TYPES[_kycDocType].needsBack;
-    const front=await kycAwaitImage('front');
-    const back=needsBack ? await kycAwaitImage('back') : null;
-    // Defence in depth: only images that passed the local clarity gate exist
-    // here, but never upload anything without a passing verdict.
-    const cleared=img=>!!(img && img.clarity && !kycClarityVerdict(img.clarity));
-    if(front && !cleared(front)){ kycRemoveImage('front'); setFieldError('kycFront',KYC_UNCLEAR_MSG); throw Object.assign(new Error('KYC_IMAGE_BLURRY'),{handled:true}); }
-    if(back && !cleared(back)){ kycRemoveImage('back'); setFieldError('kycBack',KYC_UNCLEAR_MSG); throw Object.assign(new Error('KYC_IMAGE_BLURRY'),{handled:true}); }
-    if(!front){ setFieldError('kycFront','وێنەی ڕووی پێشەوە ئامادە نییە؛ دووبارە هەڵیبژێرە'); throw Object.assign(new Error('KYC_FRONT_IMAGE_MISSING'),{handled:true}); }
-    if(needsBack && !back){ setFieldError('kycBack','وێنەی ڕووی دواوە ئامادە نییە؛ دووبارە هەڵیبژێرە'); throw Object.assign(new Error('KYC_BACK_IMAGE_MISSING'),{handled:true}); }
-
-    const vid=_kycDraftId || (_kycDraftId=kycUuid());
-    const base=curUser.id+'/'+vid+'/';
-    const frontPath=base+'front.'+front.ext;
-    const backPath=back ? base+'back.'+back.ext : null;
-
-    if(!_kycDraftImagesUploaded){
-      stage='upload_front';
-      kycSetProgress(25,'بارکردنی '+KYC_DOC_TYPES[_kycDocType].front+'...');
-      await kycUpload(frontPath, front);
-      if(back){
-        stage='upload_back';
-        kycSetProgress(55,'بارکردنی '+KYC_DOC_TYPES[_kycDocType].back+'...');
-        await kycUpload(backPath, back);
-      }
-      _kycDraftImagesUploaded=true;
-    }
-
-    // Only after both files are stored is the request created.
-    stage='submit';
-    kycSetProgress(85,'ناردنی زانیارییەکان...');
-    const {error}=await sb.rpc('ex_kyc_submit',{
-      p_verification_id:vid,
-      p_document_type:_kycDocType,
-      p_full_legal_name:fields.name,
-      p_date_of_birth:fields.dob,
-      p_document_number:fields.num,
-      p_front_path:frontPath,
-      p_back_path:backPath,
-      p_document_issue_date:fields.issue,
-      p_document_expiry_date:fields.expiry
-    });
-    if(error) throw error;
-
-    kycSetProgress(100,'تەواو بوو');
-    _kycDraftId=null;
-    kycResetForm();
-    _kyc.status='pending';
-    if(_kyc.data){ _kyc.data.status='pending'; _kyc.data.can_submit=false; }
-    renderKycProfile();
-    const form=document.getElementById('kycFormCard'); if(form) form.hidden=true;
-    const banner=document.getElementById('kycBanner'); if(banner) banner.hidden=true;
-    const success=document.getElementById('kycSuccess'); if(success) success.hidden=false;
-    window.scrollTo({top:0,behavior:'smooth'});
-    showToast('داواکارییەکەت نێردرا و لە ژێر پشکنینە','success');
-    loadKycStatus(true);
-  }catch(e){
-    const raw=String(e?.message||'');
-    if(/KYC_DUPLICATE_SUBMISSION/.test(raw)){ _kycDraftId=null; _kycDraftImagesUploaded=false; }
-    if(/KYC_ALREADY_PENDING|KYC_ALREADY_APPROVED/.test(raw)) loadKycStatus(true);
-    if(!e?.handled){
-      // Only codes and sizes are reported — never the name, number or images.
-      reportAppError(e,{operation:'kyc_submit',stage,file_size:_kycImages.front?.prepared?.blob?.size,file_type:_kycImages.front?.prepared?.type});
-    }
-    const msg=kycErrorMessage(e);
-    kycShowFormError(msg);
-    showToast(msg,'error');
-  }finally{
-    _kycSubmitting=false;
-    btn.disabled=false; btn.innerHTML=btnHtml;
-    document.querySelectorAll('#kycFormCard [disabled]').forEach(el=>{ if(el!==btn) el.removeAttribute('disabled'); });
-    setTimeout(()=>{ if(!_kycSubmitting) kycSetProgress(null); }, 900);
-  }
-}
-
-function kycResetForm(){
-  kycResetOcrDraft();
-  kycRemoveImage('front');
-  kycRemoveImage('back');
-  ['kycName','kycDob','kycNumber','kycIssueDate','kycExpiryDate'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.value=''; delete el.dataset.ocrValue; } });
-  const c=document.getElementById('kycConsent'); if(c) c.checked=false;
-  _kycDocType=null;
-  document.querySelectorAll('.kv-doc').forEach(b=>{ b.classList.remove('on'); b.setAttribute('aria-checked','false'); });
-  kycShowFormError(null);
-  kycUpdateSteps();
 }
 
 // ══════════════════════════════════════════════════════════════

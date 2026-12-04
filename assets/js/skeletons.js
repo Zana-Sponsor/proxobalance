@@ -135,11 +135,5 @@
       + '</article>');
   }
 
-  // ── verify page banner ──
-  function kycBanner(){
-    return '<span class="kyc-ico is-skel-tile" aria-hidden="true"></span>'
-      + '<div aria-hidden="true"><b>' + bar(168, 12) + '</b><p>' + bar('92%', 10) + '<br>' + bar('64%', 10) + '</p></div>';
-  }
-
-  window.PXS = { bar, txItems, dbRows, summary, rateCards, changeItems, balHist, notifItems, supportCases, kycBanner };
+  window.PXS = { bar, txItems, dbRows, summary, rateCards, changeItems, balHist, notifItems, supportCases };
 })();

@@ -1,0 +1,716 @@
+/* ═════════════════════════════════════════════════════════════════════════════
+   Proxo · Welambot design — loaded LAST by index.html.
+   The customer app drawn as Welambot's (github.com/Zana-Sponsor/welambot,
+   src/styles/index.css): the same font files and type scale, the same colours,
+   corners, shadows and motion, and its shell — a sidebar on a computer and a
+   drawer on phones in place of the bottom bar.
+
+   The old style sheets reach very high specificity (up to eight ids) and use
+   !important widely, so every rule here starts with the same prefix
+   (html body:not(#wb1)…:not(#wb9) — nine ids) and wins over all of them.
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Rabar, Welambot's files: Kurdish letters drawn higher (rabar-arabic-ckb-v2), Latin
+   letters and digits from the Latin subset. 55 KB in all instead of the 321 KB TTF. The
+   family keeps the name "Rabar", so every old rule that asks for Rabar gets these files.
+   The weight range is the old faces' own (300 800): faces with the same descriptors form
+   one group in which the last declared wins, so the old 321 KB file is never chosen. */
+@font-face {
+  font-family: "Rabar";
+  src: url("/assets/fonts/rabar-arabic-ckb-v2.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-2011;
+}
+@font-face {
+  font-family: "Rabar";
+  src: url("/assets/fonts/rabar-latin-v2.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B,
+    U+2012-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Welambot's tokens (src/styles/index.css :root) ───────────────────────── */
+:root {
+  --c-bg: #ffffff;
+  --c-canvas: #f5f8fc;
+  --c-surface: #ffffff;
+  --c-subtle: #f5f8fc;
+  --c-tint: #edf4ff;
+  --c-line: #e3e8ef;
+  --c-line-strong: #cdd5df;
+  --c-fg: #101828;
+  --c-fg-2: #475467;
+  --c-fg-3: #5d677a;
+  --c-accent: #005aee;
+  --c-accent-hover: #004ddc;
+  --c-accent-press: #0041cb;
+  --c-accent-text: #0757d9;
+  --c-on-accent: #ffffff;
+  --c-icon: #3a8dff;
+  --c-danger: #b42318;
+  --c-danger-tint: #fef3f2;
+  --c-warn: #b54708;
+  --c-warn-tint: #fffaeb;
+  --c-ok: #067647;
+  --c-ok-tint: #ecfdf3;
+  --c-switch-off: #8a94a6;
+  --c-scrim: rgb(8 12 20 / 0.6);
+  --c-badge: #d92d20;
+  --c-shadow-overlay: 0 24px 48px -12px rgb(16 24 40 / 0.2), 0 4px 12px -4px rgb(16 24 40 / 0.08);
+  --c-shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 6px 20px -8px rgb(16 24 40 / 0.08);
+  --c-shadow-raised: 0 1px 2px rgb(16 24 40 / 0.05), 0 14px 32px -12px rgb(16 24 40 / 0.16);
+  --c-shadow-button: 0 1px 2px rgb(16 24 40 / 0.05);
+  --c-shadow-button-solid: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 65 203 / 0.18), 0 4px 10px -4px rgb(0 90 238 / 0.38);
+  --c-shadow-button-danger: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(120 20 12 / 0.18), 0 4px 10px -4px rgb(180 35 24 / 0.34);
+  --c-shadow-pressed: inset 0 1px 2px rgb(16 24 40 / 0.16);
+  /* corners: small marks 6, buttons and fields 12, cards 16, sheets and dialogs 24, round things pill */
+  --r-mark: 6px;
+  --r-control: 12px;
+  --r-card: 16px;
+  --r-panel: 24px;
+  --r-pill: 9999px;
+  /* motion */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --wb-font: "Rabar", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+}
+
+/* ── every old palette points at the tokens above ─────────────────────────── */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9),
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp,
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap {
+  --primary: var(--c-accent); --primary-hover: var(--c-accent-hover); --primary-active: var(--c-accent-press);
+  --secondary: var(--c-accent); --primary-soft: var(--c-tint); --secondary-soft: var(--c-tint);
+  --on-primary: #fff; --text: var(--c-fg); --text-muted: var(--c-fg-2); --text-faint: var(--c-fg-3);
+  --border: var(--c-line); --border-strong: var(--c-line-strong); --surface: var(--c-surface); --surface-2: var(--c-subtle);
+  --surface-hover: var(--c-subtle); --bg: var(--c-canvas); --bg-elevated: var(--c-surface);
+  --success: var(--c-ok); --error: var(--c-danger);
+  --proxo-accent: var(--c-accent); --proxo-accent-hover: var(--c-accent-hover); --proxo-accent-soft: var(--c-tint);
+  --proxo-canvas: var(--c-canvas); --proxo-card: var(--c-surface); --proxo-ink: var(--c-fg); --proxo-muted: var(--c-fg-2);
+  --proxo-line: var(--c-line); --proxo-font: var(--wb-font); --proxo-surface: var(--c-surface);
+  --pri: var(--c-accent); --bl: var(--c-accent); --bl-soft: var(--c-tint);
+  --ex-blue: var(--c-accent); --unified-blue: var(--c-accent); --unified-bg: var(--c-canvas); --unified-card: var(--c-surface);
+  --unified-border: var(--c-line); --unified-text: var(--c-fg); --unified-muted: var(--c-fg-2); --unified-shadow: var(--c-shadow-card);
+  --ex-border: var(--c-line); --ex-ink: var(--c-fg); --ex-muted: var(--c-fg-2); --ex-shadow: var(--c-shadow-card);
+  --v2-accent: var(--c-accent); --v2-accent-deep: var(--c-accent-press); --v2-sky: var(--c-tint); --v2-sky-soft: var(--c-tint);
+  --v2-sky-line: var(--c-line); --v2-ink: var(--c-fg); --v2-text: var(--c-fg-2); --v2-muted: var(--c-fg-3); --v2-line: var(--c-line);
+  --v2-canvas: var(--c-canvas); --v2-card: var(--c-surface); --v2-r-card: var(--r-card); --v2-r-ctl: var(--r-control);
+  --v2-shadow: var(--c-shadow-card); --v2-ease: var(--ease-soft);
+  --ux-blue: var(--c-accent); --ux-border: var(--c-line); --ux-ink: var(--c-fg); --ux-muted: var(--c-fg-2); --ux-soft: var(--c-tint);
+  --ux-shadow: var(--c-shadow-card);
+  --pb-bg: var(--c-canvas); --pb-blue: var(--c-accent); --pb-border: var(--c-line); --pb-ink: var(--c-fg); --pb-line: var(--c-line);
+  --pb-paper: var(--c-surface); --pb-radius: var(--r-card); --pb-shadow: var(--c-shadow-card); --pb-secondary: var(--c-fg-2);
+  --tf-bg: var(--c-canvas); --tf-surface: var(--c-surface); --tf-ink: var(--c-fg); --tf-text: var(--c-fg-2); --tf-muted: var(--c-fg-3);
+  --tf-line: var(--c-line); --tf-line-strong: var(--c-line-strong); --tf-accent: var(--c-accent); --tf-info: var(--c-accent);
+  --tf-info-soft: var(--c-tint);
+  --sx-accent: var(--c-accent); --sx-card: var(--c-surface); --sx-ink: var(--c-fg); --sx-shadow: var(--c-shadow-card);
+  --cf-accent: var(--c-accent); --cf-sheet: var(--c-surface); --ri-ink: var(--c-fg); --ri-sheet: var(--c-surface);
+  --so-accent: var(--c-accent);
+  --auth-blue: var(--c-accent); --auth-blue-soft: var(--c-tint); --auth-ink: var(--c-fg); --auth-muted: var(--c-fg-2); --auth-line: var(--c-line);
+  --xf-font: var(--wb-font); --db-font: var(--wb-font); --ax-font: var(--wb-font); --sc-font: var(--wb-font);
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome {
+  --xf-card: var(--c-surface); --xf-line: var(--c-line); --xf-rule: var(--c-line);
+  --xf-field: var(--c-surface); --xf-field-line: transparent; --xf-field-focus: var(--c-surface);
+  --xf-ink: var(--c-fg); --xf-title: var(--c-fg); --xf-text: var(--c-fg-2); --xf-label: var(--c-fg-2); --xf-ph: var(--c-fg-3);
+  --xf-accent: var(--c-accent); --xf-accent-soft: var(--c-tint); --xf-accent-line: var(--c-line); --xf-ring: var(--c-tint);
+  --xf-chip: var(--c-subtle); --xf-chip-ink: var(--c-fg-2); --xf-warn: var(--c-warn);
+  --xf-btn: var(--c-accent); --xf-btn-press: var(--c-accent-press); --xf-font: var(--wb-font);
+  --xf-title-size: 18px;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash {
+  --db-card: var(--c-surface); --db-soft: var(--c-subtle); --db-line: var(--c-line);
+  --db-ink: var(--c-fg); --db-text: var(--c-fg-2); --db-muted: var(--c-fg-3);
+  --db-accent: var(--c-accent); --db-accent-soft: var(--c-tint); --db-track: var(--c-line);
+  --db-shadow: var(--c-shadow-card); --db-font: var(--wb-font);
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .acx-page {
+  --ax-card: var(--c-surface); --ax-line: var(--c-line); --ax-shadow: var(--c-shadow-card);
+  --ax-field: var(--c-surface); --ax-field-line: var(--c-line-strong); --ax-field-focus: var(--c-surface); --ax-field-ink: var(--c-fg);
+  --ax-ink: var(--c-fg); --ax-title: var(--c-fg); --ax-text: var(--c-fg-2); --ax-label: var(--c-fg); --ax-ph: var(--c-fg-3);
+  --ax-accent: var(--c-accent); --ax-accent-soft: var(--c-tint); --ax-ring: var(--c-tint);
+  --ax-btn: var(--c-accent); --ax-btn-press: var(--c-accent-press); --ax-btn-shadow: var(--c-shadow-button-solid);
+  --ax-badge: var(--c-subtle); --ax-badge-ink: var(--c-fg-2); --ax-note: var(--c-tint); --ax-note-line: var(--c-line);
+  --ax-err: var(--c-danger); --ax-font: var(--wb-font);
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSupport {
+  --sc-card: var(--c-surface); --sc-field: var(--c-surface); --sc-soft: var(--c-subtle);
+  --sc-line: var(--c-line); --sc-field-line: var(--c-line-strong);
+  --sc-ink: var(--c-fg); --sc-text: var(--c-fg-2); --sc-muted: var(--c-fg-3);
+  --sc-accent: var(--c-accent); --sc-accent-soft: var(--c-tint); --sc-ring: var(--c-tint);
+  --sc-shadow: var(--c-shadow-card); --sc-font: var(--wb-font);
+}
+
+/* ── base: one font, one weight; hierarchy from size and colour ───────────── */
+html:has(#mainApp) { background: var(--c-canvas) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) {
+  background: var(--c-canvas) !important;
+  color: var(--c-fg);
+  font-family: var(--wb-font) !important;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: 0 !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay, .wbx, .toast-container, #appSplash, .px-ptr) :is(*, *::before, *::after),
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .wbx) {
+  font-family: var(--wb-font) !important;
+  font-weight: 400 !important;
+  font-synthesis: none !important;
+  letter-spacing: 0 !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(h1, h2, h3, h4) { text-wrap: balance; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(p, li, dd, figcaption) { text-wrap: pretty; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(a, button, label, [role="button"]) { touch-action: manipulation; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :focus-visible { outline: 2px solid var(--c-accent) !important; outline-offset: 2px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sr-only {
+  position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp { background: var(--c-canvas) !important; color: var(--c-fg) !important; font-size: 16px; line-height: 24px; }
+
+/* ═════════════════════════════════ THE SHELL ═════════════════════════════════
+   Phones: the app bar (menu at the start, bell at the end) and the drawer.
+   1024px and wider: the sidebar is always there (280px at the start edge) and the
+   app bar keeps only the bell. The content is at most 1040px wide. */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp.app-wrapper {
+  max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important;
+  min-height: 100dvh; box-shadow: none !important; border: 0 !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp > .page {
+  box-sizing: border-box !important;
+  width: 100% !important; max-width: 1040px !important; margin-inline: auto !important;
+  padding: 8px 16px 80px !important;
+  background: transparent !important;
+}
+
+/* the app bar */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #siteHeader.pxh {
+  display: block !important;   /* every screen keeps the app bar: the menu lives there */
+  position: sticky !important; top: 0 !important; z-index: 20 !important;
+  height: auto !important; min-height: 0 !important; margin: 0 !important; padding: env(safe-area-inset-top, 0px) 0 0 !important;
+  background: var(--c-canvas) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  border: 0 !important; border-bottom: 1px solid transparent !important; box-shadow: none !important; border-radius: 0 !important;
+  transition: border-color 150ms ease !important; transform: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #siteHeader.pxh.scrolled { border-bottom-color: var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #siteHeader .pxh-in {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important;
+  box-sizing: border-box !important; width: 100% !important; max-width: 1040px !important; height: 56px !important; min-height: 0 !important;
+  margin: 0 auto !important; padding: 0 6px !important; background: none !important; border: 0 !important; box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #siteHeader .wb-bar-gap { flex: 1 1 auto; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-icon-btn {
+  position: relative !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  flex: 0 0 44px !important; width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: var(--r-pill) !important;
+  background: transparent !important; color: var(--c-fg) !important; box-shadow: none !important; cursor: pointer;
+  transition: transform 150ms var(--ease-soft), background-color 150ms var(--ease-soft) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-icon-btn:hover { background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-icon-btn:active { background: var(--c-tint) !important; transform: scale(0.97); transition-duration: 75ms !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-icon-btn .pxi { flex: 0 0 22px !important; min-width: 22px !important; max-width: none !important; width: 22px !important; height: 22px !important; color: var(--c-icon) !important; stroke: currentColor !important; stroke-width: 2 !important; fill: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-badge {
+  position: absolute !important; top: 2px !important; inset-inline-end: 2px !important; inset-inline-start: auto !important;
+  display: flex; align-items: center; justify-content: center;
+  height: 18px !important; min-width: 18px !important; padding: 1px 4px 0 !important; box-sizing: border-box !important;
+  border: 2px solid var(--c-canvas) !important; border-radius: var(--r-pill) !important; background: var(--c-badge) !important;
+  color: #fff !important; font-size: 11px !important; line-height: 14px !important; font-variant-numeric: tabular-nums;
+  box-shadow: none !important; transform: none !important; animation: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-badge[hidden] { display: none !important; }
+
+/* the sidebar / drawer */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #sideNav.wbn {
+  position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 30;
+  display: flex; flex-direction: column; box-sizing: border-box;
+  width: 280px; overflow: hidden;
+  background: var(--c-surface); border-inline-end: 1px solid var(--c-line);
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-head {
+  display: flex; align-items: center; justify-content: space-between; flex: 0 0 64px; height: 64px;
+  padding-inline: 20px 6px; border-bottom: 1px solid transparent; transition: border-color 150ms ease;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-logo { display: flex; align-items: center; height: 44px; border-radius: var(--r-control); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-logo img { display: block; width: auto; height: 26px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-close {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; margin: 0;
+  border: 0; border-radius: var(--r-control); background: transparent; color: var(--c-icon); cursor: pointer;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-close:hover { background: var(--c-subtle); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-close .pxi { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; fill: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (hover: hover) and (pointer: fine) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-scroll { scrollbar-width: thin; scrollbar-color: var(--c-line-strong) transparent; }
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-body { display: flex; flex-direction: column; min-height: 100%; padding-bottom: 12px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card {
+  margin: 0 12px; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--r-card);
+  background: var(--c-surface); box-shadow: var(--c-shadow-card);
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-main {
+  display: flex; align-items: center; gap: 12px; padding: 12px; color: var(--c-fg); text-decoration: none;
+  transition: background-color 100ms ease;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-main:hover, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-link:hover { background: var(--c-subtle); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-ico {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 40px; width: 40px; height: 40px;
+  border-radius: var(--r-control); background: var(--c-tint); color: var(--c-accent);
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-ico .pxi { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-txt { display: flex; flex-direction: column; min-width: 0; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-lbl { color: var(--c-fg-3); font-size: 12px; line-height: 18px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-val { color: var(--c-fg); font-size: 16px; line-height: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-link {
+  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-top: 1px solid var(--c-line);
+  color: var(--c-accent-text); font-size: 14px; line-height: 22px; text-decoration: none; transition: background-color 100ms ease;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-link .pxi { width: 16px; height: 16px; color: var(--c-icon); stroke: currentColor; stroke-width: 2.2; fill: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-nav { flex: 1 0 auto; margin-top: 16px; padding: 0 12px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-nav ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-more { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 0; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item {
+  display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 12px; box-sizing: border-box;
+  border-radius: var(--r-control); color: var(--c-fg); font-size: 16px; line-height: 24px; text-decoration: none;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item:hover { background: var(--c-subtle); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item .pxi { flex: 0 0 20px; width: 20px; height: 20px; color: var(--c-icon); stroke: currentColor; stroke-width: 2; fill: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item small { color: var(--c-fg-3); font-size: 12px; line-height: 18px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item.on { background: var(--c-tint); color: var(--c-accent-text); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item.on .pxi { color: var(--c-accent); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-count {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; height: 24px; min-width: 24px;
+  padding: 0 6px; box-sizing: border-box; border-radius: var(--r-pill); background: var(--c-accent); color: var(--c-on-accent);
+  font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-count[hidden] { display: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-foot { flex: 0 0 auto; padding-top: 12px; border-top: 1px solid var(--c-line); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-account {
+  display: flex; align-items: center; gap: 12px; margin: 0 12px 12px; padding: 10px 12px;
+  border: 1px solid var(--c-line); border-radius: var(--r-control); color: var(--c-fg); text-decoration: none;
+  transition: background-color 100ms ease;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-account:hover { background: var(--c-subtle); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-account.on { border-color: var(--c-line-strong); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 36px; width: 36px; height: 36px;
+  overflow: hidden; border: 1px solid var(--c-line); border-radius: 50%; background: var(--c-surface);
+  color: var(--c-fg-2); font-size: 14px; line-height: 22px;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-avatar img { width: 100%; height: 100%; object-fit: cover; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-account-txt { display: flex; flex-direction: column; min-width: 0; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-account-name { overflow: hidden; color: var(--c-fg); font-size: 14px; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-account-sub { overflow: hidden; color: var(--c-fg-3); font-size: 12px; line-height: 18px; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-scrim { display: none; }
+
+/* phones and tablets: the drawer (Welambot: w-[min(320px,86vw)], 240ms, the page dimmed behind) */
+@media (max-width: 1023.98px) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #sideNav.wbn {
+    z-index: 50; width: min(320px, 86vw);
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: var(--c-shadow-overlay);
+    transform: translateX(100%); visibility: hidden;
+    transition: transform 240ms var(--ease-soft), visibility 0s linear 240ms;
+    will-change: transform;
+  }
+  html[dir="ltr"] body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #sideNav.wbn { transform: translateX(-100%); }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-scrim {
+    display: block; position: fixed; inset: 0; z-index: 49; background: var(--c-scrim);
+    opacity: 0; pointer-events: none; transition: opacity 240ms var(--ease-soft);
+  }
+  html.wbn-open body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #sideNav.wbn {
+    transform: none; visibility: visible; transition: transform 240ms var(--ease-soft), visibility 0s;
+  }
+  html.wbn-open body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-scrim { opacity: 1; pointer-events: auto; }
+  html.wbn-open { overflow: hidden; }
+}
+@media (min-width: 1024px) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp.app-wrapper { padding-inline-start: 280px !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-close, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #wbMenuBtn { display: none !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #siteHeader .pxh-in { height: 64px !important; padding: 0 20px !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp > .page { padding: 8px 32px 80px !important; }
+}
+
+/* ═══════════════════════════ SCREENS: title and back ═══════════════════════════
+   Welambot's ScreenHeader: the title at the start, 24/34, the way back (a round
+   44px button with the arrow pointing the way the text reads back) before it. Screens
+   in the sidebar have no back button; screens opened from another one keep it. */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-bar {
+  display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 6px !important;
+  position: static !important; min-height: 44px !important; height: auto !important;
+  margin: 0 0 20px !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-bar > span[aria-hidden="true"]:last-child { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-bar h2 {
+  flex: 0 1 auto !important; margin: 0 !important; padding: 0 !important; text-align: start !important;
+  color: var(--c-fg) !important; font-size: 24px !important; line-height: 34px !important;
+  overflow: visible !important; white-space: normal !important; position: static !important; transform: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-bar-btn {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 44px !important;
+  width: 44px !important; height: 44px !important; min-width: 44px !important; margin: 0 !important; margin-inline-start: -10px !important; padding: 0 !important;
+  border: 0 !important; border-radius: var(--r-pill) !important; background: transparent !important; box-shadow: none !important;
+  color: var(--c-icon) !important; position: static !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-bar-btn:hover { background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-bar-btn .pxi { width: 22px !important; height: 22px !important; color: var(--c-icon) !important; stroke: currentColor !important; stroke-width: 2 !important; }
+/* the arrow: Welambot's arrow-left, turned to point right (back) in Kurdish */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp :is(#pageHome, #pageTx, #pageChanges, #pageRules, #pageProfile, #pageSupport) > .pfx-bar .pfx-bar-btn { display: none !important; }
+
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .page-head {
+  margin: 0 0 20px !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .page-head h2 {
+  display: block !important; margin: 0 !important; color: var(--c-fg) !important; font-size: 24px !important; line-height: 34px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .page-head h2 > .icn { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .page-head p { margin: 4px 0 0 !important; color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+
+/* a screen fades up 4px when it opens (Welambot: screen-in, 160ms) */
+@keyframes wb-screen-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page.active { animation: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page.active.wb-screen-in { animation: wb-screen-in 160ms var(--ease-soft) both !important; }
+
+/* section titles inside a screen: 18/28 */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.section-title, .db-sec-head h3, .dbo-head h3, .xc-step-head h3, .xc-summary-head h3, .sc-list-head h3, .pf-card-title) {
+  color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .section-title > :is(.icn, .pxi) { display: none !important; }
+
+/* ═════════════════════════════════ CARDS ═════════════════════════════════
+   White on the pale canvas, a 1px line, 16px corners and Welambot's light shadow. */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.pfx-card, .pfx-menu, .pfx-hero, .dbo, .db-recent, .xc-step, .xc-summary, .sc-form, .support-form-card,
+  .rule-item, .rate-card, .chg-item, .bh-item, .tx-profit-panel .tx-card, .acx-form, .acx-current, .acx-note, .db-new,
+  .home-feedback-prompt, .notif-bar, .wbn-card) {
+  border: 1px solid var(--c-line) !important;
+  border-radius: var(--r-card) !important;
+  background: var(--c-surface) !important;
+  box-shadow: var(--c-shadow-card) !important;
+}
+
+/* ═════════════════════════════════ BUTTONS ═════════════════════════════════
+   44px, 12px corners, 14/22 words. Solid blue: a hairline of light on top and a soft
+   shadow of its own colour; outlined: a 1px contact shadow. Everything gives way a
+   little under the finger (3%, at once) and eases back. */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.btn-primary, .acx-btn, #submitBtn, .bx-btn:not(.bx-secondary), .pb-btn:not(.pb-secondary), .sc-submit, .support-submit-btn, .un-submit, .abtn, .otp-confirm, .db-new) {
+  transition: transform 150ms var(--ease-soft), background-color 150ms var(--ease-soft), box-shadow 150ms var(--ease-soft), border-color 150ms var(--ease-soft), color 150ms var(--ease-soft) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.btn-primary, .acx-btn, #submitBtn, .bx-btn:not(.bx-secondary), .pb-btn:not(.pb-secondary), .sc-submit, .support-submit-btn, .un-submit, .abtn, .otp-confirm) {
+  min-height: 44px !important; height: auto !important; padding: 11px 16px !important;
+  border: 0 !important; border-radius: var(--r-control) !important;
+  background: var(--c-accent) !important; background-image: none !important; color: var(--c-on-accent) !important;
+  box-shadow: var(--c-shadow-button-solid) !important; font-size: 14px !important; line-height: 22px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.btn-primary, .acx-btn, #submitBtn, .bx-btn:not(.bx-secondary), .pb-btn:not(.pb-secondary), .sc-submit, .support-submit-btn, .un-submit, .abtn, .otp-confirm):hover:not(:disabled) {
+  background: var(--c-accent-hover) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.btn-primary, .acx-btn, #submitBtn, .bx-btn:not(.bx-secondary), .pb-btn:not(.pb-secondary), .sc-submit, .support-submit-btn, .un-submit, .abtn, .otp-confirm):active:not(:disabled) {
+  background: var(--c-accent-press) !important; box-shadow: var(--c-shadow-pressed) !important; transform: scale(0.97); transition-duration: 75ms !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.btn-primary, .acx-btn, #submitBtn, .bx-btn, .pb-btn, .sc-submit, .support-submit-btn, .un-submit, .abtn, .otp-confirm):disabled:not([aria-busy="true"]) {
+  background: var(--c-line) !important; color: var(--c-fg-3) !important; box-shadow: none !important; opacity: 1 !important;
+}
+/* outlined (secondary) */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.btn-ghost, .btn-secondary, .bx-btn.bx-secondary, .pb-btn.pb-secondary, .bh-more) {
+  min-height: 44px !important; border: 1px solid var(--c-line-strong) !important; border-radius: var(--r-control) !important;
+  background: var(--c-surface) !important; color: var(--c-fg) !important; box-shadow: var(--c-shadow-button) !important;
+  font-size: 14px !important; line-height: 22px !important;
+  transition: transform 150ms var(--ease-soft), background-color 150ms var(--ease-soft) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.btn-ghost, .btn-secondary, .bx-btn.bx-secondary, .pb-btn.pb-secondary, .bh-more):hover { background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.btn-ghost, .btn-secondary, .bx-btn.bx-secondary, .pb-btn.pb-secondary, .bh-more):active {
+  background: var(--c-tint) !important; box-shadow: var(--c-shadow-pressed) !important; transform: scale(0.97); transition-duration: 75ms !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(button, a) .pxi { stroke-width: 2; }
+@media (prefers-reduced-motion: reduce) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay, .wbx) :is(button, a):active { transform: none !important; }
+}
+
+/* ═════════════════════════════════ FIELDS ═════════════════════════════════
+   White, a 1px line, 12px corners; focused: the blue line and a 4px tint ring. */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.input, .acx-input, .sc-field input, .sc-field select, .sc-field textarea, textarea.input, .support-select, .un-field input, .pb-form input, .pb-form select) {
+  border: 1px solid var(--c-line-strong) !important; border-radius: var(--r-control) !important;
+  background: var(--c-surface) !important; color: var(--c-fg) !important; box-shadow: none !important;
+  font-size: 16px !important; line-height: 24px !important;
+  transition: border-color 100ms ease, box-shadow 100ms ease !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.input, .acx-input, .sc-field input, .sc-field select, .sc-field textarea, textarea.input, .support-select, .un-field input):not(textarea) {
+  min-height: 44px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.input, .acx-input, .sc-field input, .sc-field select, .sc-field textarea, textarea.input, .support-select, .un-field input):focus {
+  border-color: var(--c-accent) !important; box-shadow: 0 0 0 4px var(--c-tint) !important; outline: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.input, .acx-input, textarea)::placeholder { color: var(--c-fg-3) !important; opacity: 1 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.input.has-error, .input.is-invalid, .input[aria-invalid="true"], .acx-input[aria-invalid="true"]) { border-color: var(--c-danger) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.field-label, .acx-label, .sc-label, .auth-field-label) { color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.field-error, .acx-err, .sc-err) { color: var(--c-danger) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap) :is(.xc-hint, .field-hint) { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+
+/* pills: chips, badges, filters */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.filter-chip, .quick-amount-btn, .xc-badge, .pfx-chip, .chip-count) { border-radius: var(--r-pill) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .filter-chip {
+  min-height: 36px !important; border: 1px solid var(--c-line) !important; background: var(--c-surface) !important; color: var(--c-fg-2) !important;
+  box-shadow: none !important; font-size: 14px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .filter-chip.on { border-color: var(--c-tint) !important; background: var(--c-tint) !important; color: var(--c-accent-text) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .quick-amount-btn {
+  border: 1px solid var(--c-line) !important; background: var(--c-surface) !important; color: var(--c-fg-2) !important; box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .quick-amount-btn[aria-pressed="true"] { border-color: var(--c-accent) !important; background: var(--c-tint) !important; color: var(--c-accent-text) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .xc-badge { background: var(--c-tint) !important; color: var(--c-accent-text) !important; border: 0 !important; font-size: 12px !important; line-height: 18px !important; }
+
+/* icons: Welambot's water blue */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.pfx-item-ico, .xc-step-ico, .bx-ico, .sc-tile) {
+  border-radius: var(--r-control) !important; background: var(--c-tint) !important; color: var(--c-accent) !important; box-shadow: none !important; border: 0 !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.pfx-item-go, .select-chevron) { color: var(--c-icon) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item-go .pxi { transform: none; }
+
+/* ═════════════════════════════════ HOME ═════════════════════════════════ */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-hello { padding: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-hello small { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-hello h2 { color: var(--c-fg) !important; font-size: 24px !important; line-height: 34px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-avatar { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-top { margin-bottom: 20px !important; }
+/* «New order»: Welambot's plan card, the main action of the home screen */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-new {
+  margin-top: 16px !important; padding: 16px !important; min-height: 0 !important;
+  color: var(--c-fg) !important; background-image: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-new:active { transform: none; background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-new-ico {
+  width: 48px !important; height: 48px !important; flex: 0 0 48px !important; border-radius: var(--r-control) !important;
+  background: var(--c-accent) !important; color: #fff !important; box-shadow: var(--c-shadow-button-solid) !important; border: 0 !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-new-txt b { color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-new-txt small { color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important; opacity: 1 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-new-go { color: var(--c-icon) !important; background: none !important; border: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo { padding: 20px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo-lbl { color: var(--c-fg-2) !important; font-size: 14px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo-num { color: var(--c-fg) !important; font-size: 16px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-link { color: var(--c-accent-text) !important; font-size: 14px !important; min-height: 44px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-recent { overflow: hidden; }
+
+/* ═════════════════════════════════ NEW ORDER ═════════════════════════════════
+   Each step is a card of its own; fields white with a line (Welambot's inputs). */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-cols { gap: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-step { padding: 20px !important; margin: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-step + .xc-swap, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap { margin-block: -6px !important; position: relative; z-index: 1; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-line { opacity: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-swap-btn {
+  width: 44px !important; height: 44px !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-pill) !important;
+  background: var(--c-surface) !important; color: var(--c-icon) !important; box-shadow: var(--c-shadow-raised) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-summary { padding: 20px !important; margin: 12px 0 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard #grpProof { margin-top: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.picker-trigger, .xc-panel, .ux-payment-destination, .xc-receipt-opt, .xc-receipt-picked) {
+  border: 1px solid var(--c-line-strong) !important; border-radius: var(--r-control) !important; background: var(--c-surface) !important; box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel:focus-within { border-color: var(--c-accent) !important; box-shadow: 0 0 0 4px var(--c-tint) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-panel .input { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .ux-payment-destination { background: var(--c-subtle) !important; border-color: var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-sum-result { border-top: 1px solid var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-sum-row .lbl { color: var(--c-fg-2) !important; font-size: 14px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-sum-row .v { color: var(--c-fg) !important; font-size: 14px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .total-value { color: var(--c-accent-text) !important; font-size: 20px !important; line-height: 30px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome .xc-submit-wrap { margin-top: 16px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #submitBtn { width: 100% !important; min-height: 48px !important; font-size: 16px !important; }
+
+/* ═════════════════════════════════ PROFILE ═════════════════════════════════ */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-hero { padding: 16px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-avatar {
+  border: 1px solid var(--c-line) !important; background: var(--c-surface) !important; color: var(--c-accent-text) !important;
+  box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-name { color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-email { color: var(--c-fg-3) !important; font-size: 14px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-menu { overflow: hidden !important; padding: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item { border-color: var(--c-line) !important; background: transparent !important; min-height: 56px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item:hover { background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item-txt b { color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item-txt small { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item-danger :is(.pfx-item-txt b, .pfx-item-ico) { color: var(--c-danger) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item-danger .pfx-item-ico { background: var(--c-danger-tint) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-logout {
+  min-height: 44px !important; border: 1px solid var(--c-line-strong) !important; border-radius: var(--r-control) !important;
+  background: var(--c-surface) !important; color: var(--c-danger) !important; box-shadow: var(--c-shadow-button) !important; font-size: 14px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-logout:hover { background: var(--c-danger-tint) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-amount { border-radius: var(--r-control) !important; background: var(--c-tint) !important; border: 0 !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-num { color: var(--c-fg) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-version { color: var(--c-fg-3) !important; font-size: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .wa-switch[aria-checked="true"] { background: var(--c-accent) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .wa-switch[aria-checked="false"] { background: var(--c-switch-off) !important; }
+
+/* ═════════════════════════════════ LISTS ═════════════════════════════════ */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .status-badge, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .tx-status { border-radius: var(--r-pill) !important; }
+
+/* ═══════════════════ SHEETS, WINDOWS, NOTIFICATIONS, TOASTS ═══════════════════
+   Welambot's Modal: a sheet from the bottom on phones (24px corners on top, a handle,
+   240ms), a dialog in the middle from 640px (24px corners, 140ms); the scrim behind. */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .modal-overlay, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .ts-info-backdrop { background: var(--c-scrim) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay { transition: opacity 240ms var(--ease-soft) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet {
+  border: 0 !important; border-radius: var(--r-panel) var(--r-panel) 0 0 !important; background: var(--c-surface) !important;
+  box-shadow: var(--c-shadow-overlay) !important; max-width: 640px !important;
+  transition: transform 240ms var(--ease-soft), opacity 240ms var(--ease-soft) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet-grabber { width: 40px !important; height: 4px !important; border-radius: var(--r-pill) !important; background: var(--c-line-strong) !important; margin: 0 auto 10px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet-head { min-height: 56px !important; padding: 0 6px 0 0 !important; padding-inline: 16px 6px !important; border-bottom: 1px solid var(--c-line) !important; margin: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet-head :is(h2, h3) { color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.sheet-overlay .sheet-close, .notif-close-btn, .support-modal-close, .ts-info-close) {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 44px !important; height: 44px !important; min-width: 44px !important; padding: 0 !important; border: 0 !important;
+  border-radius: var(--r-control) !important; background: transparent !important; color: var(--c-icon) !important; box-shadow: none !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.sheet-overlay .sheet-close, .notif-close-btn, .support-modal-close, .ts-info-close):hover { background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet-option { min-height: 56px !important; border-radius: var(--r-control) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet-option.selected { background: var(--c-tint) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet-option.selected .sheet-option-name { color: var(--c-accent-text) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet-option-name { color: var(--c-fg) !important; font-size: 16px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet-option-sub { color: var(--c-fg-3) !important; font-size: 12px !important; }
+@media (min-width: 640px) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet { border-radius: var(--r-panel) !important; max-width: 560px !important; transition: transform 140ms var(--ease-soft), opacity 140ms var(--ease-soft) !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .sheet-overlay .sheet-grabber { display: none !important; }
+}
+/* the result window */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .modal-overlay .modal-card {
+  border: 0 !important; border-radius: var(--r-panel) !important; background: var(--c-surface) !important; box-shadow: var(--c-shadow-overlay) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .modal-overlay .modal-card h2 { color: var(--c-fg) !important; font-size: 20px !important; line-height: 30px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .modal-overlay .modal-card p { color: var(--c-fg-2) !important; font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .modal-overlay .btn-text { min-height: 44px; color: var(--c-accent-text) !important; font-size: 14px !important; }
+/* notifications: a sheet on phones, a panel under the bell from 640px (Welambot's popover, 380px) */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .notif-panel {
+  border: 0 !important; background: var(--c-surface) !important; box-shadow: var(--c-shadow-overlay) !important;
+  border-radius: var(--r-panel) var(--r-panel) 0 0 !important;
+}
+@media (min-width: 640px) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .notif-panel { border: 1px solid var(--c-line) !important; border-radius: var(--r-card) !important; width: min(380px, calc(100vw - 16px)) !important; }
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .notif-backdrop { background: var(--c-scrim) !important; backdrop-filter: none !important; }
+@media (min-width: 640px) { html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .notif-backdrop { background: transparent !important; } }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .notif-panel-head { min-height: 56px !important; border-bottom: 1px solid var(--c-line) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .notif-panel-head h3 { color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .notif-panel-head .notif-title-icon { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .notif-read-all { color: var(--c-accent-text) !important; background: transparent !important; border: 0 !important; font-size: 14px !important; min-height: 44px; }
+
+/* the toast: dark, 12px corners, at the bottom in the middle */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .toast-container { inset-inline: 0 !important; bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important; top: auto !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .toast-container .toast {
+  border: 0 !important; border-radius: var(--r-control) !important; background: var(--c-fg) !important; color: #fff !important;
+  box-shadow: var(--c-shadow-overlay) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .toast-container .toast :is(*) { color: inherit; }
+
+/* ═══════════════════ wbConfirm (assets/js/wb-shell.js) ═══════════════════ */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx { position: fixed; inset: 0; z-index: 2400; display: flex; align-items: flex-end; justify-content: center; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx[hidden] { display: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-scrim { position: absolute; inset: 0; background: var(--c-scrim); opacity: 0; transition: opacity 240ms var(--ease-soft); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx.is-open .wbx-scrim { opacity: 1; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-panel {
+  position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: 640px; max-height: 90dvh;
+  overflow: hidden; border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--c-surface); box-shadow: var(--c-shadow-overlay);
+  transform: translateY(100%); transition: transform 240ms var(--ease-soft); outline: none;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx.is-open .wbx-panel { transform: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-grab { display: block; width: 40px; height: 4px; margin: 10px auto; border-radius: var(--r-pill); background: var(--c-line-strong); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-head { display: flex; align-items: center; gap: 8px; min-height: 56px; padding-inline: 16px 6px; border-bottom: 1px solid var(--c-line); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--c-fg); font-size: 18px; line-height: 28px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-x {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
+  border-radius: var(--r-control); background: transparent; color: var(--c-icon); cursor: pointer;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-x:hover { background: var(--c-subtle); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-x .pxi { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; fill: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-body { margin: 0; padding: 16px; color: var(--c-fg-2); font-size: 16px; line-height: 24px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-actions { display: flex; gap: 12px; padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--c-line); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-actions button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: var(--r-control);
+  font-size: 14px; line-height: 22px; cursor: pointer;
+  transition: transform 150ms var(--ease-soft), background-color 150ms var(--ease-soft), opacity 150ms var(--ease-soft);
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-actions button:active { transform: scale(0.97); transition-duration: 75ms; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-yes { flex: 1 1 auto; border: 0; background: var(--c-danger); color: #fff; box-shadow: var(--c-shadow-button-danger); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-yes:hover { opacity: 0.9; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-yes.is-primary { background: var(--c-accent); box-shadow: var(--c-shadow-button-solid); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-no { border: 1px solid var(--c-line-strong); background: var(--c-surface); color: var(--c-fg); box-shadow: var(--c-shadow-button); }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-no:hover { background: var(--c-subtle); }
+@media (min-width: 640px) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx { align-items: center; padding: 24px; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-panel { max-width: 560px; border-radius: var(--r-panel); transform: scale(0.98); opacity: 0; transition: transform 140ms var(--ease-soft), opacity 140ms var(--ease-soft); }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx.is-open .wbx-panel { transform: none; opacity: 1; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-grab { display: none; }
+}
+html.wbx-lock { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#sideNav, .wbn-scrim, .wbx-panel, .wbx-scrim, .sheet, .sheet-overlay) { transition-duration: 1ms !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page.active.wb-screen-in { animation: none !important; }
+}
+
+/* close buttons draw Welambot's X */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.sheet-close, .notif-close-btn, .support-modal-close, .ts-info-close, .notif-bar-close) .pxi {
+  width: 22px !important; height: 22px !important; color: var(--c-icon) !important; stroke: currentColor !important; stroke-width: 2 !important; fill: none !important;
+}
+
+/* ═════════════════════════════════ SIGN-IN ═════════════════════════════════
+   Welambot's sign-in: the pale canvas, the logo at the top, the form on a white card
+   (24px corners, a line and the light shadow). */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap { background: var(--c-canvas) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap .auth-card {
+  box-sizing: border-box !important; max-width: 480px !important;
+  padding: 24px 20px !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-panel) !important;
+  background: var(--c-surface) !important; box-shadow: var(--c-shadow-card) !important;
+}
+@media (min-width: 640px) { html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap .auth-card { padding: 32px !important; } }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap :is(.auth-appbar-refresh, .auth-appbar-back, .auth-appbar-language) {
+  width: 44px !important; height: 44px !important; border: 1px solid var(--c-line) !important; border-radius: var(--r-control) !important;
+  background: var(--c-surface) !important; color: var(--c-icon) !important; box-shadow: var(--c-shadow-button) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap :is(.auth-step-heading, .auth-step-label h2, .auth-step-label h3) { color: var(--c-fg) !important; font-size: 24px !important; line-height: 34px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap .auth-step-icon { border-radius: var(--r-pill) !important; background: var(--c-tint) !important; color: var(--c-accent) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap :is(.auth-link, .auth-link-button) { color: var(--c-accent-text) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap .auth-footer { color: var(--c-fg-3) !important; font-size: 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap :is(.phone-wrap, .pass-wrap, .input-wrap) {
+  border-radius: var(--r-control) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap .phone-wrap { border: 1px solid var(--c-line-strong) !important; background: var(--c-surface) !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap .phone-wrap:focus-within { border-color: var(--c-accent) !important; box-shadow: 0 0 0 4px var(--c-tint) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #authWrap .phone-wrap .input { border: 0 !important; box-shadow: none !important; }
+
+/* delete account: the field, the destructive button (Welambot's destructive variant) and «Cancel» */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-form input {
+  min-height: 44px !important; border: 1px solid var(--c-line-strong) !important; border-radius: var(--r-control) !important;
+  background: var(--c-surface) !important; color: var(--c-fg) !important; box-shadow: none !important; font-size: 16px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-form input:focus { border-color: var(--c-accent) !important; box-shadow: 0 0 0 4px var(--c-tint) !important; outline: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-btn {
+  min-height: 44px !important; border: 0 !important; border-radius: var(--r-control) !important; background: var(--c-danger) !important;
+  color: #fff !important; box-shadow: var(--c-shadow-button-danger) !important; font-size: 14px !important; opacity: 1 !important;
+  transition: transform 150ms var(--ease-soft), opacity 150ms var(--ease-soft) !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-btn:hover:not(:disabled) { opacity: 0.9 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-btn:active:not(:disabled) { transform: scale(0.97); box-shadow: var(--c-shadow-pressed) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-btn:disabled:not([aria-busy="true"]) { background: var(--c-line) !important; color: var(--c-fg-3) !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-cancel {
+  min-height: 44px !important; border: 1px solid var(--c-line-strong) !important; border-radius: var(--r-control) !important;
+  background: var(--c-surface) !important; color: var(--c-fg) !important; box-shadow: var(--c-shadow-button) !important; font-size: 14px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-cancel:hover { background: var(--c-subtle) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount :is(.dax-hero, .dax-list, .dax-form) { border-radius: var(--r-card) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount .dax-hero { border: 1px solid var(--c-danger-tint) !important; background: var(--c-danger-tint) !important; box-shadow: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDeleteAccount :is(.dax-list, .dax-form) { border: 1px solid var(--c-line) !important; background: var(--c-surface) !important; box-shadow: var(--c-shadow-card) !important; }
+/* an empty list: Welambot's empty state is a card of its own */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.bh-state, .sc-empty) {
+  border: 1px solid var(--c-line) !important; border-style: solid !important; border-radius: var(--r-card) !important;
+  background: var(--c-surface) !important; box-shadow: var(--c-shadow-card) !important; color: var(--c-fg-2) !important;
+}

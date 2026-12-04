@@ -43,13 +43,12 @@ test('Send shows available and held funds even when payout requests are disabled
   assert.equal(p.el('balanceAvailable').textContent,'0 د.ع');
   assert.equal(p.el('balanceSendSection').hidden,false);
 });
-test('identity verification does not hide balance and keeps the payout form blocked',async()=>{
+test('identity verification is gone: an old verification flag no longer blocks the balance',async()=>{
   const p=customer();p.enable();p.block();await p.c.loadMyBalance();
   assert.equal(p.el('balanceSendSection').hidden,false);
   assert.equal(p.el('balanceAvailable').textContent,'40,000 د.ع');
-  assert.equal(p.el('balancePayoutToggle').disabled,true);
-  p.c.toggleBalancePayout();
-  assert.equal(p.el('balancePayoutForm').hidden,true);
+  assert.equal(p.el('balancePayoutToggle').disabled,false);
+  assert.doesNotMatch(source,/kycExchangeBlocked|پشتڕاستکردنەوەی ناسنامە/);
 });
 test('a failed read is visible without displaying a false zero balance',async()=>{
   const p=customer();p.error();await p.c.loadMyBalance();
@@ -83,8 +82,7 @@ test('balance card selects the actual AccountBalance source without creating a p
   assert.equal(p.el('amt').focused,true);
   assert.equal(p.calls.length,0);
 });
-test('balance source selection obeys an identity verification lock',async()=>{
-  const p=customer();p.block();p.c.FROM_OPTIONS=['FastPay','AccountBalance'];
-  p.el('from').value='FastPay';await p.c.openAccountBalanceSend();
-  assert.equal(p.el('from').value,'FastPay');assert.equal(p.calls.length,0);
+test('balance source selection is not held back by an identity verification',()=>{
+  const body=source.slice(source.indexOf('async function openAccountBalanceSend'),source.indexOf('async function openAccountBalanceSend')+600);
+  assert.doesNotMatch(body,/kyc/i);
 });

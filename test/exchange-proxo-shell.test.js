@@ -82,9 +82,9 @@ test('Same-tab navigation does not create duplicate browser history entries',()=
   const context=vm.createContext({
     ROUTES:{home:'pageHome',profile:'pageProfile',transactions:'pageTx'},_route:'profile',curUser:null,
     ROUTE_TITLES:{profile:'پڕۆفایل — Proxo'},location:{pathname:'/profile',hash:''},
-    document:{getElementById:()=>({classList:{toggle(){}}}),querySelectorAll:()=>[{dataset:{route:'profile'},classList:{toggle:(name,on)=>selected.push(on)}}],addEventListener(){}},
+    document:{getElementById:()=>({classList:{toggle(){}}}),querySelectorAll:()=>[{dataset:{route:'profile'},classList:{toggle:(name,on)=>selected.push(on)},setAttribute(){},removeAttribute(){}}],addEventListener(){}},
     history:{pushState:(state,title,url)=>pushed.push(url)},urlFor:r=>r==='home'?'/':'/'+r,
-    closeNotifPanel(){},window:{scrollTo(){}},renderTxPage(){},renderHomeFeedbackPrompt(){},maybePromptHomeFeedback(){},fillProfileForm(){},loadKycStatus(){}
+    closeNotifPanel(){},window:{scrollTo(){}},renderTxPage(){},renderHomeFeedbackPrompt(){},maybePromptHomeFeedback(){},fillProfileForm(){}
   });
   vm.runInContext(navCode,context);
   context.navigate('profile');assert.equal(pushed.length,0);assert.equal(selected[0],true);

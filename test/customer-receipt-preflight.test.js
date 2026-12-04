@@ -33,17 +33,18 @@ test('OCR result accepts only confident complete fields and compares amount/curr
   assert.match(migration, /v_receiver_conf>1/);
 });
 
-test('result and queue RPCs are authenticated owner-scoped and claim is server-only and one-use', () => {
+test('result and queue RPCs stay authenticated owner-scoped and the claim server-only and one-use in the database', () => {
   assert.match(migration, /where id=p_check_id and user_id=v_uid/);
   assert.match(migration, /where id=p_check_id and user_id=auth\.uid\(\)/);
   assert.match(migration, /revoke all on function public\.ex_customer_receipt_preflight_claim\([\s\S]*?from public,anon,authenticated/);
   assert.match(migration, /grant execute on function public\.ex_customer_receipt_preflight_claim[\s\S]*?to service_role/);
   assert.match(migration, /d\.claimed_at is null and d\.linked_order_id is null/);
   assert.match(migration, /d\.status='complete' and d\.is_receipt=true and d\.amount_matches=true and d\.receiver_matches=true/);
-  assert.match(orders, /ex_customer_receipt_preflight_claim/);
-  assert.match(orders, /p_user_id: user\.id/);
-  assert.match(orders, /p_receipt_hash: receiptHash/);
-  assert.match(orders, /receipt_preflight_id: !balanceSource && !retryOrder \? receiptPreflightId : null/);
+});
+
+test('the order API no longer asks for the receipt bot: no preflight id, no claim', () => {
+  assert.doesNotMatch(orders, /preflight/i);
+  assert.doesNotMatch(orders, /RECEIPT_PREFLIGHT_REQUIRED/);
 });
 
 test('same receipt OCR is promoted into admin history without invoking Gemini a second time', () => {
@@ -57,35 +58,33 @@ test('same receipt OCR is promoted into admin history without invoking Gemini a 
   assert.match(edge, /\[orderId, verificationId, identityDraftId, payoutVerificationId, customerPreflightId\]/);
 });
 
-test('customer form checks before order creation and renders both exact Kurdish mismatch messages in existing error styling', () => {
-  const preflightAt = app.indexOf('receiptPreflightId=await runCustomerReceiptPreflight');
-  const orderRequestAt = app.indexOf("orderResponse=await fetch('/api/orders'", preflightAt);
-  assert.ok(preflightAt >= 0 && orderRequestAt > preflightAt);
-  assert.match(app, /بڕی ناردراو یەکناگرێتەوە لەگەڵ بڕی نوسراو!/);
-  assert.match(app, /باڵانس بۆ ژمارەیەکی ھەڵە نێردراوە!/);
-  assert.match(app, /setFieldError\('fileInput',e\.message\)/);
+test('sending an order: the receipt is uploaded and the order sent at once, with no automatic reading (bot) before it', () => {
+  assert.doesNotMatch(app, /runCustomerReceiptPreflight/);
+  assert.doesNotMatch(app, /receipt_preflight_id/);
+  assert.doesNotMatch(app, /پشکنینی بڕ و ژمارەی وەرگر لەسەر پسووڵە/);
+  const uploadAt = app.indexOf('receiptUrl=await uploadReceiptWithRetry(');
+  const orderRequestAt = app.indexOf("orderResponse=await fetch('/api/orders'", uploadAt);
+  assert.ok(uploadAt >= 0 && orderRequestAt > uploadAt);
+  // a receipt that cannot be uploaded still shows on the field, in the existing error styling
   assert.match(html, /id="fileInputError"/);
   assert.match(formCss, /\.field-error\.show/);
-  assert.match(app, /p_to_method:to/);
-  assert.doesNotMatch(app, /p_expected_receiver/);
 });
 
-test('customer status polling stays owner-scoped and no unauthenticated table select is added to the UI', () => {
-  assert.match(app, /ex_customer_receipt_preflight_start/);
-  assert.match(app, /ex_customer_receipt_preflight_queue/);
-  assert.match(app, /ex_customer_receipt_preflight_result/);
+test('the customer app neither starts nor polls a receipt reading, and the table stays closed to customers', () => {
+  assert.doesNotMatch(app, /ex_customer_receipt_preflight_(?:start|queue|result)/);
   assert.match(migration, /revoke all on public\.ex_customer_receipt_preflights from public, anon, authenticated/);
   assert.match(migration, /grant all on public\.ex_customer_receipt_preflights to service_role/);
   assert.doesNotMatch(app, /from\('ex_customer_receipt_preflights'\)/);
 });
 
-async function callOrders(body, claimResult) {
+async function callOrders(body) {
   process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test-service-key';
   process.env.SECURITY_FINGERPRINT_SALT ||= 'test-fingerprint-salt';
   process.env.TRUSTED_PROXY ||= 'direct';
   const { default: ordersHandler } = await import('../api-handlers/orders.js');
   const originalFetch = globalThis.fetch;
   const inserted = [];
+  const claims = [];
   globalThis.fetch = async (input, options = {}) => {
     const url = new URL(String(input));
     if (url.pathname === '/rest/v1/rpc/ex_ip_check') return new Response(JSON.stringify([{ banned: false }]), { status: 200 });
@@ -101,9 +100,8 @@ async function callOrders(body, claimResult) {
     if (url.pathname === '/rest/v1/rpc/security_record_order_attempt') return new Response(JSON.stringify({ banned: false }), { status: 200 });
     if (url.pathname === '/rest/v1/ex_orders' && (options.method || 'GET') === 'GET') return new Response('[]', { status: 200 });
     if (url.pathname === '/rest/v1/rpc/ex_customer_receipt_preflight_claim') {
-      return claimResult === 'error'
-        ? new Response(JSON.stringify({ code: 'P0001', message: 'RECEIPT_PREFLIGHT_REQUIRED' }), { status: 400 })
-        : new Response('true', { status: 200 });
+      claims.push(options.body);
+      return new Response('true', { status: 200 });
     }
     if (url.pathname === '/rest/v1/ex_orders' && options.method === 'POST') {
       inserted.push(JSON.parse(options.body));
@@ -122,22 +120,24 @@ async function callOrders(body, claimResult) {
         receipt_hash: 'd'.repeat(64), ...body
       }
     }, res);
-    return { status: res.statusCode, payload, inserted };
+    return { status: res.statusCode, payload, inserted, claims };
   } finally {
     globalThis.fetch = originalFetch;
   }
 }
 
-test('new receipt-backed order is rejected when receipt_preflight_id is omitted', async () => {
-  const out = await callOrders({}, true);
-  assert.equal(out.status, 422, JSON.stringify(out.payload));
-  assert.equal(out.payload.code, 'RECEIPT_PREFLIGHT_REQUIRED');
-  assert.equal(out.inserted.length, 0);
+test('a receipt-backed order is saved without any receipt reading first', async () => {
+  const out = await callOrders({});
+  assert.equal(out.status, 201, JSON.stringify(out.payload));
+  assert.equal(out.inserted.length, 1);
+  assert.equal('receipt_preflight_id' in out.inserted[0], false);
+  assert.equal(out.claims.length, 0);
 });
 
-test('new receipt-backed order is not inserted when atomic one-use claim fails', async () => {
-  const out = await callOrders({ receipt_preflight_id: '33333333-3333-4333-8333-333333333333' }, 'error');
-  assert.equal(out.status, 409, JSON.stringify(out.payload));
-  assert.equal(out.payload.code, 'RECEIPT_PREFLIGHT_REQUIRED');
-  assert.equal(out.inserted.length, 0);
+test('an old client that still sends receipt_preflight_id is neither checked nor blocked', async () => {
+  const out = await callOrders({ receipt_preflight_id: '33333333-3333-4333-8333-333333333333' });
+  assert.equal(out.status, 201, JSON.stringify(out.payload));
+  assert.equal(out.inserted.length, 1);
+  assert.equal('receipt_preflight_id' in out.inserted[0], false);
+  assert.equal(out.claims.length, 0);
 });

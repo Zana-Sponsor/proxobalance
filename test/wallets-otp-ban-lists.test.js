@@ -139,7 +139,7 @@ test('paused section: one card in light and dark, filling the screen, with "chec
   assert.doesNotMatch(css, /#3c2b07|#674c16|--sv-tone-ring/);
   const index = read('index.html');
   assert.match(index, /\/assets\/css\/site-pause\.css\?v=5/);
-  assert.match(index, /\/assets\/js\/site-pause\.js\?v=5/);
+  assert.match(index, /\/assets\/js\/site-pause\.js\?v=6/);
 });
 
 test('dark mode: one palette in every stylesheet; filled buttons one blue; light mode rules untouched', () => {
@@ -171,8 +171,8 @@ test('dark mode: one palette in every stylesheet; filled buttons one blue; light
   assert.deepEqual(off.filter(x => !/(#9333ea|#0891b2|#65a30d|#f59e0b|#ef4444|#16a34a|#22c55e|#f5a524|#ef5350|#f04438)$/i.test(x)), []);
 });
 
-test('profile: username and creation date are rows of the account list; verified is a blue rosette, every state the same shape', () => {
-  const html = read('index.html'), app = read('assets/js/app.js'), ui = read('assets/css/proxo-ui-v2.css'), dark = read('assets/css/proxo-dark.css');
+test('profile: username and creation date are rows of the account list; no identity mark any more', () => {
+  const html = read('index.html'), app = read('assets/js/app.js');
   const hero = html.slice(html.indexOf('<div class="pfx-hero">'), html.indexOf('<section class="pfx-card pfx-balance"'));
   assert.doesNotMatch(hero, /un-row|pfUsername|pfJoined/);
   const menu = html.slice(html.indexOf('<div class="pfx-menu acx-menu" id="pfAccountMenu"'), html.indexOf('<div class="pfx-menu wa-menu">'));
@@ -185,12 +185,8 @@ test('profile: username and creation date are rows of the account list; verified
   assert.match(app, /if\(!isNaN\(d\)\) joined\.textContent=d\.getFullYear\(\)\+'\/'\+String\(d\.getMonth\(\)\+1\)\.padStart\(2,'0'\)\+'\/'\+String\(d\.getDate\(\)\)\.padStart\(2,'0'\);/);
   assert.match(app, /function usernameRowTap\(\)\{\n  if\(usernameEditable\(\)\) return openUsernameSheet\(\);/);
   assert.match(app, /tag\.className='acx-edit-tag'; tag\.textContent='گۆڕین';/);
-  assert.match(app, /const KYC_SHIELD_PATH='M12 0\.9 12\.9 1\.3 /);
-  assert.match(ui, /body :is\(\.kyc-ico, \.pfx-verified\)\[data-tone="ok"\]    \{ --kt: #0265ff;/);
-  assert.match(ui, /body :is\(\.kyc-ico, \.pfx-verified\)\[data-tone="wait"\]  \{ --kt: #64748b;/);
-  assert.match(ui, /body :is\(\.kyc-badge, \.kyc-card, \.kyc-banner\)\[data-state\] \{ --kyc-c: var\(--kt\); \}/);
-  assert.match(ui, /body #mainApp \.pxn-state\[data-state="ok"\] \{ background: #0265ff; \}/);
-  assert.match(dark, /\[data-tone="ok"\] \{\n  --kt: #3b8cff !important;/);
+  assert.doesNotMatch(app, /KYC_SHIELD_PATH|kycBadgeSvg/);
+  assert.doesNotMatch(html, /pfVerifiedDot|pfKycCard|bnProfileDot/);
 });
 
 test('panel details: the order, account and identity windows use the lists\' card language', () => {
@@ -209,12 +205,12 @@ test('panel details: the order, account and identity windows use the lists\' car
   assert.match(css, /html body #pgKyc \.kyc-admin-card \{\n  --kc-edge: #0b6bcb;/);
 });
 
-test('profile head: the photo, the name with the identity mark after it, the number; one font in every window', () => {
+test('profile head: the photo, the name, the number (no identity mark); one font in every window', () => {
   const html = read('index.html'), css = read('assets/css/profile-head.css');
   const hero = html.slice(html.indexOf('<div class="pfx-hero">'), html.indexOf('<section class="pfx-card pfx-balance"'));
   assert.doesNotMatch(hero, /pfx-cover|pfx-avatar-wrap|pfKycBadge|pfx-meta/);
   assert.match(hero, /<div class="pfx-name-row">\n\s*<div class="pfx-name" id="pfNameLbl">/);
-  assert.match(hero, /<span class="pfx-verified" id="pfVerifiedDot" hidden/);
+  assert.doesNotMatch(hero, /pfx-verified|pfVerifiedDot/);
   assert.match(hero, /<div class="pfx-email" id="pfEmailLbl" dir="ltr">/);
   assert.match(html, /\/assets\/css\/banners\.css\?v=2">\n<link rel="stylesheet" href="\/assets\/css\/profile-head\.css\?v=1">/);
   assert.match(css, /html:has\(#mainApp\) \{ font-family: Rabar, Arial, sans-serif; \}/);
@@ -293,7 +289,8 @@ test('home: «داواکاری نوێ بکە!» types over the new-order card on
 
 test('exchange: «بڕی گەڕێندراو» — a bottom sheet with the line\'s name, the close and one paragraph, shared with the summary', () => {
   const html = read('index.html'), css = read('assets/css/exchange-form.css'), app = read('assets/js/app.js');
-  const sheet = html.slice(html.indexOf('<div id="roundingInfoSheet"'), html.indexOf('<!-- ══', html.indexOf('<div id="roundingInfoSheet"')));
+  // the sheet's own markup, up to the next sheet
+  const sheet = html.slice(html.indexOf('<div id="roundingInfoSheet"'), html.indexOf('<div id="receiptHelpSheet"'));
   // the line's name and the close; then one paragraph — no amount box, card, grabber or button
   assert.match(sheet, /<h3 id="roundingInfoTitle">بڕی گەڕێندراو<\/h3>/);
   assert.match(sheet, /<div class="sheet-body">\n\s*<p class="ri-text" id="roundingInfoText"><\/p>\n\s*<\/div>/);
@@ -408,14 +405,9 @@ test('receipt picker: clears stale field errors, retries a failed first read, an
   assert.match(app, /reportAppError\(new Error\('FILE_READ_PERMISSION'\),\{operation:'receipt_pick',stage:'file_read',file_size:file\.size\|\|null,file_type:file\.type\|\|null\}\)/);
 });
 
-test('identity photos: keep the picker input until read completes and report only safe diagnostic codes', () => {
+test('identity photos: there is no identity picker in the customer app any more', () => {
   const app = read('assets/js/app.js');
-  const fn = app.slice(app.indexOf('function kycOnImage('), app.indexOf('// The Camera / Gallery choices'));
-  assert.doesNotMatch(fn, /if\(input\) input\.value='';\s*\/\/ lets the same photo be chosen again/);
-  assert.match(fn, /const release=\(\)=>\{ if\(token!==null && token!==_kycImageTokens\[side\]\) return; try\{ if\(input\) input\.value=''; \}catch\(_\)\{\} \};/);
-  assert.match(fn, /\.then\(snapshot=>\{ release\(\); return kycPrepareImage\(snapshot\); \}\)/);
-  assert.match(fn, /reportAppError\(new Error\(failure\[0\]\),\{operation:'kyc_image_pick',stage:failure\[0\]\+'_'.*file_size:file\.size\|\|null,file_type:file\.type\|\|null\}\)/);
-  assert.doesNotMatch(fn, /reportAppError\(err\.cause\|\|err/);
+  assert.doesNotMatch(app, /function kycOnImage\(|kyc_image_pick/);
 });
 
 test('receipt reader: JWT config, RPC privileges, owner paths and stale reads are guarded', () => {

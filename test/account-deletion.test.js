@@ -9,7 +9,7 @@ const html = read('../index.html');
 test('delete-account is its own screen with a clean route, under the profile tab', () => {
   assert.match(html, /<section class="page" id="pageDeleteAccount" data-route="delete-account">/);
   assert.match(app, /'delete-account':'pageDeleteAccount'/);
-  assert.match(app, /\['changes','support','verify','balance','delete-account'[^\]]*\]\.includes\(route\)\) return 'profile'/);
+  assert.match(app, /\['balance','delete-account'[^\]]*\]\.includes\(route\)\) return 'profile'/);
   assert.match(html, /onclick="navigate\('delete-account'\)"/);
 });
 
@@ -17,10 +17,13 @@ test('every screen has a path route: balance no longer uses a #/ hash', () => {
   assert.doesNotMatch(app, /#\/balance/);
 });
 
-test('bottom nav has four tabs and no (+) button; the dashboard opens /exchange', () => {
-  const nav = html.slice(html.indexOf('<nav class="pxn"'), html.indexOf('</nav>', html.indexOf('<nav class="pxn"')));
-  assert.equal((nav.match(/class="pxn-item/g) || []).length, 4);
-  assert.doesNotMatch(nav, /pxn-fab|pxnFab|navigate\('exchange'\)/);
+test('a sidebar replaces the bottom bar: every section in one list; the dashboard opens /exchange', () => {
+  assert.doesNotMatch(html, /id="bottomNav"|class="pxn/);
+  const side = html.slice(html.indexOf('<aside class="wbn" id="sideNav"'), html.indexOf('</aside>'));
+  for (const route of ['home', 'exchange', 'transactions', 'changes', 'rules', 'profile', 'support']) {
+    assert.match(side, new RegExp('class="wbn-item" href="[^"]*" data-route="' + route + '"'));
+  }
+  assert.match(html, /id="wbMenuBtn"[^>]*aria-controls="sideNav"/);
   assert.match(html, /id="dbNewOrder" onclick="navigate\('exchange'\)"/);
   assert.match(html, /<b>داواکاری نوێ<\/b>/);
 });

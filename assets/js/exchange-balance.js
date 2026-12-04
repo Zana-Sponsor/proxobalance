@@ -52,11 +52,9 @@ async function loadMyBalance(){
     if(profileHeld)profileHeld.textContent=heldText;
     const enabled=_myBalanceData.payouts_enabled===true;
     const available=Number(_myBalanceData.balance.available_iqd||0);
-    const kycBlocked=typeof kycExchangeBlocked==='function'&&kycExchangeBlocked();
     const btn=document.getElementById('balancePayoutToggle');
-    btn.disabled=kycBlocked;
-    note.textContent=kycBlocked?'باڵانس و مێژووەکەت بەردەستن؛ بۆ ناردن، پشتڕاستکردنەوەی ناسنامە تەواو بکە.':
-      available<10000?'کەمترین بڕی ناردن 10,000 دینارە.':
+    btn.disabled=false;
+    note.textContent=available<10000?'کەمترین بڕی ناردن 10,000 دینارە.':
       'باڵانسی هەژمار لە ڕێگای ناردن هەڵبژێرە؛ حمولە بەپێی جزدانی وەرگر هەژمار دەکرێت.';
     if(document.getElementById('from')?.value==='AccountBalance'){
       const num=document.getElementById('myNum');if(num)num.textContent='باڵانسی بەردەست: '+balanceIqd(available);
@@ -71,7 +69,7 @@ async function loadMyBalance(){
     if((_myBalanceData.wallets||[]).some(w=>w.key===previous))select.value=previous;
     document.getElementById('balancePayoutAmount').max=String(Math.min(available,
       Number(_myBalanceData.max_single_payout_iqd||1000000)));
-    if(!enabled||kycBlocked)document.getElementById('balancePayoutForm').hidden=true;
+    if(!enabled)document.getElementById('balancePayoutForm').hidden=true;
     renderBalanceHistory();
   }catch(e){
     if(loadId!==_balanceLoadId||curUser?.id!==owner)return;
@@ -85,14 +83,12 @@ async function loadMyBalance(){
 }
 function toggleBalancePayout(){
   const form=document.getElementById('balancePayoutForm');
-  if(!_myBalanceData?.payouts_enabled||Number(_myBalanceData.balance.available_iqd||0)<10000||
-    (typeof kycExchangeBlocked==='function'&&kycExchangeBlocked()))return;
+  if(!_myBalanceData?.payouts_enabled||Number(_myBalanceData.balance.available_iqd||0)<10000)return;
   form.hidden=!form.hidden;
   if(!form.hidden)document.getElementById('balancePayoutAmount').focus();
 }
 async function openAccountBalanceSend(){
   if(!curUser)return;
-  if(typeof kycExchangeBlocked==='function'&&kycExchangeBlocked())return;
   if(typeof FROM_OPTIONS==='undefined'||!FROM_OPTIONS.includes('AccountBalance')){
     if(typeof loadWallets==='function')await loadWallets();
     if(typeof loadRates==='function')await loadRates();
@@ -147,8 +143,7 @@ document.getElementById('balancePayoutForm')?.addEventListener('input',()=>{
 async function requestBalancePayout(event){
   event.preventDefault();
   const btn=document.getElementById('balancePayoutSubmit');
-  if(btn.disabled||!_myBalanceData?.payouts_enabled||
-    (typeof kycExchangeBlocked==='function'&&kycExchangeBlocked()))return;
+  if(btn.disabled||!_myBalanceData?.payouts_enabled)return;
   const amount=Number(document.getElementById('balancePayoutAmount').value);
   const wallet=document.getElementById('balanceDestWallet').value;
   const number=document.getElementById('balanceDestNumber').value.trim().replace(/\s/g,'');
@@ -158,7 +153,8 @@ async function requestBalancePayout(event){
      !/^[0-9]{6,32}$/.test(number)){
     showToast('بڕ و ژمارەی جزدان بە دروستی دیاری بکە','error');return;
   }
-  if(!confirm('داواکاری ناردنی '+balanceIqd(amount)+' بۆ '+wallet+' بنێردرێت؟'))return;
+  const question='داواکاری ناردنی '+balanceIqd(amount)+' بۆ '+wallet+' بنێردرێت؟';
+  if(!(window.wbConfirm?await wbConfirm({title:'ناردن لە باڵانس',body:question,action:'ناردن',tone:'primary'}):confirm(question)))return;
   _balanceRequestKey=_balanceRequestKey||crypto.randomUUID();
   btn.disabled=true;
   try{
@@ -172,7 +168,8 @@ async function requestBalancePayout(event){
   }catch(e){showToast(e.message,'error');}finally{btn.disabled=false;}
 }
 async function cancelMyBalancePayout(id){
-  if(!confirm('داواکاری هەڵبوەشێتەوە و پارەکە بگەڕێتەوە بۆ باڵانسی بەردەست؟'))return;
+  const question='داواکاری هەڵبوەشێتەوە و پارەکە بگەڕێتەوە بۆ باڵانسی بەردەست؟';
+  if(!(window.wbConfirm?await wbConfirm({title:'هەڵوەشاندنەوەی داواکاری',body:question,action:'هەڵوەشاندنەوە'}):confirm(question)))return;
   try{await balanceApi('POST',{action:'cancel_payout',payout_id:id});
     showToast('باڵانس بۆ هەژمارەکەت گەڕێندرایەوە','success');
     await loadMyBalance();
