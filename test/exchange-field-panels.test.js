@@ -20,7 +20,7 @@ const fnSource=name=>{
 
 test('the five panels are marked and each keeps its label first, then its field', ()=>{
   assert.match(html, /<div class="wallet-row ux-payment-destination xc-panel">\s*<div class="ux-wallet-head">/);
-  assert.match(html, /<div class="field xc-panel xc-amount-field nx-amount">\s*<label class="field-label" for="amt">چەند دەنێری؟<\/label>/); // v92: the amount asks (v4: it is the converter's figure, the label kept for screen readers)
+  assert.match(html, /<div class="field xc-panel xc-amount-field">\s*<label class="field-label" for="amt">چەند دەنێری؟<\/label>/); // v92: the amount asks
   assert.match(html, /<div class="field xc-panel xc-locked" id="senderNameField">\s*<label class="field-label" for="userSenderName">/);
   assert.match(html, /<div class="field xc-panel" id="senderPhoneField" style="display:none">\s*<label class="field-label" for="userSenderPhone">/);
   assert.match(html, /<div class="field xc-panel">\s*<label class="field-label" for="userPhone" id="phoneLabel">/);

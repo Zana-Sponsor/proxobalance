@@ -426,16 +426,16 @@ test('receipt reader: JWT config, RPC privileges, owner paths and stale reads ar
   }
 });
 
-test('exchange screen: the old sheet keeps its rules; the converter names each side above its row', () => {
+test('exchange screen: the old sheet keeps its rules; each wallet is named above its chooser', () => {
   const css = read('assets/css/exchange-form.css');
   // the steps have no card: no border, background, radius or shadow, no padding
   assert.match(css, /#exchangeCard :is\(#grpSend, #grpRecv, #grpProof, #xcBreakdown\) \{\n  display: flex !important; flex-direction: column !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box;\n  border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;\n\}/);
   assert.doesNotMatch(css, /--xf-shadow|border-radius: 20px/);
   // after the swap, the figures and the receipt each start under a hairline in the swap line's colour
   assert.match(css, /#exchangeCard :is\(#xcBreakdown, #grpProof\) \{\n  border-top: 1px solid var\(--xf-line\) !important; padding-top: var\(--xf-after-line\) !important;\n\}/);
-  // v4: each side of the converter is named above its row (تۆ دەنێریت / وەرگر وەردەگرێت); the chooser's own words stay for screen readers
-  assert.match(read('index.html'), /<div class="nx-side-head"><span class="nx-side-lbl">تۆ دەنێریت<\/span><span class="xc-badge" id="sendLimitBadge">[^<]*<\/span><\/div>\n\s*<div class="nx-side-row">\n\s*<div class="select-wrap">\n\s*<select id="from"/);
-  assert.match(read('index.html'), /<div class="nx-side-head"><span class="nx-side-lbl">وەرگر وەردەگرێت<\/span><span class="xc-badge" id="etaBadge">[^<]*<\/span><\/div>\n\s*<div class="nx-side-row">\n\s*<div class="select-wrap">\n\s*<select id="receiveVia"/);
+  // v5: the two wallets side by side, each named above its chooser (the chooser's own words stay for screen readers)
+  assert.match(read('index.html'), /<div class="sf-pick">\n\s*<span class="sf-label" aria-hidden="true">ڕێگای ناردن<\/span>\n\s*<div class="select-wrap">\n\s*<select id="from"/);
+  assert.match(read('index.html'), /<div class="sf-pick">\n\s*<span class="sf-label" aria-hidden="true">ڕێگای وەرگرتن<\/span>\n\s*<div class="select-wrap">\n\s*<select id="receiveVia"/);
   assert.match(css, /#exchangeCard \.picker-trigger-label \{\n  position: absolute !important; width: 1px !important; height: 1px !important;/);
   // split: «دوای کرێ» is not repeated; a closed route or a small amount in the warning colour
   assert.match(css, /#xcBreakdown \.xc-sum-result\.has-payout > #bdExpectedRow \{ display: none !important; \}/);

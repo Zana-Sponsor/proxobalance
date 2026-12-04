@@ -10,7 +10,7 @@ const theme = read('../assets/css/welam-theme.css');
 
 test('Welambot\'s design is the last style sheet, with its fonts preloaded', () => {
   const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=7');
+  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=8');
   for (const font of ['rabar-arabic-ckb-v2.woff2', 'rabar-latin-v2.woff2', 'rabar-arabic-ckb-500-v2.woff2', 'rabar-latin-500-v2.woff2']) {
     assert.ok(existsSync(new URL('../assets/fonts/' + font, import.meta.url)), font);
     assert.match(html, new RegExp(`<link rel="preload" href="/assets/fonts/${font.replace(/\./g, '\\.')}" as="font" type="font/woff2" crossorigin>`));
@@ -128,32 +128,31 @@ test('deleting or cancelling asks with Welambot\'s confirm panel, not the browse
   assert.match(app, /wbConfirm\(\{ title:'داواکارییەکە هەڵدەوەشێنیتەوە؟'/);
 });
 
-test('New order (v4): three numbered cards — the converter, the recipient, paying — in a 600px column', () => {
+test('New order (v5): one simple form, top to bottom — each thing named above its one box, no card inside a card', () => {
   const page = html.slice(html.indexOf('<section class="page" id="pageHome"'), html.indexOf('<section class="page" id="pageTx"'));
-  // the three cards, numbered, in this order
-  const heads = [...page.matchAll(/<span class="nx-num" aria-hidden="true">(\d)<\/span><h3 id="[^"]+">([^<]+)<\/h3>/g)].map(m => m[1] + ' ' + m[2]);
-  assert.deepEqual(heads, ['1 بڕ و ڕێگا', '2 وەرگر', '3 پارەدان']);
-  // ① the converter: send side (wallet + figure), the fee lines with ⇅ in the middle, the receive side with the result
-  const order = ['id="grpSend"', 'id="from"', 'id="amt"', 'class="nx-mid"', 'id="xcBreakdown"', 'class="xc-swap-btn nx-swap"', 'id="nxRecvSide"', 'id="receiveVia"', 'id="xcSumResult"',
-    'id="grpRecv"', 'id="userPhone"', 'id="nxPay"', 'id="myNum"', 'id="grpProof"', 'id="submitBtn"'];
+  assert.doesNotMatch(page, /class="nx-card|class="nx-num|class="nx-mid|nxRecvSide/);
+  // the order a person fills it in
+  const order = ['id="grpSend"', 'id="from"', 'class="xc-swap-btn sf-swap"', 'id="receiveVia"', 'id="sendLimitBadge"', 'id="amt"', 'class="quick-amounts"',
+    'id="grpRecv"', 'id="userPhone"', 'id="xcBreakdown"', 'id="etaBadge"', 'id="xcSumResult"', 'id="sfPay"', 'id="myNum"', 'id="grpProof"', 'id="submitBtn"'];
   const at = order.map(t => page.indexOf(t));
   assert.ok(at.every(i => i > 0), order.filter((t, i) => at[i] < 0).join());
   assert.deepEqual(at, [...at].sort((x, y) => x - y));
-  // the figure you send and what the recipient gets: the same 28/36 Medium, the result in blue
-  assert.match(theme, /#exchangeCard #amt \{\n[^}]*font-size: 28px !important; line-height: 36px !important; font-weight: 500 !important;/);
-  assert.match(theme, /#exchangeCard #xcSumResult :is\(\.v, \.total-value, #payoutDisplay\) \{\n\s*color: var\(--c-accent-text\) !important; font-size: 28px !important; line-height: 36px !important;/);
-  // the connector: a line down the start with a dot for each fee line
-  assert.match(theme, /#exchangeCard \.nx-mid::before \{\n\s*content: ""; position: absolute; inset-block: 0; inset-inline-start: 30px; width: 2px; background: var\(--c-line\);/);
-  assert.match(theme, /#exchangeCard #xcBreakdown \.xc-sum-row::before \{/);
-  // a field the app switches off stays off; the column is 600px at most
-  assert.match(theme, /#exchangeCard \.nx-card > \.xc-panel\[style\*="none"\] \{ display: none !important; \}/);
-  assert.match(theme, /#exchangeCard\.nx \{\n[^}]*max-width: 600px !important;/);
+  // a name 14/22 Medium above each box; every box 52px, white, a 1px line, 12px corners
+  assert.match(theme, /#exchangeCard :is\(\.sf-label, \.xc-panel > \.field-label, \.ux-wallet-head \.wallet-label, \.xc-summary-head h3, #grpProof \.xc-step-head h3\) \{\n[^}]*font-size: 14px !important; line-height: 22px !important; font-weight: 500 !important;/);
+  assert.match(theme, /#exchangeCard \.xc-panel \.xc-input-wrap \{\n[^}]*height: 52px !important;[^}]*border: 1px solid var\(--c-line-strong\) !important; border-radius: 12px !important; background: var\(--c-surface\) !important;/);
+  assert.match(theme, /#exchangeCard \.sf-pick \.picker-trigger \{\n[^}]*height: 52px !important;/);
+  // the two wallets side by side with ⇄ between them; 20px between things; 560px at most
+  assert.match(theme, /#exchangeCard \.sf-route \{\n\s*display: grid !important; grid-template-columns: minmax\(0, 1fr\) 36px minmax\(0, 1fr\) !important;/);
+  assert.match(theme, /#exchangeCard\.sf \{\n\s*display: flex !important; flex-direction: column !important; gap: 20px !important;\n\s*width: 100% !important; max-width: 560px !important;/);
+  // a field the app switches off stays off
+  assert.match(theme, /#exchangeCard #sfPay > \.xc-panel\[style\*="none"\] \{ display: none !important; \}/);
 });
 
-test('«پوختەی نرخ»: on the order its lines run down the converter (14/22, values Medium), the result on the receive side; the confirmation and the receipt keep a total line', () => {
+test('«پوختەی نرخ»: one white box — the lines 14/22 (values Medium), a hairline, the total 18/28 in blue; the confirmation and the receipt keep a total line', () => {
   assert.match(theme, /#exchangeCard #xcBreakdown \.xc-sum-row \.lbl \{[^}]*font-size: 14px !important; line-height: 22px !important; \}/);
   assert.match(theme, /#exchangeCard #xcBreakdown \.xc-sum-row \.v \{ color: var\(--c-fg\) !important; font-size: 14px !important; line-height: 22px !important; font-weight: 500 !important;/);
-  assert.match(theme, /#exchangeCard #xcSumResult\.has-payout > #bdExpectedRow \{ display: none !important; \}/);
+  assert.match(theme, /#exchangeCard #xcBreakdown \.xc-sum-result :is\(\.v, \.total-value, #payoutDisplay\) \{ color: var\(--c-accent-text\) !important; font-size: 18px !important; line-height: 28px !important; font-weight: 500 !important; \}/);
+  assert.match(theme, /#exchangeCard #xcBreakdown \.xc-sum-result\.has-payout > #bdExpectedRow \{ display: none !important; \}/);
   assert.match(theme, /#confirmSheet \.cf-rows \.confirm-row\.is-result \.confirm-row-value \{ color: var\(--c-accent-text\) !important; font-size: 18px !important; line-height: 28px !important; \}/);
   assert.match(theme, /#pageSummary \.tf-price-total \.tf-price-v \{ color: var\(--c-accent-text\) !important; font-size: 16px !important; line-height: 24px !important; \}/);
   // one spacing rhythm
