@@ -52,6 +52,7 @@
     if (token) headers.Authorization = 'Bearer ' + token;
     var safeDetail = detail || location.pathname;
     if (typeof safeDetail === 'string' && /^\/summarytransaction\/[^/]+\/?$/.test(safeDetail)) safeDetail = '/summarytransaction/:secure_token';
+    if (typeof safeDetail === 'string' && /^\/orders\/[0-9a-f]{8}-[0-9a-f-]{27}\/?$/i.test(safeDetail)) safeDetail = '/orders/:secure_token';
     try {
       fetch(ENDPOINT, {
         method: 'POST',

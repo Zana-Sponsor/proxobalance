@@ -643,11 +643,11 @@ function _showStepMsg(id,text,type){ const el=document.getElementById(id); if(!e
 let authRoute='login';
 let _authRouteStack=[];
 function authRouteFromLocation(){
-  const relative=location.pathname.startsWith(BASE_PATH)?location.pathname.slice(BASE_PATH.length):location.pathname.replace(/^\/+/, '');
-  const route=relative.replace(/^\/+|\/+$/g,'');
-  return AUTH_ROUTE_SET.has(route)?route:null;
+  const p=canonicalPath(location.pathname);
+  return Object.keys(AUTH_PATHS).find(r=>AUTH_PATHS[r]===p)||null;
 }
-function authHref(route){ return BASE_PATH+route; }
+// the sign-in page keeps where it will lead: /login?next=/orders/new
+function authHref(route){ return (AUTH_PATHS[route]||AUTH_PATHS.login)+(route==='login'&&_authNext?'?next='+encodeURIComponent(_authNext):''); }
 function setAuthRoute(route,push=true,replace=false){
   if(!AUTH_ROUTE_SET.has(route)) route='login';
   const previous=authRoute;
@@ -671,7 +671,7 @@ function setAuthRoute(route,push=true,replace=false){
   if(active){ active.style.display='block'; active.classList.remove('auth-route-enter'); void active.offsetWidth; active.classList.add('auth-route-enter'); }
   const back=document.getElementById('authHeaderBack'); if(back) back.hidden=route==='login';
   const titles={login:'چوونەژوورەوە',signup:'دروستکردنی هەژمار','login/otp':'کۆدی چوونەژوورەوە','signup/otp':'کۆدی تۆمارکردن',forgetpassword:'گەڕاندنەوەی هەژمار','forgetpassword/otp':'کۆدی گەڕاندنەوە',newpassword:'وشەی نهێنیی نوێ'};
-  document.title=(titles[route]||'چوونەژوورەوە')+' — Proxo';
+  document.title=(titles[route]||'چوونەژوورەوە')+' · Proxo';
   if(push){
     if(!_authRouteStack.length||_authRouteStack[_authRouteStack.length-1]!==previous) _authRouteStack=[previous];
     _authRouteStack.push(route);
@@ -1323,7 +1323,7 @@ function showBannedScreen(profile){
   el.querySelector('#pxBannedOut').addEventListener('click',async function(){
     this.disabled=true;
     try{ await sb.auth.signOut(); }catch(_){}
-    try{ location.replace(BASE_PATH); }catch(_){ location.reload(); }
+    try{ location.replace(AUTH_PATHS.login); }catch(_){ location.reload(); }
   });
   document.documentElement.classList.add('svc-site-on');
 }
@@ -1400,12 +1400,9 @@ async function startApp(user){
     const _ph=document.getElementById('userPhone');
     if(_ph && !_ph.value) _ph.value=curProfile.phone;
   }
-  if(authRouteFromLocation()){ try{history.replaceState({},'',BASE_PATH);}catch(_){} }
-  // a transaction link opened before signing in
-  try{
-    const pending=sessionStorage.getItem('px_pending_summary');
-    if(pending){ sessionStorage.removeItem('px_pending_summary'); if(TX_TOKEN_RE.test(pending)) history.replaceState({route:'summary'},'',BASE_PATH+'summarytransaction/'+encodeURIComponent(pending)); }
-  }catch(_){}
+  // signed in from /login?next=…: open the address asked for, else Home
+  if(authRouteFromLocation()){ try{history.replaceState({},'',_authNext||ROUTE_PATHS.home);}catch(_){} }
+  _authNext='';
   if(isTransactionSummaryRoute()){ _txScreenPushed=false; _txReturnRoute='transactions'; }
   navigate(routeFromLocation(), false);
   if(typeof window.__dismissAppSplash==='function') window.__dismissAppSplash();
@@ -1430,9 +1427,8 @@ async function startApp(user){
 async function logout(){
   pxCacheClear();
   try{ await sb.auth.signOut(); }catch(_){}
-  // A signed-out visitor should never be left sitting on /profile or
-  // /transactions — send them back to the domain root.
-  try{ location.replace(BASE_PATH); }catch(_){ location.reload(); }
+  // A signed-out visitor is never left sitting on /profile or /orders: to the sign-in page.
+  try{ location.replace(AUTH_PATHS.login); }catch(_){ location.reload(); }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -2897,7 +2893,7 @@ function transactionSummaryUrlForOrder(order){
   if(order?.status!=='پەسەندکرا') return '';
   const token=typeof order.secure_token==='string'?order.secure_token.trim():'';
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)) return '';
-  return '/summarytransaction/'+encodeURIComponent(token);
+  return '/orders/'+encodeURIComponent(token);
 }
 // ── Transaction summary: ONE shared in-app screen (route "summary") ──
 // /summarytransaction/<secure_token> opens inside the app shell, both from the
@@ -3507,10 +3503,11 @@ function updateNavBadge(){
 
 // ── /transactions ───────────────────────────────────────────────
 function setTxStatus(v, el){
-  _txStatus=v;
-  document.querySelectorAll('#txStatusFilters .filter-chip').forEach(c=>c.classList.remove('on'));
-  if(el) el.classList.add('on');
+  _txStatus=TX_FILTER_SLUGS[v]?v:'all';
+  document.querySelectorAll('#txStatusFilters .filter-chip').forEach(c=>c.classList.toggle('on', el ? c===el : c.dataset.status===_txStatus));
   renderTxList();
+  // the filter is part of the address (/orders/pending); the list is still one screen in history
+  if(_route==='transactions' && location.pathname!==urlFor('transactions')){ try{ history.replaceState(history.state,'',urlFor('transactions')); }catch(_){} }
 }
 function setTxTime(v, el){
   _txTime=v;
@@ -3629,50 +3626,88 @@ Object.assign(ICON, {
 //            with this file); otherwise a hard refresh on /profile 404s.
 //   'hash' → www.domain.com/#/profile. Works on ANY static host with no
 //            server config at all. Switch to this if you cannot add rewrites.
-const ROUTE_MODE = 'path';
-const ROUTES = { home:'pageDash', exchange:'pageHome', transactions:'pageTx', changes:'pageChanges', rules:'pageRules', profile:'pageProfile', support:'pageSupport', balance:'pageBalance', 'delete-account':'pageDeleteAccount', 'account-name':'pageAccountName', 'change-phone':'pageChangePhone', 'change-email':'pageChangeEmail', 'change-password':'pageChangePassword', summary:'pageSummary' };
+const ROUTES = { notfound:'pageNotFound', home:'pageDash', exchange:'pageHome', transactions:'pageTx', changes:'pageChanges', rules:'pageRules', profile:'pageProfile', support:'pageSupport', balance:'pageBalance', 'delete-account':'pageDeleteAccount', 'account-name':'pageAccountName', 'change-phone':'pageChangePhone', 'change-email':'pageChangeEmail', 'change-password':'pageChangePassword', summary:'pageSummary' };
 const ROUTE_TITLES = {
-  home:'Proxo — ئاڵوگۆڕی دراو',
-  exchange:'ئاڵوگۆڕی نوێ — Proxo',
-  transactions:'مامەڵەکان — Proxo',
-  changes:'گۆڕانکاری نرخەکان — Proxo',
-  rules:'یاساکانی ئەپ — Proxo',
-  profile:'پڕۆفایل — Proxo',
-  support:'پشتگیری — Proxo',
-  balance:'مێژووی مامەڵەکان — Proxo',
-  summary:'پوختەی مامەڵە — Proxo',
-  'delete-account':'سڕینەوەی هەژمار — Proxo',
-  'account-name':'ناوی هەژمار — Proxo',
-  'change-phone':'ژمارەی مۆبایل — Proxo',
-  'change-email':'ئیمەیڵ — Proxo',
-  'change-password':'وشەی نهێنی — Proxo'
+  home:'سەرەکی · Proxo',
+  exchange:'ئاڵوگۆڕی نوێ · Proxo',
+  transactions:'مامەڵەکان · Proxo',
+  changes:'نرخەکان · Proxo',
+  rules:'یاساکانی ئەپ · Proxo',
+  profile:'پڕۆفایل · Proxo',
+  support:'پشتگیری · Proxo',
+  balance:'مێژووی مامەڵەکان · Proxo',
+  summary:'پوختەی مامەڵە · Proxo',
+  'delete-account':'سڕینەوەی هەژمار · Proxo',
+  'account-name':'ناوی هەژمار · Proxo',
+  'change-phone':'ژمارەی مۆبایل · Proxo',
+  'change-email':'ئیمەیڵ · Proxo',
+  'change-password':'وشەی نهێنی · Proxo',
+  notfound:'پەڕەکە نەدۆزرایەوە · Proxo'
 };
-// Everything before the route segment, so the app works at the domain root
-// (/profile) and inside a sub-folder (/exchange/profile) with no edits.
-const BASE_PATH = (function(){
-  let p = location.pathname.replace(/[^\/]*\.html?$/i, '');
-  const parts = p.split('/').filter(Boolean);
-  const lastTwo=parts.slice(-2).join('/');
-  if(parts.length>1 && parts[parts.length-2]==='summarytransaction') parts.splice(-2);
-  else if(parts.length>1 && AUTH_ROUTE_SET.has(lastTwo)) parts.splice(-2);
-  else if(parts.length && (ROUTES[parts[parts.length-1]]||AUTH_ROUTE_SET.has(parts[parts.length-1]))) parts.pop();
-  return '/' + (parts.length ? parts.join('/') + '/' : '');
+// ══ ADDRESSES — as in Welambot: one clean path per screen, a list's filter is an address
+//    too (/orders/pending), one record sits under its list (/orders/<token>), and an address
+//    the app does not have shows "not found" instead of quietly opening Home. The route
+//    names (home, exchange, …) stay the app's own keys; only their addresses live here. ══
+const ROUTE_PATHS = { home:'/home', exchange:'/orders/new', transactions:'/orders', changes:'/rates', rules:'/rules', profile:'/profile', support:'/support',
+  balance:'/profile/balance', 'account-name':'/profile/name', 'change-phone':'/profile/phone', 'change-email':'/profile/email', 'change-password':'/profile/password', 'delete-account':'/profile/delete' };
+// the Transactions filters as addresses (/orders for all of them)
+const TX_FILTER_SLUGS = { pending:'pending', action:'needs-fix', done:'approved', rejected:'rejected', cancelled:'cancelled' };
+// the sign-in steps' addresses
+const AUTH_PATHS = { login:'/login', signup:'/signup', 'login/otp':'/login/code', 'signup/otp':'/signup/code', forgetpassword:'/forgot-password', 'forgetpassword/otp':'/forgot-password/code', newpassword:'/new-password' };
+// earlier versions' addresses → today's, so links in messages and bookmarks keep working
+const LEGACY_PATHS = { '/':'/home', '/index.html':'/home', '/dashboard':'/home', '/exchange':'/orders/new', '/transactions':'/orders', '/changes':'/rates',
+  '/balance':'/profile/balance', '/account-name':'/profile/name', '/change-phone':'/profile/phone', '/change-email':'/profile/email', '/change-password':'/profile/password',
+  '/delete-account':'/profile/delete', '/login/otp':'/login/code', '/signup/otp':'/signup/code', '/forgetpassword':'/forgot-password', '/forgetpassword/otp':'/forgot-password/code', '/newpassword':'/new-password' };
+function cleanPath(p){
+  p=String(p||'/').replace(/\/{2,}/g,'/');
+  if(p.length>1) p=p.replace(/\/+$/,'');
+  return p||'/';
+}
+// today's address for any address: an old one moves, /summarytransaction/<token> becomes /orders/<token>
+function canonicalPath(p){
+  p=cleanPath(p);
+  if(LEGACY_PATHS[p]) return LEGACY_PATHS[p];
+  const old=p.match(/^\/summarytransaction\/([^/]+)$/);
+  return old ? '/orders/'+old[1] : p;
+}
+// The screen an address opens: { route, filter } — route 'notfound' when the app has no such address.
+function routeOfPath(path){
+  const p=canonicalPath(path);
+  for(const r in ROUTE_PATHS) if(ROUTE_PATHS[r]===p) return { route:r };
+  const m=p.match(/^\/orders\/([^/]+)$/);
+  if(m){
+    const filter=Object.keys(TX_FILTER_SLUGS).find(k=>TX_FILTER_SLUGS[k]===m[1]);
+    if(filter) return { route:'transactions', filter };
+    let token=m[1]; try{ token=decodeURIComponent(token); }catch(_){}
+    if(TX_TOKEN_RE.test(token)) return { route:'summary', token };
+  }
+  return { route:'notfound' };
+}
+// Once, before anything reads the address: an old address is swapped for today's in place (no extra history entry).
+(function(){
+  const now=location.pathname, next=canonicalPath(now);
+  if(next!==now){ try{ history.replaceState(history.state,'',next+location.search+location.hash); }catch(_){} }
 })();
+// Where to go after signing in (Welambot: /login?next=<address>): an app address, never an outside one.
+function safeNext(raw){
+  if(typeof raw!=='string' || !/^\/(?!\/)[A-Za-z0-9\/_-]*$/.test(raw)) return '';
+  const p=canonicalPath(raw);
+  return (routeOfPath(p).route!=='notfound' && p!=='/home') ? p : '';
+}
+let _authNext=(function(){ try{ return safeNext(new URLSearchParams(location.search).get('next')||''); }catch(_){ return ''; } })();
 let _route='home';
 
+let _txPathFilter='';
 function routeFromLocation(){
-  if(location.hash && location.hash.indexOf('#/')===0){
-    const r=location.hash.slice(2).split(/[?&]/)[0];
-    if(ROUTES[r]) return r;
-  }
-  if(isTransactionSummaryRoute()) return 'summary';
-  const seg=location.pathname.replace(/\/+$/,'').split('/').pop();
-  return (ROUTES[seg] && seg!=='summary') ? seg : 'home';
+  const hit=routeOfPath(location.pathname);
+  _txPathFilter=hit.filter||'';
+  return hit.route;
 }
 function urlFor(route){
-  if(route==='home') return BASE_PATH;
-  if(route==='summary') return _txScreenToken ? BASE_PATH+'summarytransaction/'+encodeURIComponent(_txScreenToken) : location.pathname;
-  return ROUTE_MODE==='hash' ? BASE_PATH+'#/'+route : BASE_PATH+route;
+  if(route==='summary') return _txScreenToken ? '/orders/'+encodeURIComponent(_txScreenToken) : location.pathname;
+  if(route==='notfound') return location.pathname;
+  if(route==='transactions' && TX_FILTER_SLUGS[_txStatus]) return '/orders/'+TX_FILTER_SLUGS[_txStatus];
+  return ROUTE_PATHS[route]||ROUTE_PATHS.home;
 }
 function navigate(route, push){
   if(push===undefined) push=true;
@@ -3706,7 +3741,10 @@ function navigate(route, push){
     if(top) requestAnimationFrame(()=>window.scrollTo({ top, left:0, behavior:'instant' }));
   }
   if(route==='summary') renderTxScreen();
-  if(route==='transactions') renderTxPage();
+  if(route==='transactions'){
+    if(_txPathFilter){ const f=_txPathFilter; _txPathFilter=''; setTxStatus(f); }
+    renderTxPage();
+  }
   if(route==='home'){
     renderHomeFeedbackPrompt();
     maybePromptHomeFeedback();
@@ -3978,7 +4016,7 @@ window.addEventListener('popstate', function(){
     setAuthRoute(route,false,!requested||route!==requested);
     return;
   }
-  if(requested){ try{history.replaceState({},'',BASE_PATH);}catch(_){} }
+  if(requested){ try{history.replaceState({},'',ROUTE_PATHS.home);}catch(_){} }
   navigate(routeFromLocation(), false);
 });
 
@@ -5363,13 +5401,10 @@ function startProofPolling(){
 // The browser reports only WHAT happened. IP, user-agent and identity are
 // read from the request by /api/track, so none of them can be spoofed here.
 // ══════════════════════════════════════════════════════════════
-function isTransactionSummaryRoute(){return /^\/summarytransaction\/[^/]+\/?$/.test(location.pathname);}
-function summaryTokenFromPath(){
-  const match=String(location.pathname||'').match(/^\/summarytransaction\/([^/]+)\/?$/);
-  if(!match)return '';
-  try{return decodeURIComponent(match[1]);}catch(_){return match[1]||'';}
-}
-function safeAppTelemetryPath(){return summaryTokenFromPath()?'/summarytransaction/:secure_token':location.pathname;}
+function isTransactionSummaryRoute(){return routeOfPath(location.pathname).route==='summary';}
+function summaryTokenFromPath(){ return routeOfPath(location.pathname).token||''; }
+// a transaction's token never leaves in reports
+function safeAppTelemetryPath(){return summaryTokenFromPath()?'/orders/:secure_token':location.pathname;}
 async function reportEvent(event, detail, meta){
   try{
     const headers={ 'Content-Type':'application/json' };
@@ -5477,16 +5512,16 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   }
   if(session?.user){
     try{ await startApp(session.user); }catch(e){ pxBootEnd(); throw e; }
-  }else if(isTransactionSummaryRoute()){
-    pxBootEnd();
-    // remember the transaction, sign in, then open it inside the app
-    const pending=summaryTokenFromPath();
-    try{ if(TX_TOKEN_RE.test(pending)) sessionStorage.setItem('px_pending_summary',pending); }catch(_){}
-    setAuthRoute('login',false,true);
-    try{ showAmsg('بۆ بینینی پوختەی مامەڵەکە سەرەتا بچۆ ژوورەوە.','ok'); }catch(_){}
   }else{
     pxBootEnd();
-    let route=authRouteFromLocation()||'login';
+    let route=authRouteFromLocation();
+    if(!route){
+      // an app address while signed out: sign in first, then it opens (/login?next=…)
+      const here=canonicalPath(location.pathname);
+      _authNext=safeNext(here)||_authNext;
+      if(routeOfPath(here).route==='summary'){ try{ showAmsg('بۆ بینینی پوختەی مامەڵەکە سەرەتا بچۆ ژوورەوە.','ok'); }catch(_){} }
+      route='login';
+    }
     if((route==='login/otp'||route==='signup/otp')&&!_otpPendingData) route=route.split('/')[0];
     if(route==='forgetpassword/otp'&&!_fpEmail) route='forgetpassword';
     if(route==='newpassword'&&!_fpVerified) route='forgetpassword';
@@ -5569,7 +5604,7 @@ async function submitAccountDeletion(){
     const when=daxDate(data?.scheduled_for);
     try{ sessionStorage.setItem('px_auth_notice','داواکارییەکەت وەرگیرا. هەژمارەکەت'+(when?' لە '+when:' دوای 7 ڕۆژ')+' دەسڕدرێتەوە. بۆ هەڵوەشاندنەوە، تەنها بچۆرەوە ژوورەوە.'); }catch(_){}
     try{ await sb.auth.signOut({scope:'local'}); }catch(_){}
-    try{ location.replace(BASE_PATH+'login'); }catch(_){ location.reload(); }
+    try{ location.replace(AUTH_PATHS.login); }catch(_){ location.reload(); }
   }catch(e){
     const code=Object.keys(DAX_ERRORS).find(k=>String(e?.message||'').includes(k));
     if(code){ _daxBlocked=true; const box=document.getElementById('daxBlock'); if(box){ box.textContent=DAX_ERRORS[code]; box.hidden=false; } }
@@ -5590,7 +5625,7 @@ async function checkAccountDeletion(){
       const when=daxDate(data.scheduled_for);
       try{ sessionStorage.setItem('px_auth_notice','هەژمارەکەت'+(when?' لە '+when:'')+' دەسڕدرێتەوە. بۆ چالاککردنەوەی، دووبارە بچۆرەوە ژوورەوە.'); }catch(_){}
       try{ await sb.auth.signOut({scope:'local'}); }catch(_){}
-      try{ location.replace(BASE_PATH+'login'); }catch(_){ location.reload(); }
+      try{ location.replace(AUTH_PATHS.login); }catch(_){ location.reload(); }
       return 'pending';
     }
     return data.state||'unknown';

@@ -80,7 +80,7 @@ test('Home rating action opens the matching feedback sheet and successful rating
 test('Same-tab navigation does not create duplicate browser history entries',()=>{
   const pushed=[],selected=[];
   const context=vm.createContext({
-    ROUTES:{home:'pageHome',profile:'pageProfile',transactions:'pageTx'},_route:'profile',curUser:null,
+    ROUTES:{home:'pageHome',profile:'pageProfile',transactions:'pageTx'},_route:'profile',curUser:null,_txPathFilter:'',
     ROUTE_TITLES:{profile:'پڕۆفایل — Proxo'},location:{pathname:'/profile',hash:''},
     document:{getElementById:()=>({classList:{toggle(){}}}),querySelectorAll:()=>[{dataset:{route:'profile'},classList:{toggle:(name,on)=>selected.push(on)},setAttribute(){},removeAttribute(){}}],addEventListener(){}},
     history:{pushState:(state,title,url)=>pushed.push(url)},urlFor:r=>r==='home'?'/':'/'+r,

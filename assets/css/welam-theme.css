@@ -1336,3 +1336,18 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
   html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9):has(#mainApp :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea):focus) #mainApp #wbTabs.wbt,
   html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp:has(:is(#pageAccountName, #pageChangePhone, #pageChangeEmail, #pageChangePassword, #pageDeleteAccount).active) #wbTabs.wbt { display: none !important; }
 }
+
+/* ── an address the app does not have (Welambot's not-found screen) ── */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageNotFound .nf-card {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 480px; margin: 24px auto 0;
+  padding: 32px 24px; text-align: center; border: 1px solid var(--c-line); border-radius: var(--r-card);
+  background: var(--c-surface); box-shadow: var(--c-shadow-card);
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageNotFound .nf-ico {
+  display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin-bottom: 8px;
+  border-radius: 50%; background: var(--c-tint); color: var(--c-accent);
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageNotFound .nf-ico svg.px-ico { width: 26px !important; height: 26px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageNotFound .nf-card > b { color: var(--c-fg); font-size: 18px !important; line-height: 28px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageNotFound .nf-card > p { margin: 0 0 12px; color: var(--c-fg-2); font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageNotFound .nf-home { min-width: 200px; min-height: 48px; }

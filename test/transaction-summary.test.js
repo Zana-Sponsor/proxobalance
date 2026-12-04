@@ -58,19 +58,26 @@ test('the summary is one in-app screen, not a separate page or a bottom sheet', 
   assert.doesNotMatch(css, /transaction-summary-active/);
   assert.match(css, /#pageSummary/);
   assert.match(app, /summary:'pageSummary'/);
-  assert.match(functionBody(app, 'routeFromLocation'), /if\(isTransactionSummaryRoute\(\)\) return 'summary';/);
-  assert.match(functionBody(app, 'urlFor'), /'summarytransaction\/'\+encodeURIComponent\(_txScreenToken\)/);
-  assert.match(app, /parts\[parts\.length-2\]==='summarytransaction'/);
+  // its address sits under the list: /orders/<token>; the old /summarytransaction/<token> leads there
+  assert.match(functionBody(app, 'routeOfPath'), /if\(TX_TOKEN_RE\.test\(token\)\) return \{ route:'summary', token \};/);
+  assert.match(functionBody(app, 'urlFor'), /if\(route==='summary'\) return _txScreenToken \? '\/orders\/'\+encodeURIComponent\(_txScreenToken\)/);
+  assert.match(functionBody(app, 'canonicalPath'), /const old=p\.match\(\/\^\\\/summarytransaction\\\/\(\[\^\/\]\+\)\$\/\);\n  return old \? '\/orders\/'\+old\[1\] : p;/);
   const opener = functionBody(app, 'openTxDetail');
   assert.match(opener, /navigate\('summary', true\)/);
   assert.doesNotMatch(opener, /getElementById\('txSheet/);
   assert.doesNotMatch(opener, /location\.assign/);
 });
 
-test('signed-out visitors log in first and then land on the same transaction', () => {
-  assert.match(app, /sessionStorage\.setItem\('px_pending_summary',pending\)/);
-  assert.match(app, /sessionStorage\.getItem\('px_pending_summary'\)/);
-  assert.match(app, /sessionStorage\.removeItem\('px_pending_summary'\)/);
+test('signed-out visitors log in first and then land on the same transaction (/login?next=…)', () => {
+  // an app address while signed out becomes the sign-in page's next
+  assert.match(app, /_authNext=safeNext\(here\)\|\|_authNext;/);
+  assert.match(app, /function authHref\(route\)\{ return \(AUTH_PATHS\[route\]\|\|AUTH_PATHS\.login\)\+\(route==='login'&&_authNext\?'\?next='\+encodeURIComponent\(_authNext\):''\); \}/);
+  // after signing in, the address asked for opens
+  assert.match(app, /if\(authRouteFromLocation\(\)\)\{ try\{history\.replaceState\(\{\},'',_authNext\|\|ROUTE_PATHS\.home\);\}catch\(_\)\{\} \}/);
+  // only the app's own addresses: never another site
+  const safe = functionBody(app, 'safeNext');
+  assert.match(safe, /if\(typeof raw!=='string' \|\| !\/\^\\\/\(\?!\\\/\)\[A-Za-z0-9\\\/_-\]\*\$\/\.test\(raw\)\) return '';/);
+  assert.doesNotMatch(app, /px_pending_summary/);
 });
 
 test('summary details: «پوختەی نرخ» (the exchange\'s price summary), then the transaction\'s details', () => {
@@ -127,7 +134,7 @@ test('secure summary URLs are built only from valid tokens', () => {
   const token = '11111111-1111-4111-8111-111111111111';
   const context = vm.createContext({ encodeURIComponent });
   vm.runInContext(urlBody, context);
-  assert.equal(context.transactionSummaryUrlForOrder({ status: 'پەسەندکرا', secure_token: token }), '/summarytransaction/' + token);
+  assert.equal(context.transactionSummaryUrlForOrder({ status: 'پەسەندکرا', secure_token: token }), '/orders/' + token);
   assert.equal(context.transactionSummaryUrlForOrder({ status: 'پەسەندکرا', secure_token: 'invalid' }), '');
 });
 
@@ -139,6 +146,8 @@ test('direct route is rewritten securely and its token is redacted from analytic
   assert.ok(routeHeaders.headers.some(header => header.key === 'Cache-Control' && header.value === 'no-store'));
   assert.match(track, /summarytransaction\\\/\[\^\/\]\+/);
   assert.match(track, /summarytransaction\/:secure_token/);
+  assert.match(track, /'\/orders\/:secure_token'/);
+  assert.ok(vercel.headers.some(rule => rule.source === '/orders/:token' && rule.headers.some(h => h.key === 'Referrer-Policy' && h.value === 'no-referrer')));
   assert.match(app, /function safeAppTelemetryPath\(\)\{return summaryTokenFromPath\(\)\?'/);
   assert.match(app, /path:safeAppTelemetryPath\(\)/);
   assert.match(app, /\[operation,stage,code,safeAppTelemetryPath\(\)\]/);
