@@ -222,7 +222,7 @@ test('profile head: the photo, the name, the number (no identity mark); one font
 test('exchange screen: the identity screen\'s values, and its bar while sending', () => {
   const html = read('index.html'), css = read('assets/css/exchange-form.css'), app = read('assets/js/app.js');
   // the top is the inner screens' toolbar: back, the title alone, no line under it
-  assert.match(html, /<section class="page" id="pageHome" data-route="exchange">\n\s*<div class="pfx-bar"><button type="button" class="pfx-bar-btn" onclick="navigate\('home'\)" aria-label="گەڕانەوە بۆ سەرەکی">/);
+  assert.match(html, /<section class="page" id="pageHome" data-route="exchange">\n\s*<div class="pfx-bar"><button type="button" class="pfx-bar-btn" onclick="pxBack\('home'\)" aria-label="گەڕانەوە">/);
   assert.match(html, /<h2>ئاڵوگۆڕی نوێ<\/h2><span aria-hidden="true"><\/span><\/div>/);
   assert.doesNotMatch(html, /class="page-head support-page-head ex-head"/);
   // the bar sits under the button, the same markup as #kycProgress
@@ -304,7 +304,7 @@ test('exchange: «بڕی گەڕێندراو» — a bottom sheet with the line\'
   // the figures of this request: what the split says
   assert.match(app, /fillRoundingExplain\('roundingInfoText',n\);/);
   // the price summary (v81): a small «!» after «بڕی گەڕێندراو» opens the sheet; no sentence or link in the section
-  assert.match(html, /<span class="lbl">بڕی گەڕێندراو<button type="button" class="xc-info" id="payoutWhyBtn" onclick="openRoundingInfo\(\)" aria-haspopup="dialog" aria-label="بۆچی بڕێک دەگەڕێندرێتەوە؟"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"\/><path d="M12 7\.5v5\.5"\/><path d="M12 16\.4v\.1"\/><\/svg><\/button><\/span>\n\s*<span class="v" id="roundingDisplay" dir="rtl">/);
+  assert.match(html, /<span class="lbl">بڕی گەڕێندراو<button type="button" class="xc-info" id="payoutWhyBtn" onclick="openRoundingInfo\(\)" aria-haspopup="dialog" aria-label="بۆچی بڕێک دەگەڕێندرێتەوە؟"><svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">(?:<(?:circle|path)[^>]*\/>)+<\/svg><\/button><\/span>\n\s*<span class="v" id="roundingDisplay" dir="rtl">/);
   assert.match(html, /<span class="lbl">کۆی گشتی نرخ<\/span>\n\s*<span class="v" id="payoutDisplay" dir="rtl">/);
   assert.doesNotMatch(html, /class="xc-info-btn"|class="xc-why"|xc-why-line/);
   assert.match(css, /#xcBreakdown \.xc-sum-result \{\n  display: flex !important; flex-direction: column !important; gap: 0 !important;/);

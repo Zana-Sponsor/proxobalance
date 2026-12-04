@@ -10,7 +10,7 @@ const html=read('index.html'), css=read('assets/css/exchange-form.css'), app=rea
 const P='html body #mainApp#mainApp#mainApp #pageHome #exchangeCard';
 
 test('the «!» sits beside the receipt title and opens the sheet', ()=>{
-  assert.match(html, /<h3>پسووڵەی پارەدان<\/h3>\s*<!-- [^>]*-->\s*<button type="button" class="xc-help-btn" onclick="openReceiptHelp\(\)" aria-haspopup="dialog" aria-controls="receiptHelpSheet" aria-label="پسووڵەی پارەدان چییە؟"><svg class="pxi"[^>]*><circle cx="12" cy="12" r="9"\/><path d="M12 7\.5v5\.5"\/><path d="M12 16\.5h\.01"\/><\/svg><\/button>\s*<\/div>/);
+  assert.match(html, /<h3>پسووڵەی پارەدان<\/h3>\s*<!-- [^>]*-->\s*<button type="button" class="xc-help-btn" onclick="openReceiptHelp\(\)" aria-haspopup="dialog" aria-controls="receiptHelpSheet" aria-label="پسووڵەی پارەدان چییە؟"><svg class="pxi px-ico"[^>]*>(?:<(?:circle|path)[^>]*\/>)+<\/svg><\/button>\s*<\/div>/);
   assert.match(app, /function openReceiptHelp\(\)\{\n  const sheet=document\.getElementById\('receiptHelpSheet'\);\n  if\(sheet\) openSheet\(sheet\);\n\}/);
   assert.match(app, /function closeReceiptHelp\(\)\{\n  const sheet=document\.getElementById\('receiptHelpSheet'\);\n  if\(sheet\) closeSheet\(sheet\);\n\}/);
   assert.match(app, /try\{ closeRoundingInfo\(\); \}catch\(_\)\{\}\n  try\{ closeReceiptHelp\(\); \}catch\(_\)\{\}/);

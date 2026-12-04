@@ -10,14 +10,51 @@ const theme = read('../assets/css/welam-theme.css');
 
 test('Welambot\'s design is the last style sheet, with its fonts preloaded', () => {
   const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=2');
-  for (const font of ['rabar-arabic-ckb-v2.woff2', 'rabar-latin-v2.woff2']) {
+  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=3');
+  for (const font of ['rabar-arabic-ckb-v2.woff2', 'rabar-latin-v2.woff2', 'rabar-arabic-ckb-500-v2.woff2', 'rabar-latin-500-v2.woff2']) {
     assert.ok(existsSync(new URL('../assets/fonts/' + font, import.meta.url)), font);
     assert.match(html, new RegExp(`<link rel="preload" href="/assets/fonts/${font.replace(/\./g, '\\.')}" as="font" type="font/woff2" crossorigin>`));
     assert.match(theme, new RegExp(`src: url\\("/assets/fonts/${font.replace(/\./g, '\\.')}"\\) format\\("woff2"\\)`));
   }
-  // the same descriptors as the old faces, so the old 321 KB TTF is never chosen
-  assert.equal((theme.match(/font-weight: 300 800;/g) || []).length, 2);
+  // Regular 300–450 and Medium 451–800; the old faces carry Regular's range, so the old 321 KB TTF is never chosen
+  assert.equal((theme.match(/font-weight: 300 450;/g) || []).length, 2);
+  assert.equal((theme.match(/font-weight: 451 800;/g) || []).length, 2);
+  assert.match(read('../assets/css/app.css'), /font-weight:300 450;/);
+  assert.match(read('../assets/css/app-ui-polish.css'), /font-weight: 300 450;/);
+});
+
+test('two weights: Medium for titles, buttons, amounts and values; Regular for what is read', () => {
+  assert.match(theme, /\.btn, \.bx-btn, \.tf-ghost[^{]*\{\n  font-weight: 500 !important;/);
+  for (const sel of ['h1, h2, h3, h4, .section-title', '.tx-item-amount', '.tf-hero-amount', '.picker-trigger-value', '.tf-status'])
+    assert.ok(theme.includes(sel), sel);
+  // screen title 24/34, section title 18/28, card title 16/24
+  assert.match(theme, /\.page :is\(\.section-title, \.db-sec-head h3, \.sc-list-head h3, \.tx-profit-title\) \{\n  color: var\(--c-fg\) !important; font-size: 18px !important; line-height: 28px !important;/);
+  assert.match(theme, /\.page :is\(\.dbo-head h3, \.xc-step-head h3, \.xc-summary-head h3[^{]*\{\n  color: var\(--c-fg\) !important; font-size: 16px !important; line-height: 24px !important;/);
+});
+
+test('every screen but Home has a back button that steps back through history, or to its parent', () => {
+  for (const [id, parent] of [['pageHome', 'home'], ['pageTx', 'home'], ['pageChanges', 'home'], ['pageRules', 'home'], ['pageProfile', 'home'],
+    ['pageSupport', 'home'], ['pageBalance', 'profile'], ['pageDeleteAccount', 'profile'], ['pageAccountName', 'profile'],
+    ['pageChangePhone', 'profile'], ['pageChangeEmail', 'profile'], ['pageChangePassword', 'profile']]) {
+    const start = html.indexOf(`id="${id}"`);
+    const section = html.slice(start, html.indexOf('</section>', start));
+    assert.match(section, new RegExp(`<div class="pfx-bar">\\s*<button type="button" class="pfx-bar-btn" onclick="pxBack\\('${parent}'\\)" aria-label="گەڕانەوە">`), id);
+  }
+  assert.match(shell, /window\.pxBack = function \(parent\) \{\n    var st = history\.state;\n    if \(st && st\.px && !st\.pxOverlay\) \{ history\.back\(\); return; \}/);
+  assert.match(app, /else history\.pushState\(\{route:route, px:1\}, '', urlFor\(route\)\);/);
+  assert.doesNotMatch(theme, /> \.pfx-bar \.pfx-bar-btn \{ display: none !important; \}/);
+});
+
+test('Proxo\'s own icons: one set, no Lucide, Material or Flaticon drawings left in the customer app', () => {
+  const icons = read('../assets/js/px-icons.js');
+  assert.match(html, /<script src="\/assets\/js\/px-icons\.js\?v=1"><\/script>/);
+  assert.ok(!existsSync(new URL('../assets/js/index-svg-icons.js', import.meta.url)));
+  for (const name of ['home', 'receipt', 'chart', 'shieldCheck', 'user', 'headset', 'wallet', 'bell', 'swapHorizontal', 'menu', 'close'])
+    assert.match(icons, new RegExp(`"${name}":"<`), name);
+  // signatures of the old sets: Lucide's home and receipt, Material's 960 grid, Flaticon's renderer
+  for (const src of [html, app, shell])
+    assert.doesNotMatch(src, /M3 10a2 2 0 0 1 \.709-1\.528|M4 2v20l2-1 2 1|0 -960 960 960|pb-svg-icon/);
+  assert.match(theme, /svg\.px-ico > \.pxd \{ fill: currentColor !important; fill-opacity: \.16 !important; stroke: none !important; \}/);
 });
 
 test('Welambot\'s tokens: colours, corners, shadows and motion', () => {
@@ -48,7 +85,7 @@ test('a sidebar replaces the bottom bar: fixed on a computer, a drawer on phones
 
 test('back closes an open panel first, as in Welambot; a screen opened from a panel takes its entry', () => {
   assert.match(app, /window\.addEventListener\('popstate', function\(\)\{\n  if\(window\.pxOverlay && pxOverlay\.onPop\(\)\) return;/);
-  assert.match(app, /if\(window\.pxOverlay && pxOverlay\.takeEntry\(\)\) history\.replaceState\(\{route:route\}, '', urlFor\(route\)\);/);
+  assert.match(app, /if\(window\.pxOverlay && pxOverlay\.takeEntry\(\)\) history\.replaceState\(\{route:route, px:1\}, '', urlFor\(route\)\);/);
   for (const name of ['openSheet', 'closeSheet', 'openNotifPanel', 'closeNotifPanel', 'showResultModal', 'closeResultModal']) {
     assert.match(shell, new RegExp(`wrap\\('${name}'`), name);
   }

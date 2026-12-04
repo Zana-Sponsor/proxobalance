@@ -74,6 +74,20 @@
   }
   window.pxOverlay = { open: open, closed: closed, onPop: onPop, takeEntry: takeEntry };
 
+  /* ── a screen's back button ─────────────────────────────────────────────────
+     Steps back to the screen the customer came from (an entry navigate() added, px:1). A screen
+     opened straight from a link or a reload has no such entry: it gives way to its parent (Home,
+     or Profile for the account screens) in place, so the phone's back button then leaves the app
+     instead of bouncing between the two. */
+  window.pxBack = function (parent) {
+    var st = history.state;
+    if (st && st.px && !st.pxOverlay) { history.back(); return; }
+    var to = parent || 'home';
+    if (typeof window.navigate !== 'function') return;
+    window.navigate(to, false);
+    try { history.replaceState({ route: to }, '', typeof window.urlFor === 'function' ? window.urlFor(to) : '/'); } catch (_) {}
+  };
+
   /* ── app.js's panels join the history ──────────────────────────────────── */
   function wrap(name, after) {
     var original = window[name];
@@ -243,7 +257,7 @@
       '<section class="wbx-panel" role="dialog" aria-modal="true" aria-labelledby="wbxTitle" aria-describedby="wbxBody" tabindex="-1">' +
         '<span class="wbx-grab" aria-hidden="true"></span>' +
         '<div class="wbx-head"><h2 id="wbxTitle"></h2>' +
-          '<button type="button" class="wbx-x" data-wbx-close aria-label="داخستن"><svg class="pxi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>' +
+          '<button type="button" class="wbx-x" data-wbx-close aria-label="داخستن"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>' +
         '<p class="wbx-body" id="wbxBody"></p>' +
         '<div class="wbx-actions"><button type="button" class="wbx-yes" id="wbxYes"></button><button type="button" class="wbx-no" id="wbxNo" data-wbx-close></button></div>' +
       '</section>';

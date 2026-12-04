@@ -7,8 +7,8 @@ const ICON = {
   check: '<span class="icn icon--solar icon--solar--check-circle-linear" aria-hidden="true"></span>',
   send: '<span class="icn icon--solar icon--solar--plain-2-linear" aria-hidden="true"></span>',
   lock: '<span class="icn icon--solar icon--solar--lock-linear" aria-hidden="true"></span>',
-  eye: '<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 192q-134 0-244.5-72T61-462q-5-9-7.5-18.5T51-500q0-10 2.5-19.5T61-538q64-118 174.5-190T480-800q134 0 244.5 72T899-538q5 9 7.5 18.5T909-500q0 10-2.5 19.5T899-462q-64 118-174.5 190T480-200Zm0-300Zm0 220q113 0 207.5-59.5T832-500q-50-101-144.5-160.5T480-720q-113 0-207.5 59.5T128-500q50 101 144.5 160.5T480-280Z"/></svg>',
-  eyeOff: '<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M607-627q29 29 42.5 66t9.5 76q0 15-11 25.5T622-449q-15 0-25.5-10.5T586-485q5-26-3-50t-25-41q-17-17-41-26t-51-4q-15 0-25.5-11T430-643q0-15 10.5-25.5T466-679q38-4 75 9.5t66 42.5Zm-127-93q-19 0-37 1.5t-36 5.5q-17 3-30.5-5T358-742q-5-16 3.5-31t24.5-18q23-5 46.5-7t47.5-2q137 0 250.5 72T904-534q4 8 6 16.5t2 17.5q0 9-1.5 17.5T905-466q-18 40-44.5 75T802-327q-12 11-28 9t-26-16q-10-14-8.5-30.5T753-392q24-23 44-50t35-58q-50-101-144.5-160.5T480-720Zm0 520q-134 0-245-72.5T60-463q-5-8-7.5-17.5T50-500q0-10 2-19t7-18q20-40 46.5-76.5T166-680l-83-84q-11-12-10.5-28.5T84-820q11-11 28-11t28 11l680 680q11 11 11.5 27.5T820-84q-11 11-28 11t-28-11L624-222q-35 11-71 16.5t-73 5.5ZM222-624q-29 26-53 57t-41 67q50 101 144.5 160.5T480-280q20 0 39-2.5t39-5.5l-36-38q-11 3-21 4.5t-21 1.5q-75 0-127.5-52.5T300-500q0-11 1.5-21t4.5-21l-84-82Zm319 93Zm-151 75Z"/></svg>',
+  eye: '<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff: '<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/></svg>',
   sun: '<span class="icn icon--solar icon--solar--sun-linear" aria-hidden="true"></span>',
   moon: '<span class="icn icon--solar icon--solar--moon-linear" aria-hidden="true"></span>',
   swap: '<span class="icn icn-sm icon--solar icon--solar--transfer-horizontal-linear" aria-hidden="true"></span>',
@@ -22,11 +22,11 @@ const ICON = {
   info: '<span class="icon--solar icon--solar--info-circle-linear" aria-hidden="true"></span>',
   wifiOff: '<span class="icon--solar icon--solar--wi-fi-router-minimalistic-linear" aria-hidden="true"></span>',
   telegram: '<span class="icon--solar icon--solar--plain-2-linear" aria-hidden="true"></span>',
-  whatsapp: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2zm0 1.8a8 8 0 0 1 6.9 12l-.2.4.9 3.1-3.2-.9-.4.2a8 8 0 1 1-4-14.8zm-3.5 4.1c-.2 0-.5 0-.7.3-.2.3-.9.8-.9 2s.9 2.4 1 2.6c.1.2 1.8 2.9 4.5 4 2.2.9 2.7.7 3.2.6.5 0 1.6-.6 1.8-1.2.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.4-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.5-.9-.7-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5C9.6 9 9 7.7 8.7 7.2c-.2-.5-.4-.4-.6-.5h-.5z"/></svg>',
+  whatsapp: '<svg class="px-ico" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3.5A8.5 8.5 0 1 1 9.09 19.99L3.6 20.4l1.35-3.65A8.5 8.5 0 0 1 12 3.5Z" class="pxd"/><path d="M12 3.5A8.5 8.5 0 1 1 9.09 19.99L3.6 20.4l1.35-3.65A8.5 8.5 0 0 1 12 3.5Z"/><path d="M9.4 7.9c.3-.4.9-.4 1.2 0l.9 1.2c.2.3.2.8-.1 1.1l-.5.5c.6 1.1 1.4 1.9 2.5 2.5l.5-.5c.3-.3.8-.3 1.1-.1l1.2.9c.4.3.4.9 0 1.2l-.7.7c-.7.7-1.8.8-2.6.3a11 11 0 0 1-3.9-3.9c-.5-.8-.4-1.9.3-2.6Z"/></svg>',
   receive: '<span class="icn icn-sm icon--solar icon--solar--download-minimalistic-linear" aria-hidden="true"></span>',
   image: '<span class="icn icon--solar icon--solar--gallery-linear" aria-hidden="true"></span>',
   banknote: '<span class="icn icn-sm icon--solar icon--solar--banknote-linear" aria-hidden="true"></span>',
-  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h14v3M4 5a2 2 0 0 0-2 2v12h20V8H4a1.5 1.5 0 0 1 0-3Z"/><path d="M22 12h-6v4h6"/><circle cx="18" cy="14" r=".7"/></svg>'
+  wallet: '<svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13.5" rx="3" class="pxd"/><rect x="3.5" y="6" width="17" height="13.5" rx="3"/><path d="M6.5 6v-.8a1.7 1.7 0 0 1 2.1-1.65L16.5 5.6"/><path d="M20.5 10.5h-4a2.25 2.25 0 0 0 0 4.5h4"/><path d="M16.75 12.75h.01"/></svg>'
 };
 
 
@@ -233,7 +233,7 @@ function closeResultModal(){ document.getElementById('resultModal').style.displa
 function setFieldError(inputId, msg){
   const inp=document.getElementById(inputId); const err=document.getElementById(inputId+'Error');
   if(inp) inp.classList.add('has-error');
-  if(err){ err.innerHTML='<i class="fe-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6.2"/><path d="M12 17.2h.01"/></svg></i><span class="fe-txt">'+msg+'</span>'; err.setAttribute('role','alert'); err.classList.add('show'); }
+  if(err){ err.innerHTML='<i class="fe-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6.5"/><path d="M12 17h.01"/></svg></i><span class="fe-txt">'+msg+'</span>'; err.setAttribute('role','alert'); err.classList.add('show'); }
 }
 function clearFieldError(inputId){
   const inp=document.getElementById(inputId); const err=document.getElementById(inputId+'Error');
@@ -357,13 +357,12 @@ function _notifKind(type){
   return 'msg';
 }
 function _notifIcon(type){
-  const sv=inner=>'<svg class="pxi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+inner+'</svg>';
-  if(type==='order_approved') return sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/>');
-  if(type==='order_rejected') return sv('<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>');
-  if(type==='order_status')   return sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
-  if(type==='support_case')   return sv('<path d="M21 12a9 9 0 0 1-13.2 8L3 21l1.1-4.6A9 9 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>');
-  if(type==='kyc')            return sv('<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.2 15a3 3 0 0 1 5.6 0M15 10h3M15 14h3"/>');
-  return sv('<path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/>');
+  if(type==='order_approved') return pxIco('checkCircle');
+  if(type==='order_rejected') return pxIco('closeCircle');
+  if(type==='order_status')   return pxIco('clock');
+  if(type==='support_case')   return pxIco('chat');
+  if(type==='kyc')            return pxIco('user');
+  return pxIco('bell');
 }
 function _notifColor(type){
   const k=_notifKind(type);
@@ -1313,7 +1312,7 @@ function showBannedScreen(profile){
   const when=profile?.banned_at?new Date(profile.banned_at):null;
   const date=when&&!isNaN(when)?when.getFullYear()+'/'+String(when.getMonth()+1).padStart(2,'0')+'/'+String(when.getDate()).padStart(2,'0'):'';
   el.innerHTML='<img class="svc-site-logo" src="/assets/images/auth/proxo-logo.webp" alt="Proxo">'
-    +'<div class="svc-site-box"><div class="svc-site-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></svg></div>'
+    +'<div class="svc-site-box"><div class="svc-site-mark" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="3" class="pxd"/><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2"/></svg></div>'
     +'<h1 id="pxBannedTitle">هەژمارەکەت باندکراوە</h1>'
     +'<p>ئەم هەژمارە ناتوانێت ئاڵوگۆڕ بکات. ئەگەر پێتوایە هەڵەیەک ڕوویداوە، پەیوەندی بە پشتگیری بکە.</p>'
     +((reason||date)?'<dl class="svc-site-info">'
@@ -1977,7 +1976,7 @@ async function openOrderConfirm(){
     '<p class="payout-rounding-note">'+(payout.payout_iqd===0?'هیچ بڕێک بۆ وەرگر نانێردرێت. ':'')+
       (payout.remainder_iqd>0?'ئەوەی دەمێنێتەوە دوای پەسەندکردن دەخرێتە سەر باڵانسی هەژمارەکەت.':'')+'</p>':'';
   const displayAmt=(from==='USDT')?`${formatNum(amtValue)}$`:`${formatNum(amtValue)} د.ع`;
-  const arrow='<svg class="pxi cf-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>';
+  const arrow='<svg class="pxi cf-arrow px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>';
   document.getElementById('confirmSummary').innerHTML =
     '<div class="cf-head"><span class="cf-amount" dir="'+amtDir(displayAmt)+'">'+displayAmt+'</span>'+
       '<span class="cf-route"><span class="cf-w">'+methodIconHTML(from,'sz-sm')+'<span>'+escHtml(METHOD_META[from].label)+'</span></span>'+arrow+
@@ -2321,7 +2320,7 @@ function flashCopied(btn){
   if(btn._copyTimer) clearTimeout(btn._copyTimer);
   else{ btn._copyHTML=btn.innerHTML; btn.style.minWidth=btn.offsetWidth+'px'; }
   btn.classList.add('is-copied');
-  btn.innerHTML='<svg class="pxi pxi-copied" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>کۆپی کرا</span>';
+  btn.innerHTML='<svg class="pxi pxi-copied px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9"/></svg><span>کۆپی کرا</span>';
   btn._copyTimer=setTimeout(()=>{
     btn.innerHTML=btn._copyHTML; btn.classList.remove('is-copied'); btn.style.minWidth='';
     btn._copyTimer=null; btn._copyHTML=null;
@@ -2381,18 +2380,18 @@ function txWhenHTML(iso, withTime){ return '<bdi class="tx-date" dir="rtl">'+esc
 
 // Direction: always «from → to», left to right, so Latin wallet names
 // read in the order they are sent. The arrow points the way the money goes.
-const TX_ARROW='<span class="tx-route-arrow" aria-hidden="true"><svg class="pxi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>';
+const TX_ARROW='<span class="tx-route-arrow" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>';
 function txRouteInner(from,to){ return '<span class="tx-route-end">'+escHtml(methodLabel(from))+'</span>'+TX_ARROW+'<span class="tx-route-end">'+escHtml(methodLabel(to))+'</span>'; }
 // Flat building blocks shared by the transaction list, the details sheet and the
 // standalone summary page (/summarytransaction/…). One visual language, no receipts.
 const TF_ICONS={
-  ok:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
-  bad:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>',
-  wait:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-  warn:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v6.5"/><path d="M12 17h.01"/></svg>',
-  info:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'
+  ok:'<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9"/></svg>',
+  bad:'<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>',
+  wait:'<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" class="pxd"/><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  warn:'<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v6.5"/><path d="M12 17h.01"/></svg>',
+  info:'<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14.5 4.5 10 9 5.5"/><path d="M4.5 10h10a5 5 0 0 1 0 10H11"/></svg>'
 };
-const TF_COPY='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+const TF_COPY='<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="12" height="12" rx="3" class="pxd"/><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5v-2a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/></svg>';
 function tfToneOf(o){
   if(o?.balance_refunded_at||o?.balance_refund_case_id) return 'info';
   const k=txStateOf(o).key;
@@ -2452,7 +2451,7 @@ function tfPriceOf(o){
   if(split.rejected) return {sent,fee,returned:0,total:Number(o.total)||0,whole:false};
   return {sent,fee,returned:split.returned,total:split.recipient,whole:false};
 }
-const TF_PRICE_INFO='<button type="button" class="tf-price-info" onclick="openSummaryInfo()" aria-haspopup="dialog" aria-label="بۆچی بڕێک دەگەڕێندرێتەوە؟"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.4v.1"/></svg></button>';
+const TF_PRICE_INFO='<button type="button" class="tf-price-info" onclick="openSummaryInfo()" aria-haspopup="dialog" aria-label="بۆچی بڕێک دەگەڕێندرێتەوە؟"><svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" class="pxd"/><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5"/><path d="M12 16.25h.01"/></svg></button>';
 function tfPriceHTML(o){
   const p=tfPriceOf(o);
   const money=(v,m)=>'<span class="tf-price-v" dir="rtl">'+escHtml(formatNum(v)+(m==='USDT'?' $':' د.ع'))+'</span>';
@@ -2499,7 +2498,7 @@ function txShortLabelOf(o){
 //   (● status)                                  this state's one line, or the code
 // The line says what the customer needs to know now: to correct it, «بڕی گەڕێندراو N د.ع» (what
 // goes back to the balance), why it was refused; otherwise the transaction's code.
-const TX_NOTE_GO='<svg class="pxi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>';
+const TX_NOTE_GO='<svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg>';
 function txWalletMark(key){
   const icon=typeof methodIconHTML==='function'?methodIconHTML(key,'sz-sm'):'';
   if(icon) return icon;
@@ -2567,7 +2566,7 @@ let _feedbackDraftRating=0;
 let _homeFeedbackPromptShownThisSession=false;
 let _homeFeedbackPromptQueued=false;
 const FEEDBACK_LABELS=['زۆر خراپ','خراپ','ئاسایی','باش','نایاب'];
-const FB_STAR='<svg class="fb-star-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.6 6.7 19.4l1.1-5.9L3.5 9.4l5.9-.8L12 3.2z"/></svg>';
+const FB_STAR='<svg class="fb-star-svg px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.6L14.41 9.28L20.56 9.82L15.9 13.87L17.29 19.88L12 16.7L6.71 19.88L8.1 13.87L3.44 9.82L9.59 9.28Z" class="pxd"/><path d="M12 3.6L14.41 9.28L20.56 9.82L15.9 13.87L17.29 19.88L12 16.7L6.71 19.88L8.1 13.87L3.44 9.82L9.59 9.28Z"/></svg>';
 
 function feedbackOrderSnapshot(order){
   const payout=typeof ProxoPayoutRounding==='object'?ProxoPayoutRounding.forOrder(order):null;
@@ -2637,10 +2636,10 @@ function renderSummaryStatus(order){
   const state=summaryStatusCopy(order);
   box.className='ts-status'+(state.tone==='warn'?' is-warn':state.tone==='error'?' is-error':'');
   icon.innerHTML=state.tone==='success'
-    ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
+    ?'<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9"/></svg>'
     :state.tone==='error'
-      ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>'
-      :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 4h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+      ?'<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>'
+      :'<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" class="pxd"/><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5"/><path d="M12 16.25h.01"/></svg>';
   document.getElementById('summaryStatusTitle').textContent=state.title;
   document.getElementById('summaryStatusMessage').textContent=state.message;
 }
@@ -2822,7 +2821,7 @@ function openFeedbackSheet(orderId){
 }
 // Rating sheet: order summary (from · to · amount) → one question → five stars → optional note → «ناردن».
 // After sending: a check, one short line and «باشە». Nothing else.
-const FB_STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.9l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.97l-5.5 2.88 1.05-6.12L3.1 9.4l6.15-.9z"/></svg>';
+const FB_STAR_SVG='<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.6L14.41 9.28L20.56 9.82L15.9 13.87L17.29 19.88L12 16.7L6.71 19.88L8.1 13.87L3.44 9.82L9.59 9.28Z" class="pxd"/><path d="M12 3.6L14.41 9.28L20.56 9.82L15.9 13.87L17.29 19.88L12 16.7L6.71 19.88L8.1 13.87L3.44 9.82L9.59 9.28Z"/></svg>';
 function fbSheetHTML(order){
   const id=escHtml(String(order.id));
   return '<div class="fbx">'
@@ -2842,7 +2841,7 @@ function fbSheetHTML(order){
 }
 function fbThanksHTML(){
   return '<div class="fbx fbx-thanks" role="status">'
-    + '<span class="fbx-done-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 12.5 4 4L18.5 8"/></svg></span>'
+    + '<span class="fbx-done-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" focusable="false"><path d="m5.5 12.5 4 4 9-9"/></svg></span>'
     + '<h4>سوپاس بۆ هەڵسەنگاندنەکەت</h4>'
     + '<button type="button" class="fbx-send" onclick="closeFeedbackSheet()"><span class="fbx-send-lbl">باشە</span></button>'
     + '</div>';
@@ -3022,14 +3021,14 @@ function txDetailHTML(o){
   html+='<div class="tf-actions">';
   // the same wallets, amount and recipient, ready to change before sending
   html+='<button type="button" class="tf-ghost" onclick="repeatOrder(\''+oid+'\')">'
-    + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/></svg>'
+    + '<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 9.5A7.5 7.5 0 0 0 5.6 8"/><path d="M5 4.5v3.8h3.8"/><path d="M5 14.5a7.5 7.5 0 0 0 13.4 1.5"/><path d="M19 19.5v-3.8h-3.8"/></svg>'
     + '<span>دووبارەکردنەوەی ئاڵوگۆڕ</span></button>';
   // A signed-in customer can download their own saved transaction as a Kurdish PDF.
   html+='<button type="button" class="tf-ghost" onclick="downloadTransactionReceipt(\''+oid+'\')">'
-    + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-4-4 4 4 4-4M5 18v3h14v-3"/></svg>'
+    + '<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v2a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>'
     + '<span>داگرتنی پسووڵە</span></button>';
   if(orderCancellable(o)) html+='<button type="button" class="tf-ghost is-danger" onclick="confirmCancelOrder(\''+oid+'\')">'
-    + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>'
+    + '<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>'
     + '<span>هەڵوەشاندنەوەی داواکاری</span></button>';
   html+='</div></div>';
   return html;
@@ -3424,9 +3423,9 @@ function renderHomePreview(){
   if(!el) return;
   const rows=_orders.slice(0,4);
   el.innerHTML = rows.length ? '<div class="dbr-list">'+rows.map(dbRowHTML).join('')+'</div>'
-    : '<div class="db-empty"><span class="db-empty-ico"><svg class="pxi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></span>'
+    : '<div class="db-empty"><span class="db-empty-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5h14.5"/><path d="m15 5 3.5 3.5L15 12"/><path d="M20 15.5H5.5"/><path d="m9 12-3.5 3.5L9 19"/></svg></span>'
       + '<b>هێشتا هیچ ئاڵوگۆڕێکت نییە</b><small>یەکەم ئاڵوگۆڕەکەت لە چەند هەنگاوێکدا بکە.</small>'
-      + '<button type="button" onclick="navigate(\'exchange\')"><svg class="pxi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg>ئاڵوگۆڕی نوێ</button></div>';
+      + '<button type="button" onclick="navigate(\'exchange\')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg>ئاڵوگۆڕی نوێ</button></div>';
 }
 
 // ── dashboard: one row of "latest exchanges" — wallet pair · route + time · amount + status ──
@@ -3612,7 +3611,7 @@ Object.assign(ICON, {
   lockClosed:'<span class="icn icon--solar icon--solar--lock-linear" aria-hidden="true"></span>',
   lockOpen:'<span class="icn icon--solar icon--solar--lock-unlocked-linear" aria-hidden="true"></span>',
   sparkles:'<span class="icn icon--solar icon--solar--magic-stick-3-linear" aria-hidden="true"></span>',
-  equals:'<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14"/></svg>',
+  equals:'<svg class="icn px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 9h13M5.5 15h13"/></svg>',
   arrowLeftLong:'<span class="icn icon--solar icon--solar--arrow-left-linear" aria-hidden="true"></span>',
   user:'<span class="icn icon--solar icon--solar--user-rounded-linear" aria-hidden="true"></span>',
   sliders:'<span class="icn icon--solar icon--solar--tuning-2-linear" aria-hidden="true"></span>'
@@ -3689,8 +3688,9 @@ function navigate(route, push){
   pxMarkNav(route);
   if(push && location.pathname+location.hash!==urlFor(route)){
     try{
-      if(window.pxOverlay && pxOverlay.takeEntry()) history.replaceState({route:route}, '', urlFor(route));
-      else history.pushState({route:route}, '', urlFor(route));
+      // px:1 marks an entry the app itself added: the screen's back button may step back to the one before it
+      if(window.pxOverlay && pxOverlay.takeEntry()) history.replaceState({route:route, px:1}, '', urlFor(route));
+      else history.pushState({route:route, px:1}, '', urlFor(route));
     }catch(_){}
   }
   document.title = ROUTE_TITLES[route] || 'Proxo';
@@ -3892,8 +3892,8 @@ async function pxBalanceRefresh(){
 }
 function pxBalHistReset(){ _bhRows=[]; _bhDone=false; _bhError=false; const l=document.getElementById('bhList'); if(l) l.innerHTML=''; const m=document.getElementById('bhMore'); if(m) m.hidden=true; }
 const BH_ICONS={
-  added:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>',
-  refund:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'
+  added:'<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" class="pxd"/><circle cx="12" cy="12" r="8.5"/><path d="M12 8.3v7.4M8.3 12h7.4"/></svg>',
+  refund:'<svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14.5 4.5 10 9 5.5"/><path d="M4.5 10h10a5 5 0 0 1 0 10H11"/></svg>'
 };
 const BH_LABEL={ added:'زیادکردنی باڵانس', refund:'گەڕاندنەوەی باڵانس' };
 function bhDateTime(iso){
@@ -4719,7 +4719,7 @@ function copyUsername(btn){
       if(!ok) return showToast('نەتوانرا کۆپی بکرێت','error');
       if(btn._copyTimer) clearTimeout(btn._copyTimer); else btn._copyHTML=btn.innerHTML;
       btn.classList.add('is-copied');
-      btn.innerHTML='<svg class="pxi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>';
+      btn.innerHTML='<svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9"/></svg>';
       btn._copyTimer=setTimeout(()=>{ btn.innerHTML=btn._copyHTML; btn.classList.remove('is-copied'); btn._copyTimer=null; },1600);
     });
     return;
@@ -4871,17 +4871,8 @@ function setSupportCategory(value){
   const sel=document.getElementById('supportCategory'); if(!sel) return;
   sel.value=value; syncSupportCategoryChips();
 }
-const SC_ICO={
-  order:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/>',
-  payment:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
-  account:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  technical:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-  general:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
-  reply:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
-  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
-  alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'
-};
-function scIcon(key){ return '<svg class="pxi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(SC_ICO[key]||SC_ICO.general)+'</svg>'; }
+const SC_ICO={ order:'receipt', payment:'wallet', account:'user', technical:'chip', general:'help', reply:'headset', image:'image', alert:'alert' };
+function scIcon(key){ return pxIco(SC_ICO[key]||SC_ICO.general); }
 function supportEmptyHTML(title,sub,icon){
   return '<div class="sc-empty"><span class="sc-tile">'+scIcon(icon||'general')+'</span><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
 }
@@ -5009,7 +5000,7 @@ function refreshSupportOrderPick(){
     pick.className='sc-order-pick is-empty';
     pick.innerHTML='<span class="sc-order-pick-ico" aria-hidden="true">'+scIcon('order')+'</span>'
       + '<span class="sc-order-pick-txt">مامەڵەیەک هەڵبژێرە</span>'
-      + '<span class="sc-order-pick-go" aria-hidden="true"><svg class="pxi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span>';
+      + '<span class="sc-order-pick-go" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></span>';
     pick.removeAttribute('aria-label');
   }
   if(clear) clear.hidden=!(code&&o);

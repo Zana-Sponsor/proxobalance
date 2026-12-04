@@ -22,14 +22,14 @@
   var MAX_LAYERS = 3;                 // cards that are visible in the stack
   var LIFE = { success: 3200, info: 4200, warning: 5200, error: 6000 };
 
-  var SVG = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-  var ICONS = {
-    success: '<svg ' + SVG + '><path d="M20 6 9 17l-5-5"/></svg>',
-    error: '<svg ' + SVG + '><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
-    warning: '<svg ' + SVG + '><path d="M12 8v5"/><path d="M12 17h.01"/></svg>',
-    info: '<svg ' + SVG + '><path d="M12 11v5"/><path d="M12 8h.01"/></svg>'
+  var SVG = 'xmlns="http://www.w3.org/2000/svg" class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  var ICONS = {     // Proxo's own glyphs (assets/js/px-icons.js)
+    success: '<svg ' + SVG + '><path d="m5.5 12.5 4 4 9-9"/></svg>',
+    error: '<svg ' + SVG + '><path d="M7 7l10 10M17 7 7 17"/></svg>',
+    warning: '<svg ' + SVG + '><path d="M12 7v6.5"/><path d="M12 17h.01"/></svg>',
+    info: '<svg ' + SVG + '><path d="M12 11v5.5"/><path d="M12 7.75h.01"/></svg>'
   };
-  var CLOSE = '<svg ' + SVG + '><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  var CLOSE = '<svg ' + SVG + '><path d="M7 7l10 10M17 7 7 17"/></svg>';
 
   var stack = null, moreBtn = null, items = [];          // items[0] = front card
   var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

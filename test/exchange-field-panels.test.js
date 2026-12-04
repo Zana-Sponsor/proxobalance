@@ -60,7 +60,7 @@ test('the quick amount equal to what is typed is marked and read as pressed; cal
 });
 
 test('the recipient number shows a tick when validatePhoneLive calls it right', ()=>{
-  assert.match(html, /id="userPhone" class="input xc-num"[\s\S]{0,400}?<span class="xc-in-ok" aria-hidden="true"><svg[^>]*><path d="m7 12\.5 3\.2 3\.2L17 9"\/><\/svg><\/span>\s*<\/div>/);
+  assert.match(html, /id="userPhone" class="input xc-num"[\s\S]{0,400}?<span class="xc-in-ok" aria-hidden="true"><svg class="pxi px-ico"[^>]*><path d="m5\.5 12\.5 4 4 9-9"\/><\/svg><\/span>\s*<\/div>/);
   assert.match(html, /id="userSenderPhone" class="input xc-num"/);
   assert.match(fnSource('validatePhoneLive'), /el\.classList\.add\(good \? 'ok' : 'bad'\);/);
   assert.ok(css.includes(`${P} .xc-input-wrap .input.ok ~ .xc-in-ok { opacity: 1; transform: none; }`));

@@ -13,12 +13,18 @@
 /* ── Rabar, Welambot's files: Kurdish letters drawn higher (rabar-arabic-ckb-v2), Latin
    letters and digits from the Latin subset. 55 KB in all instead of the 321 KB TTF. The
    family keeps the name "Rabar", so every old rule that asks for Rabar gets these files.
-   The weight range is the old faces' own (300 800): faces with the same descriptors form
-   one group in which the last declared wins, so the old 321 KB file is never chosen. */
+   Two weights:
+   · Regular (300–450): what is read — values typed, descriptions, labels.
+   · Medium  (451–800): what names a place or carries the figure — titles, buttons, amounts.
+     Rabar ships one weight, so Medium is drawn from Regular's own outlines with every
+     stroke a quarter thicker and every letter as wide as before (scripts/rabar-medium.py):
+     a word keeps its width whichever weight it is set in.
+   The old faces (app.css, app-ui-polish.css) carry Regular's range too: faces with the same
+   descriptors form one group in which the last declared wins, so their files are never chosen. */
 @font-face {
   font-family: "Rabar";
   src: url("/assets/fonts/rabar-arabic-ckb-v2.woff2") format("woff2");
-  font-weight: 300 800;
+  font-weight: 300 450;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-2011;
@@ -26,7 +32,24 @@
 @font-face {
   font-family: "Rabar";
   src: url("/assets/fonts/rabar-latin-v2.woff2") format("woff2");
-  font-weight: 300 800;
+  font-weight: 300 450;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B,
+    U+2012-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Rabar";
+  src: url("/assets/fonts/rabar-arabic-ckb-500-v2.woff2") format("woff2");
+  font-weight: 451 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-2011;
+}
+@font-face {
+  font-family: "Rabar";
+  src: url("/assets/fonts/rabar-latin-500-v2.woff2") format("woff2");
+  font-weight: 451 800;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B,
@@ -214,7 +237,7 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-icon-btn:hover { background: var(--c-subtle) !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-icon-btn:active { background: var(--c-tint) !important; transform: scale(0.97); transition-duration: 75ms !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-icon-btn .pxi { flex: 0 0 22px !important; min-width: 22px !important; max-width: none !important; width: 22px !important; height: 22px !important; color: var(--c-icon) !important; stroke: currentColor !important; stroke-width: 2 !important; fill: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-icon-btn .pxi { flex: 0 0 22px !important; min-width: 22px !important; max-width: none !important; width: 22px !important; height: 22px !important; color: var(--c-icon) !important; stroke: currentColor !important; fill: none !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wb-badge {
   position: absolute !important; top: 2px !important; inset-inline-end: 2px !important; inset-inline-start: auto !important;
   display: flex; align-items: center; justify-content: center;
@@ -243,7 +266,7 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
   border: 0; border-radius: var(--r-control); background: transparent; color: var(--c-icon); cursor: pointer;
 }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-close:hover { background: var(--c-subtle); }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-close .pxi { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; fill: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-close .pxi { width: 22px; height: 22px; stroke: currentColor; fill: none; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 @media (hover: hover) and (pointer: fine) {
   html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-scroll { scrollbar-width: thin; scrollbar-color: var(--c-line-strong) transparent; }
@@ -262,7 +285,7 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 40px; width: 40px; height: 40px;
   border-radius: var(--r-control); background: var(--c-tint); color: var(--c-accent);
 }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-ico .pxi { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-ico .pxi { width: 20px; height: 20px; stroke: currentColor; fill: none; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-txt { display: flex; flex-direction: column; min-width: 0; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-lbl { color: var(--c-fg-3); font-size: 12px; line-height: 18px; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-val { color: var(--c-fg); font-size: 16px; line-height: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -270,7 +293,7 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
   display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-top: 1px solid var(--c-line);
   color: var(--c-accent-text); font-size: 14px; line-height: 22px; text-decoration: none; transition: background-color 100ms ease;
 }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-link .pxi { width: 16px; height: 16px; color: var(--c-icon); stroke: currentColor; stroke-width: 2.2; fill: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-card-link .pxi { width: 16px; height: 16px; color: var(--c-icon); stroke: currentColor; fill: none; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-nav { flex: 1 0 auto; margin-top: 16px; padding: 0 12px; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-nav ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-more { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 0; }
@@ -280,7 +303,7 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
   transition: background-color 100ms ease, color 100ms ease;
 }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item:hover { background: var(--c-subtle); }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item .pxi { flex: 0 0 20px; width: 20px; height: 20px; color: var(--c-icon); stroke: currentColor; stroke-width: 2; fill: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item .pxi { flex: 0 0 20px; width: 20px; height: 20px; color: var(--c-icon); stroke: currentColor; fill: none; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item small { color: var(--c-fg-3); font-size: 12px; line-height: 18px; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn-item.on { background: var(--c-tint); color: var(--c-accent-text); }
@@ -360,9 +383,8 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
   color: var(--c-icon) !important; position: static !important;
 }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-bar-btn:hover { background: var(--c-subtle) !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-bar-btn .pxi { width: 22px !important; height: 22px !important; color: var(--c-icon) !important; stroke: currentColor !important; stroke-width: 2 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-bar-btn .pxi { width: 22px !important; height: 22px !important; color: var(--c-icon) !important; stroke: currentColor !important; }
 /* the arrow: Welambot's arrow-left, turned to point right (back) in Kurdish */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp :is(#pageHome, #pageTx, #pageChanges, #pageRules, #pageProfile, #pageSupport) > .pfx-bar .pfx-bar-btn { display: none !important; }
 
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .page-head {
   margin: 0 0 20px !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important;
@@ -428,7 +450,7 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(.btn-ghost, .btn-secondary, .bx-btn.bx-secondary, .pb-btn.pb-secondary, .bh-more):active {
   background: var(--c-tint) !important; box-shadow: var(--c-shadow-pressed) !important; transform: scale(0.97); transition-duration: 75ms !important;
 }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(button, a) .pxi { stroke-width: 2; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay) :is(button, a) .pxi { }
 @media (prefers-reduced-motion: reduce) {
   html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay, .wbx) :is(button, a):active { transform: none !important; }
 }
@@ -604,7 +626,7 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
   border-radius: var(--r-control); background: transparent; color: var(--c-icon); cursor: pointer;
 }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-x:hover { background: var(--c-subtle); }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-x .pxi { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; fill: none; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-x .pxi { width: 22px; height: 22px; stroke: currentColor; fill: none; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-body { margin: 0; padding: 16px; color: var(--c-fg-2); font-size: 16px; line-height: 24px; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-actions { display: flex; gap: 12px; padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--c-line); }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx-actions button {
@@ -877,12 +899,12 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(#grpSend, #grpRecv, #grpProof, #xcBreakdown) > * { margin: 0 !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step, #xcBreakdown, .xc-sum-row, .xc-badge, .field)[hidden]:not(#_shown) { display: none !important; }
 
-/* a part's name: 14/22 in ink, what limits it 12/18 in grey at the end (no pill) */
+/* a part's name: the card title's 16/24 Medium; what limits it 12/18 in grey at the end (no pill) */
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step-head, .xc-summary-head) {
-  display: flex !important; align-items: center !important; gap: 8px !important; height: auto !important; min-height: 22px !important;
+  display: flex !important; align-items: center !important; gap: 8px !important; height: auto !important; min-height: 24px !important;
   margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important;
 }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step-head, .xc-summary-head) h3 { flex: 1 1 auto !important; margin: 0 !important; color: var(--c-fg) !important; font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-step-head, .xc-summary-head) h3 { flex: 1 1 auto !important; margin: 0 !important; color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-step-ico { display: none !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard :is(.xc-badge, #etaBadge) {
   flex: 0 0 auto !important; height: auto !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
@@ -1157,3 +1179,108 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageHome #exchangeCard .xc-input-wrap .xc-in-ok {
   position: static !important; inset: auto !important; transform: none !important; flex: 0 0 20px !important; margin: 0 !important;
 }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   TYPE & RHYTHM — two weights, one size per role, one distance per relation
+   Regular (400) for what is read: descriptions, labels, typed values, dates.
+   Medium  (500) for what is looked for: a screen's or a card's title, a button,
+   an amount, the value in a row, the selected chip, a status.
+     screen title   24/34 Medium   its description 14/22 grey under it, 2px away
+                                   the content 16px under the title block
+     section title  18/28 Medium   between cards: 24px above, 12px below
+     card title     16/24 Medium   12px to the card's content
+     body           14/22 Regular  · label 12/18 Regular grey · value 14–16 Medium
+   ═════════════════════════════════════════════════════════════════════════════ */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay, .wbx, .toast-container, .pxt-stack) :is(
+  /* titles */
+  h1, h2, h3, h4, .section-title, .tx-profit-title, .bx-title, .pfx-name, .db-new-txt > b, .chg-headline,
+  .support-form-title b, .sc-form-head b, .sc-empty > b, .bh-state > b, .notif-bar-title, .pfx-item-txt > b,
+  .sc-label, #pageSupport .field-label > label, .sc-picker-txt > b, .pxt-title, .auth-step-heading h3,
+  /* amounts and values */
+  .dbr-amt, .tx-item-amount, .tf-hero-amount, .bx-num, #dbApproved, .dbo-num, .rate-out, .chg-new,
+  #amt, .wallet-value, .total-value, #payoutDisplay, .tf-v, .tf-price-v, .tf-copy > span, .xc-sum-row .v,
+  .confirm-row-value, .cf-amount, .wbn-card-val, .picker-trigger-value, .tx-route-end, .rate-w, .tf-w > span, .cf-w,
+  /* actions */
+  .btn, .bx-btn, .tf-ghost, .tf-btn, .xc-receipt-opt, .copy-btn, .db-link, .pfx-logout, .acx-edit-tag, .wbn-card-link,
+  .wbx-yes, .wbx-no, .svc-note-btn, .filter-chip.on, .sc-cat:is(.is-on, [aria-checked="true"]),
+  .quick-amount-btn:is(.is-selected, [aria-pressed="true"]), .wbn-item.on > span, .wbn-account-name,
+  /* statuses and counts */
+  .tf-status, .dbr-st, .tx-item-status, .chip-count, .wb-badge, .wbn-count, .acx-warn
+),
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, #authWrap, .sheet-overlay, .modal-overlay, .wbx, .toast-container, .pxt-stack) :is(
+  .btn, .bx-btn, .tf-ghost, .tf-btn, .xc-receipt-opt, .copy-btn, .total-value, .tf-v, .tf-price-v, .xc-sum-row .v,
+  .confirm-row-value, .cf-amount, .tx-item-amount, .dbr-amt, .tf-hero-amount, .filter-chip.on, .tf-status, .tx-item-status
+) * {
+  font-weight: 500 !important;
+}
+/* small things that sit inside a Medium line stay Regular: a unit, a count's own label, a hint */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(#mainApp, .sheet-overlay) :is(.qa-unit, .xc-in-unit, .bx-cur, .tx-item-sub, .tx-item-sub *, .dbo-total, .tf-hero-label) { font-weight: 400 !important; }
+
+/* screen title: the description under it (transactions, rules) lines up with the title's first letter */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page > .pfx-bar { margin: 0 0 16px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageSummary > .pfx-bar { margin-bottom: 8px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page > .pfx-bar:has(+ .page-head > p),
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx > .pfx-bar { margin-bottom: 2px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page > .pfx-bar + .page-head { margin: 0 0 16px !important; padding-inline-start: 40px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page > .pfx-bar + .page-head h2 { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .tx-profit-head { margin: 0 0 16px !important; padding: 0 !important; padding-inline-start: 40px !important; border: 0 !important; background: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .tx-profit-head-copy h2 { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp :is(#pageTx .tx-profit-head-copy p, .page > .pfx-bar + .page-head p) {
+  margin: 0 !important; color: var(--c-fg-2) !important; font-size: 14px !important; line-height: 22px !important;
+}
+
+/* section titles (between cards) 18/28; card titles 16/24 */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.section-title, .db-sec-head h3, .sc-list-head h3, .tx-profit-title) {
+  color: var(--c-fg) !important; font-size: 18px !important; line-height: 28px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.dbo-head h3, .xc-step-head h3, .xc-summary-head h3, .pf-card-title, .bx-title, .db-new-txt > b,
+  .support-form-title b, .sc-form-head b, .rule-txt h4, .notif-bar-title) {
+  color: var(--c-fg) !important; font-size: 16px !important; line-height: 24px !important;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .notif-bar-title { font-size: 14px !important; line-height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .section-title { margin: var(--sp-section) 0 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page > .pfx-bar + .section-title { margin-top: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-sec-head { margin: var(--sp-section) 0 4px !important; min-height: 36px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .tx-profit-title { margin: var(--sp-section) 0 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbo-head { margin: 0 0 12px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .bx-head { margin-bottom: 12px !important; }
+/* a card's title and the line under it: 2px apart */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.rule-txt, .pfx-item-txt, .db-new-txt, .sc-picker-txt) { display: flex !important; flex-direction: column !important; gap: 2px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page :is(.rule-txt, .pfx-item-txt, .db-new-txt, .sc-picker-txt) > * { margin: 0 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item-txt > b { font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .pfx-item-txt > small { color: var(--c-fg-3) !important; font-size: 12px !important; line-height: 18px !important; }
+/* the numbers a screen is about */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .dbr-amt, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageTx .tx-item-amount { font-size: 16px !important; line-height: 24px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageProfile .pfx-name { font-size: 18px !important; line-height: 28px !important; }
+/* the sidebar: the screen you are on in Medium */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbn .wbn-item.on > span { color: var(--c-accent-text) !important; }
+/* sheets and the confirm panel: their titles 18/28 Medium */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.sheet-overlay, .modal-overlay) .sheet-head h3, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .wbx .wbx-head h2 { font-size: 18px !important; line-height: 28px !important; }
+
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   ICONS — Proxo's own set (assets/js/px-icons.js): one 1.8 line with round ends on a
+   24px grid; a section icon's soft body is its own shape in its colour at 16%.
+   These rules outrank every older icon rule, so no icon is filled solid or drawn
+   heavier than the rest. Icons of 16px or less get a 2.1 line so they hold up small.
+   ═════════════════════════════════════════════════════════════════════════════ */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) svg.px-ico {
+  fill: none !important; stroke: currentColor !important; stroke-width: 1.8 !important;
+  stroke-linecap: round !important; stroke-linejoin: round !important; overflow: visible;
+}
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) svg.px-ico > :not(.pxd) { fill: none !important; stroke: inherit !important; stroke-width: inherit !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) svg.px-ico > .pxd { fill: currentColor !important; fill-opacity: .16 !important; stroke: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.copy-btn, .wbn-card-link, .tf-copy, .xc-in-ok, .xc-locked-tag, .tf-w, .cf-route, .tx-item-route, .dbr-title,
+  .rate-route, .chg-vals, .acx-edit-tag, .tf-status, .quick-amount-btn, .chip-count, .pxt-ico, .pxt-x, .xc-help-btn) svg.px-ico { stroke-width: 2.1 !important; }
+/* inside a coloured tile (a wallet without a logo, a filled button) the soft body would vanish: lines only */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.method-icon, .btn-primary, .wbn-card-ico) svg.px-ico > .pxd { fill-opacity: .22 !important; }
+/* a rating: the chosen stars filled in gold */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star svg.px-ico { width: 24px; height: 24px; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star.selected svg.px-ico, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star[aria-checked="true"] svg.px-ico { color: #f5a300 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star.selected svg.px-ico > .pxd, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star[aria-checked="true"] svg.px-ico > .pxd { fill-opacity: 1 !important; }
+/* an icon in a 36–48px tile: 22px, so its drawing (which keeps 3px of air inside the grid) fills the tile as the old ones did */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.pfx-item-ico, .bx-ico, .rule-num, .support-form-icon, .support-image-picker-icon, .sc-tile, .sc-cat) svg.px-ico { width: 22px !important; height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .notif-bar-ico svg.px-ico { width: 20px !important; height: 20px !important; }
+/* the last two sizes off the scale */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-new-tip-txt > span { font-size: 12px !important; line-height: 18px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .sc-empty > b { font-size: 14px !important; line-height: 22px !important; }
