@@ -275,7 +275,7 @@
       '<section class="wbx-panel" role="dialog" aria-modal="true" aria-labelledby="wbxTitle" aria-describedby="wbxBody" tabindex="-1">' +
         '<span class="wbx-grab" aria-hidden="true"></span>' +
         '<div class="wbx-head"><h2 id="wbxTitle"></h2>' +
-          '<button type="button" class="wbx-x" data-wbx-close aria-label="داخستن"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>' +
+          '<button type="button" class="wbx-x" data-wbx-close aria-label="داخستن"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>' +
         '<p class="wbx-body" id="wbxBody"></p>' +
         '<div class="wbx-actions"><button type="button" class="wbx-yes" id="wbxYes"></button><button type="button" class="wbx-no" id="wbxNo" data-wbx-close></button></div>' +
       '</section>';

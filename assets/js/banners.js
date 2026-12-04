@@ -178,7 +178,7 @@
         + (linked(b) ? '<button type="button" class="bnp-img is-link" aria-label="کردنەوە">' : '<div class="bnp-img">')
         + '<img alt="" width="' + (b.w || 720) + '" height="' + (b.h || 900) + '" src="' + pic.src + '">'
         + (linked(b) ? '</button>' : '</div>')
-        + '<button type="button" class="bnp-close" aria-label="داخستن"><svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg></button>'
+        + '<button type="button" class="bnp-close" aria-label="داخستن"><svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
         + '</div>';
       el.addEventListener('click', function (ev) {
         if (ev.target.closest('.bnp-close') || ev.target === el) return closePopup(false);

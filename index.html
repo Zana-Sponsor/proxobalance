@@ -146,7 +146,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 <link rel="stylesheet" href="/assets/css/exchange-form.css?v=16">
 <link rel="stylesheet" href="/assets/css/auth-progress.css?v=1">
 <!-- Welambot's design and shell; loaded last on purpose -->
-<link rel="stylesheet" href="/assets/css/welam-theme.css?v=4">
+<link rel="stylesheet" href="/assets/css/welam-theme.css?v=5">
 </head>
 
 <body>
@@ -184,7 +184,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 <div id="supportImageModal" class="modal-overlay support-image-modal" role="dialog" aria-modal="true" aria-label="بینینی وێنەی کێشە" onclick="if(event.target===this) closeSupportImage()">
   <div class="support-image-modal-card">
     <button type="button" class="support-modal-close" onclick="closeSupportImage()" aria-label="داخستن">
-      <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+      <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
     </button>
     <img id="supportImageModalImg" alt="وێنەی کێشە">
   </div>
@@ -199,7 +199,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
         <span>ئایدی مامەڵە: <b id="orderCorrectionCode" dir="ltr">—</b></span>
       </div>
       <button type="button" class="support-modal-close inline" onclick="closeOrderCorrection()" aria-label="داخستن">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <input type="hidden" id="orderCorrectionId">
@@ -277,7 +277,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
     <div class="sheet-head">
       <h3 id="pickerSheetTitle">هەڵبژاردنی ڕێگا</h3>
       <button type="button" class="sheet-close" onclick="closePicker()" aria-label="داخستن">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <div class="sheet-body" id="pickerSheetBody"></div>
@@ -290,7 +290,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
     <div class="sheet-head">
       <h3 id="supportOrderSheetTitle">مامەڵەیەک هەڵبژێرە</h3>
       <button type="button" class="sheet-close" onclick="closeSupportOrderPicker()" aria-label="داخستن">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <div class="sheet-body" id="supportOrderSheetBody" role="listbox" aria-labelledby="supportOrderSheetTitle"></div>
@@ -306,7 +306,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
     <div class="sheet-head">
       <h3>پشتڕاستکردنەوەی داواکاری</h3>
       <button type="button" class="sheet-close" onclick="closeOrderConfirm()" aria-label="داخستن">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <div class="sheet-body">
@@ -331,7 +331,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
     <div class="sheet-head">
       <h3 id="feedbackSheetTitle">هەڵسەنگاندنی مامەڵە</h3>
       <button type="button" class="sheet-close" onclick="closeFeedbackSheet()" aria-label="داخستن">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <div class="sheet-body" id="feedbackSheetBody"></div>
@@ -344,13 +344,13 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
     <div class="sheet-head">
       <h3 id="whatsappSheetTitle">ئاگاداری لە ڕێگەی واتسئاپ</h3>
       <button type="button" class="sheet-close" onclick="closeWhatsappSheet()" aria-label="داخستن">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <div class="sheet-body">
       <form class="un-body wa-body" id="whatsappForm" onsubmit="submitWhatsappSheet(event)" novalidate>
         <div class="wa-intro">
-          <span class="wa-intro-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" focusable="false"><path d="M12 3.5A8.5 8.5 0 1 1 9.09 19.99L3.6 20.4l1.35-3.65A8.5 8.5 0 0 1 12 3.5Z" class="pxd"/><path d="M12 3.5A8.5 8.5 0 1 1 9.09 19.99L3.6 20.4l1.35-3.65A8.5 8.5 0 0 1 12 3.5Z"/><path d="M9.4 7.9c.3-.4.9-.4 1.2 0l.9 1.2c.2.3.2.8-.1 1.1l-.5.5c.6 1.1 1.4 1.9 2.5 2.5l.5-.5c.3-.3.8-.3 1.1-.1l1.2.9c.4.3.4.9 0 1.2l-.7.7c-.7.7-1.8.8-2.6.3a11 11 0 0 1-3.9-3.9c-.5-.8-.4-1.9.3-2.6Z"/></svg></span>
+          <span class="wa-intro-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" focusable="false"><path d="M12 3a9 9 0 1 1-4.26 16.93L3.5 21l1.07-4.24A9 9 0 0 1 12 3Z"/><path d="M9.45 8c.28-.38.84-.4 1.13-.02l.95 1.25c.24.3.2.73-.07 1l-.55.56a6.3 6.3 0 0 0 2.3 2.3l.56-.55c.27-.27.7-.31 1-.07l1.25.95c.38.29.36.85-.02 1.13l-.8.6c-.7.53-1.66.58-2.42.13a10 10 0 0 1-3.84-3.84c-.45-.76-.4-1.72.13-2.42Z"/></svg></span>
           <p>سەرەتا ژمارەی مۆبایلەکەت پشتڕاست بکەرەوە.</p>
         </div>
         <div class="un-error" id="waError" role="alert"></div>
@@ -366,13 +366,13 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
     <div class="sheet-head">
       <h3 id="usernameSheetTitle">گۆڕینی ناوی بەکارهێنەر</h3>
       <button type="button" class="sheet-close" onclick="closeUsernameSheet()" aria-label="داخستن">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <div class="sheet-body">
       <form class="un-body" id="usernameForm" onsubmit="submitUsernameChange(event)" novalidate>
         <div class="un-warn" role="note">
-          <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.27 5a2 2 0 0 1 3.46 0l7.1 12.3a2 2 0 0 1-1.73 3H4.9a2 2 0 0 1-1.73-3Z" class="pxd"/><path d="M10.27 5a2 2 0 0 1 3.46 0l7.1 12.3a2 2 0 0 1-1.73 3H4.9a2 2 0 0 1-1.73-3Z"/><path d="M12 9.5v4"/><path d="M12 16.75h.01"/></svg>
+          <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.27 4.5a2 2 0 0 1 3.46 0l7.37 12.75a2 2 0 0 1-1.73 3H4.63a2 2 0 0 1-1.73-3Z"/><path d="M12 9.25v4.25"/><path d="M12 16.75h.01"/></svg>
           <p>تەنها <b>یەک جار</b> دەتوانیت ناوی بەکارهێنەر بگۆڕیت. دوای گۆڕین ناتوانیت جارێکی تر بیگۆڕیتەوە.</p>
         </div>
         <div class="un-current"><span>ناوی ئێستا</span><b dir="ltr" id="unCurrent">@—</b></div>
@@ -402,7 +402,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
     <div class="sheet-head">
       <h3 id="roundingInfoTitle">بڕی گەڕێندراو</h3>
       <button type="button" class="sheet-close" onclick="closeRoundingInfo()" aria-label="داخستن">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <!-- a title, the close, and one paragraph (app.js roundingExplainHTML), the same as the summary's sheet -->
@@ -419,7 +419,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
     <div class="sheet-head">
       <h3 id="receiptHelpTitle">پسووڵەی پارەدان چییە؟</h3>
       <button type="button" class="sheet-close" onclick="closeReceiptHelp()" aria-label="داخستن">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <div class="sheet-body">
@@ -461,11 +461,11 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 
     <div class="auth-topbar">
       <button type="button" class="auth-appbar-refresh" id="authRefreshBtn" onclick="refreshAuthPage()" aria-label="نوێکردنەوەی پەڕە" title="نوێکردنەوەی پەڕە">
-        <svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9.5A7.5 7.5 0 0 0 5.6 8"/><path d="M5 4.5v3.8h3.8"/><path d="M5 14.5a7.5 7.5 0 0 0 13.4 1.5"/><path d="M19 19.5v-3.8h-3.8"/></svg>
+        <svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.52 9.26A8 8 0 0 0 4.27 9.93"/><path d="M6.89 8.09L4.27 9.93L2.92 7.03"/><path d="M4.48 14.74A8 8 0 0 0 19.73 14.07"/><path d="M17.11 15.91L19.73 14.07L21.08 16.97"/></svg>
       </button>
       <div class="auth-appbar-brand"><img src="/assets/images/auth/proxo-logo.webp" alt="Proxo"></div>
       <button type="button" class="auth-appbar-back" id="authHeaderBack" onclick="authHeaderBack()" aria-label="گەڕانەوە" hidden>
-        <svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        <svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg>
       </button>
     </div>
 
@@ -514,7 +514,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
         <label class="auth-field-label" for="authPass">وشەی نهێنی</label>
         <div class="pass-wrap field">
           <input class="input" type="password" autocomplete="current-password" aria-label="وشەی نهێنی" id="authPass" dir="ltr">
-          <button type="button" class="pass-eye" onclick="togglePass('authPass',this)" aria-label="پیشاندانی وشەی نهێنی" aria-pressed="false"><span class="pass-eye-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
+          <button type="button" class="pass-eye" onclick="togglePass('authPass',this)" aria-label="پیشاندانی وشەی نهێنی" aria-pressed="false"><span class="pass-eye-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2.05-4.2 5.5-6.75 9.5-6.75s7.45 2.55 9.5 6.75c-2.05 4.2-5.5 6.75-9.5 6.75S4.55 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
         </div>
         <div id="forgotLinkWrap" class="auth-forgot-wrap auth-row-between">
           <label class="auth-remember"><input type="checkbox" id="authRemember"><span>ئەم ئامێرەم لەبیربێت</span></label>
@@ -556,12 +556,12 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
         <label class="auth-field-label" for="signupPass">وشەی نهێنی</label>
         <div class="pass-wrap field">
           <input class="input" type="password" autocomplete="new-password" aria-label="وشەی نهێنی" id="signupPass" placeholder="کەمترین 8 پیت" dir="ltr">
-          <button type="button" class="pass-eye" onclick="togglePass('signupPass',this)" aria-label="پیشاندانی وشەی نهێنی" aria-pressed="false"><span class="pass-eye-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
+          <button type="button" class="pass-eye" onclick="togglePass('signupPass',this)" aria-label="پیشاندانی وشەی نهێنی" aria-pressed="false"><span class="pass-eye-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2.05-4.2 5.5-6.75 9.5-6.75s7.45 2.55 9.5 6.75c-2.05 4.2-5.5 6.75-9.5 6.75S4.55 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
         </div>
         <label class="auth-field-label" for="signupConfirmPass">دووبارە وشەی نهێنی</label>
         <div class="pass-wrap field">
           <input class="input" type="password" autocomplete="new-password" aria-label="دووبارە وشەی نهێنی" id="signupConfirmPass" dir="ltr">
-          <button type="button" class="pass-eye" onclick="togglePass('signupConfirmPass',this)" aria-label="پیشاندانی وشەی نهێنی" aria-pressed="false"><span class="pass-eye-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
+          <button type="button" class="pass-eye" onclick="togglePass('signupConfirmPass',this)" aria-label="پیشاندانی وشەی نهێنی" aria-pressed="false"><span class="pass-eye-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2.05-4.2 5.5-6.75 9.5-6.75s7.45 2.55 9.5 6.75c-2.05 4.2-5.5 6.75-9.5 6.75S4.55 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
         </div>
         <label class="auth-remember auth-remember-block"><input type="checkbox" id="signupRemember"><span>ئەم ئامێرەم لەبیربێت</span></label>
         <button type="button" class="btn btn-primary btn-block" id="signupSubmitBtn" onclick="submitSignup()">
@@ -674,12 +674,12 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
           <label class="auth-field-label" for="fpNewPass">وشەی نهێنیی نوێ</label>
           <div class="pass-wrap field">
             <input class="input" type="password" id="fpNewPass" placeholder="کەمترین 8 پیت" dir="ltr">
-            <button type="button" class="pass-eye" onclick="togglePass('fpNewPass',this)" aria-label="پیشاندانی وشەی نهێنی" aria-pressed="false"><span class="pass-eye-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
+            <button type="button" class="pass-eye" onclick="togglePass('fpNewPass',this)" aria-label="پیشاندانی وشەی نهێنی" aria-pressed="false"><span class="pass-eye-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2.05-4.2 5.5-6.75 9.5-6.75s7.45 2.55 9.5 6.75c-2.05 4.2-5.5 6.75-9.5 6.75S4.55 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
           </div>
           <label class="auth-field-label" for="fpConfirmPass">دووبارە وشەی نهێنیی نوێ</label>
           <div class="pass-wrap field">
             <input class="input" type="password" id="fpConfirmPass" dir="ltr">
-            <button type="button" class="pass-eye" onclick="togglePass('fpConfirmPass',this)" aria-label="پیشاندانی وشەی نهێنی" aria-pressed="false"><span class="pass-eye-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
+            <button type="button" class="pass-eye" onclick="togglePass('fpConfirmPass',this)" aria-label="پیشاندانی وشەی نهێنی" aria-pressed="false"><span class="pass-eye-ico" aria-hidden="true"><svg class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2.05-4.2 5.5-6.75 9.5-6.75s7.45 2.55 9.5 6.75c-2.05 4.2-5.5 6.75-9.5 6.75S4.55 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
           </div>
           <div class="amsg" id="fpMsgC"></div>
           <button class="btn btn-primary btn-block" id="fpSaveBtn" onclick="doForgotSavePass()">
@@ -702,7 +702,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
        Logo, the account balance with a new order, the sections, support, and the account at the foot.
        assets/js/wb-shell.js opens and closes the drawer; app.js marks the current section. -->
   <div class="wbn-scrim" id="wbnScrim" aria-hidden="true"></div>
-  <aside class="wbn" id="sideNav" aria-labelledby="wbnTitle"><h2 class="sr-only" id="wbnTitle">لیستی سەرەکی</h2><div class="wbn-head"><a class="wbn-logo" href="/" data-route="home" aria-label="Proxo، سەرەکی"><img src="/assets/images/proxo-app/proxo-wordmark.png?v=1" alt="" width="1200" height="345" decoding="async"></a><button type="button" class="wbn-close" id="wbnClose" aria-label="داخستنی لیست"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="wbn-scroll" id="wbnScroll"><div class="wbn-body"><div class="wbn-card"><a class="wbn-card-main" href="/profile" data-route="profile"><span class="wbn-card-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6" width="17" height="13.5" rx="3" class="pxd"/><rect x="3.5" y="6" width="17" height="13.5" rx="3"/><path d="M6.5 6v-.8a1.7 1.7 0 0 1 2.1-1.65L16.5 5.6"/><path d="M20.5 10.5h-4a2.25 2.25 0 0 0 0 4.5h4"/><path d="M16.75 12.75h.01"/></svg></span><span class="wbn-card-txt"><span class="wbn-card-lbl">باڵانسی هەژمار</span><bdi class="wbn-card-val" id="wbnBalance">—</bdi></span></a><a class="wbn-card-link" href="/exchange" data-route="exchange"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg>داواکاری نوێ</a></div><nav class="wbn-nav" aria-label="بەشەکان"><ul><li><a class="wbn-item" href="/" data-route="home"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 9.3 12 4.3l6.5 5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19Z" class="pxd"/><path d="M3.5 10.8 12 4.2l8.5 6.6"/><path d="M5.5 9.3V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9.3"/><path d="M10 20.5v-4.3a2 2 0 0 1 4 0v4.3"/></svg><span>سەرەکی</span></a></li><li><a class="wbn-item" href="/transactions" data-route="transactions"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.33-1.5-2.34 1.5L12 19l-2.33 1.5L7.33 19 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Z" class="pxd"/><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.33-1.5-2.34 1.5L12 19l-2.33 1.5L7.33 19 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg><span>مامەڵەکان</span><b class="wbn-count" id="wbnTxCount" hidden>0</b></a></li><li><a class="wbn-item" href="/exchange" data-route="exchange"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5h14.5"/><path d="m15 5 3.5 3.5L15 12"/><path d="M20 15.5H5.5"/><path d="m9 12-3.5 3.5L9 19"/></svg><span>ئاڵوگۆڕی نوێ</span></a></li><li><a class="wbn-item" href="/changes" data-route="changes"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4" class="pxd"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m7.5 15 3-3.5 2.5 2 3.5-4.5"/><path d="M14 9h2.5v2.5"/></svg><span>نرخەکان</span></a></li><li><a class="wbn-item" href="/profile" data-route="profile"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" class="pxd"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg><span>پڕۆفایل</span></a></li></ul></nav><div class="wbn-more"><a class="wbn-item" href="/rules" data-route="rules"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 19 6v5.3c0 4.4-3 7.9-7 9.5-4-1.6-7-5.1-7-9.5V6Z" class="pxd"/><path d="M12 3.2 19 6v5.3c0 4.4-3 7.9-7 9.5-4-1.6-7-5.1-7-9.5V6Z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg><span>یاساکان</span></a><a class="wbn-item" href="/support" data-route="support"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 13.5V12a7.5 7.5 0 0 1 15 0v1.5"/><rect x="3.5" y="12.5" width="4" height="6.5" rx="2" class="pxd"/><rect x="3.5" y="12.5" width="4" height="6.5" rx="2"/><rect x="16.5" y="12.5" width="4" height="6.5" rx="2" class="pxd"/><rect x="16.5" y="12.5" width="4" height="6.5" rx="2"/><path d="M18.5 19c0 1.2-1.4 2-3.5 2h-1.5"/></svg><span>پشتگیری و کەیسەکان</span></a><a class="wbn-item" href="https://t.me/proxo_exchange" target="_blank" rel="noopener"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 3.5 3.5 10.4l7 3.1 3.1 7Z" class="pxd"/><path d="M20.5 3.5 3.5 10.4l7 3.1 3.1 7Z"/><path d="M20.5 3.5l-10 10"/></svg><span>تیلیگرامی پشتگیری</span><small>ڕاستەوخۆ</small></a><a class="wbn-item" id="adminBtn" href="exchange-admin.html" style="display:none"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="8" rx="2" class="pxd"/><rect x="3.5" y="3.5" width="7" height="8" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="14.5" width="7" height="6" rx="2"/></svg><span>پانێڵی بەڕێوەبەر</span></a></div></div></div><div class="wbn-foot"><a class="wbn-account" href="/profile" data-route="profile"><span class="wbn-avatar" id="wbnAvatar" aria-hidden="true"></span><span class="wbn-account-txt"><bdi class="wbn-account-name" id="wbnName">—</bdi><bdi class="wbn-account-sub" id="wbnSub" dir="ltr">—</bdi></span></a></div></aside>
+  <aside class="wbn" id="sideNav" aria-labelledby="wbnTitle"><h2 class="sr-only" id="wbnTitle">لیستی سەرەکی</h2><div class="wbn-head"><a class="wbn-logo" href="/" data-route="home" aria-label="Proxo، سەرەکی"><img src="/assets/images/proxo-app/proxo-wordmark.png?v=1" alt="" width="1200" height="345" decoding="async"></a><button type="button" class="wbn-close" id="wbnClose" aria-label="داخستنی لیست"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="wbn-scroll" id="wbnScroll"><div class="wbn-body"><div class="wbn-card"><a class="wbn-card-main" href="/profile" data-route="profile"><span class="wbn-card-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M6 6v-.65a1.75 1.75 0 0 1 2.15-1.7L17 5.75"/><path d="M21 10.5h-4a2.25 2.25 0 0 0 0 4.5h4"/><path d="M16.75 12.75h.01"/></svg></span><span class="wbn-card-txt"><span class="wbn-card-lbl">باڵانسی هەژمار</span><bdi class="wbn-card-val" id="wbnBalance">—</bdi></span></a><a class="wbn-card-link" href="/exchange" data-route="exchange"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>داواکاری نوێ</a></div><nav class="wbn-nav" aria-label="بەشەکان"><ul><li><a class="wbn-item" href="/" data-route="home"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.75 12 3.75l9 7"/><path d="M5 9.25v9.25A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V9.25"/><path d="M9.75 20.5v-4.25a2.25 2.25 0 0 1 4.5 0v4.25"/></svg><span>سەرەکی</span></a></li><li><a class="wbn-item" href="/transactions" data-route="transactions"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 2.75h11A1.5 1.5 0 0 1 19 4.25v16.5l-2.33-1.5-2.34 1.5L12 19.25l-2.33 1.5-2.34-1.5L5 20.75V4.25a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M9 7.75h6M9 11.25h6M9 14.75h3.5"/></svg><span>مامەڵەکان</span><b class="wbn-count" id="wbnTxCount" hidden>0</b></a></li><li><a class="wbn-item" href="/exchange" data-route="exchange"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h15"/><path d="m15.5 4.5 3.5 3.5-3.5 3.5"/><path d="M20 16H5"/><path d="m8.5 12.5-3.5 3.5 3.5 3.5"/></svg><span>ئاڵوگۆڕی نوێ</span></a></li><li><a class="wbn-item" href="/changes" data-route="changes"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 15 3.25-3.75 2.75 2.25L17 9"/><path d="M14.25 9H17v2.75"/></svg><span>نرخەکان</span></a></li><li><a class="wbn-item" href="/profile" data-route="profile"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7.75" r="4"/><path d="M4.5 20.25c0-3.9 3.4-6.25 7.5-6.25s7.5 2.35 7.5 6.25"/></svg><span>پڕۆفایل</span></a></li></ul></nav><div class="wbn-more"><a class="wbn-item" href="/rules" data-route="rules"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.75c2.3 1.45 4.8 2.25 7.5 2.45v5.9c0 4.85-3.1 8.4-7.5 10.15-4.4-1.75-7.5-5.3-7.5-10.15V5.2c2.7-.2 5.2-1 7.5-2.45Z"/><path d="m9 12 2 2 4-4"/></svg><span>یاساکان</span></a><a class="wbn-item" href="/support" data-route="support"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3.5" y="12.5" width="4" height="6.5" rx="2"/><rect x="16.5" y="12.5" width="4" height="6.5" rx="2"/><path d="M18.5 19v.25c0 1.25-1.5 2-3.75 2H13.5"/></svg><span>پشتگیری و کەیسەکان</span></a><a class="wbn-item" href="https://t.me/proxo_exchange" target="_blank" rel="noopener"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3.2 10.15l7.55 3.1 3.1 7.55Z"/><path d="M21 3 10.75 13.25"/></svg><span>تیلیگرامی پشتگیری</span><small>ڕاستەوخۆ</small></a><a class="wbn-item" id="adminBtn" href="exchange-admin.html" style="display:none"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>پانێڵی بەڕێوەبەر</span></a></div></div></div><div class="wbn-foot"><a class="wbn-account" href="/profile" data-route="profile"><span class="wbn-avatar" id="wbnAvatar" aria-hidden="true"></span><span class="wbn-account-txt"><bdi class="wbn-account-name" id="wbnName">—</bdi><bdi class="wbn-account-sub" id="wbnSub" dir="ltr">—</bdi></span></a></div></aside>
 
   <!-- ══════════════ APP BAR: phones the menu and the bell, desktop only the bell ══════════════ -->
   <header class="pxh wb-bar" id="siteHeader">
@@ -710,7 +710,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
       <a class="wb-bar-logo" href="/" data-route="home" aria-label="Proxo، سەرەکی"><img src="/assets/images/proxo-app/proxo-wordmark.png?v=1" alt="" width="1200" height="345" decoding="async"></a>
       <span class="wb-bar-gap" aria-hidden="true"></span>
       <button type="button" class="wb-icon-btn pxh-btn" id="notifBellBtn" onclick="toggleNotifPanel()" aria-label="ئاگادارییەکان" aria-expanded="false" aria-controls="notifPanel">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11a6 6 0 0 1 12 0v4.2l1.3 1.6a.8.8 0 0 1-.6 1.3H5.3a.8.8 0 0 1-.6-1.3L6 15.2Z" class="pxd"/><path d="M6 11a6 6 0 0 1 12 0v4.2l1.3 1.6a.8.8 0 0 1-.6 1.3H5.3a.8.8 0 0 1-.6-1.3L6 15.2Z"/><path d="M10 20.5h4"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 10a6 6 0 0 1 12 0v4.25l1.4 1.9a.85.85 0 0 1-.68 1.35H5.28a.85.85 0 0 1-.68-1.35L6 14.25Z"/><path d="M10 20.5h4"/></svg>
         <span class="notif-badge wb-badge" id="notifBadge" style="display:none">0</span>
       </button>
     </div>
@@ -735,7 +735,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
         <span>هەمووی بخوێنەوە</span>
       </button>
       <button type="button" class="notif-close-btn" onclick="closeNotifPanel()" aria-label="داخستنی ئاگادارییەکان">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <div class="notif-panel-body" id="notifPanelBody" tabindex="0"></div>
@@ -753,9 +753,9 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
       <button type="button" class="db-avatar" id="dbAvatar" onclick="navigate('profile')" aria-label="پڕۆفایل"></button>
     </div>
     <button type="button" class="db-new" id="dbNewOrder" onclick="navigate('exchange')">
-      <span class="db-new-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" focusable="false"><path d="M12 6v12M6 12h12"/></svg></span>
+      <span class="db-new-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span>
       <span class="db-new-txt"><b>داواکاری نوێ</b><small>ئاڵوگۆڕی دراو لە نێوان جزدانەکان</small></span>
-      <span class="db-new-go" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+      <span class="db-new-go" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       <!-- a short message over the card once the app opens: it types, says it, and is gone after 5 seconds -->
       <span class="db-new-tip" id="dbNewTip" aria-hidden="true" hidden><span class="db-new-tip-b"><span class="db-new-tip-dots"><span><i></i><i></i><i></i></span></span><span class="db-new-tip-txt"><span>داواکاری نوێ بکە!</span></span></span></span>
     </button>
@@ -773,7 +773,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
       <div class="notif-bar-msg" id="notifBarMsg"></div>
     </div>
     <button type="button" class="notif-bar-close" onclick="dismissNotifBar()" aria-label="داخستن">
-      <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+      <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
     </button>
   </div>
 
@@ -815,7 +815,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 
   <!-- ══════════════ PAGE: EXCHANGE (route "/exchange", opened from the + button) ══════════════ -->
   <section class="page" id="pageHome" data-route="exchange">
-    <div class="pfx-bar"><button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button><h2>ئاڵوگۆڕی نوێ</h2><span aria-hidden="true"></span></div>
+    <div class="pfx-bar"><button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button><h2>ئاڵوگۆڕی نوێ</h2><span aria-hidden="true"></span></div>
 
   <div class="panel" id="exchangeCard">
 
@@ -824,7 +824,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
       <!-- ── STEP 1 — YOU SEND ───────────────────────────────── -->
       <section class="xc-step" id="grpSend">
         <div class="xc-step-head">
-          <span class="xc-step-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></svg></span>
+          <span class="xc-step-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></svg></span>
           <h3>زانیاری ناردن</h3>
           <span class="xc-badge" id="sendLimitBadge">کەمترین 10,000</span>
         </div>
@@ -917,7 +917,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
       <!-- ── STEP 2 — YOU RECEIVE ────────────────────────────── -->
       <section class="xc-step" id="grpRecv">
         <div class="xc-step-head">
-          <span class="xc-step-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 8 8 16"/><path d="M14.5 16H8V9.5"/></svg></span>
+          <span class="xc-step-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 7 7 17"/><path d="M15.5 17H7V8.5"/></svg></span>
           <h3>زانیاری وەرگرتن</h3>
           <span class="xc-badge" id="etaBadge">5–30 خولەک</span>
         </div>
@@ -944,7 +944,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
                    aria-describedby="phoneHint"
                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); clearFieldError('userPhone'); validatePhoneLive();">
             <!-- shown when the number is whole and right (validatePhoneLive adds .ok) -->
-            <span class="xc-in-ok" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9"/></svg></span>
+            <span class="xc-in-ok" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-10"/></svg></span>
           </div>
           <div class="xc-hint" id="phoneHint">
             <span id="phoneHintText">ژمارەکە بە <b>07</b> دەست پێدەکات و <b>11</b> ژمارەیە.</span>
@@ -982,7 +982,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
         </div>
         <div class="xc-tier-hint" id="bdTierHint" hidden></div>
         <div class="xc-sum-row xc-sum-unsent" id="bdRoundingRow" hidden>
-          <span class="lbl">بڕی گەڕێندراو<button type="button" class="xc-info" id="payoutWhyBtn" onclick="openRoundingInfo()" aria-haspopup="dialog" aria-label="بۆچی بڕێک دەگەڕێندرێتەوە؟"><svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" class="pxd"/><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5"/><path d="M12 16.25h.01"/></svg></button></span>
+          <span class="lbl">بڕی گەڕێندراو<button type="button" class="xc-info" id="payoutWhyBtn" onclick="openRoundingInfo()" aria-haspopup="dialog" aria-label="بۆچی بڕێک دەگەڕێندرێتەوە؟"><svg class="px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16.25h.01"/></svg></button></span>
           <span class="v" id="roundingDisplay" dir="rtl">—</span>
         </div>
       </div>
@@ -1008,23 +1008,23 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
     <!-- ── STEP 3: PROOF OF PAYMENT ──────────────────────── -->
     <section class="xc-step" id="grpProof">
         <div class="xc-step-head">
-          <span class="xc-step-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.33-1.5-2.34 1.5L12 19l-2.33 1.5L7.33 19 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Z" class="pxd"/><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.33-1.5-2.34 1.5L12 19l-2.33 1.5L7.33 19 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg></span>
+          <span class="xc-step-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 2.75h11A1.5 1.5 0 0 1 19 4.25v16.5l-2.33-1.5-2.34 1.5L12 19.25l-2.33 1.5-2.34-1.5L5 20.75V4.25a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M9 7.75h6M9 11.25h6M9 14.75h3.5"/></svg></span>
           <h3>پسووڵەی پارەدان</h3>
           <!-- «!»: what a receipt is, with two examples (v94) -->
-          <button type="button" class="xc-help-btn" onclick="openReceiptHelp()" aria-haspopup="dialog" aria-controls="receiptHelpSheet" aria-label="پسووڵەی پارەدان چییە؟"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" class="pxd"/><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5"/><path d="M12 16.25h.01"/></svg></button>
+          <button type="button" class="xc-help-btn" onclick="openReceiptHelp()" aria-haspopup="dialog" aria-controls="receiptHelpSheet" aria-label="پسووڵەی پارەدان چییە؟"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16.25h.01"/></svg></button>
         </div>
         <!-- the receipt (v93): two ways to add it, the camera or the gallery; once chosen, the picture and a way to take it off -->
         <div class="file-field xc-receipt">
           <input type="file" id="fileInput" class="file-input-native" accept="image/jpeg,image/png,image/webp" onchange="onFileSelected(this)">
           <input type="file" id="fileInputCamera" class="file-input-native" accept="image/*" capture="environment" onchange="onCameraSelected(this)">
           <div class="xc-receipt-opts" id="receiptOpts">
-            <label class="xc-receipt-opt is-camera" for="fileInputCamera"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 9a2.5 2.5 0 0 1 2.5-2.5h1.8l1.5-2h5.4l1.5 2H18A2.5 2.5 0 0 1 20.5 9v8.5A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5Z" class="pxd"/><path d="M3.5 9a2.5 2.5 0 0 1 2.5-2.5h1.8l1.5-2h5.4l1.5 2H18A2.5 2.5 0 0 1 20.5 9v8.5A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5Z"/><circle cx="12" cy="13" r="3.5"/></svg><span>کامێرا</span></label>
-            <label class="xc-receipt-opt" for="fileInput"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="3" class="pxd"/><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="m3.8 17 4.7-4.5 3.5 3 3-2.5 5.2 4.5"/></svg><span>گەلەری</span></label>
+            <label class="xc-receipt-opt is-camera" for="fileInputCamera"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8.75A2.75 2.75 0 0 1 5.75 6h1.6l1.4-2h6.5l1.4 2h1.6A2.75 2.75 0 0 1 21 8.75v8.5A2.75 2.75 0 0 1 18.25 20H5.75A2.75 2.75 0 0 1 3 17.25Z"/><circle cx="12" cy="12.75" r="3.5"/></svg><span>کامێرا</span></label>
+            <label class="xc-receipt-opt" for="fileInput"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.75" cy="9.25" r="1.75"/><path d="m3.5 16.75 4.75-4.5 3.75 3.25 3-2.5 5.5 4.75"/></svg><span>گەلەری</span></label>
           </div>
           <div class="xc-receipt-picked" id="receiptPicked" hidden>
             <img id="receiptThumb" alt="">
             <b>پسووڵە زیاد کرا</b>
-            <button type="button" class="xc-receipt-clear" onclick="clearReceipt()" aria-label="لابردنی پسووڵە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+            <button type="button" class="xc-receipt-clear" onclick="clearReceipt()" aria-label="لابردنی پسووڵە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
           </div>
           <div class="field-error" id="fileInputError"></div>
         </div>
@@ -1040,7 +1040,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 
     <div class="xc-submit-wrap">
       <button class="btn btn-primary btn-block btn-submit" id="submitBtn" onclick="openOrderConfirm()">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 3.5 3.5 10.4l7 3.1 3.1 7Z" class="pxd"/><path d="M20.5 3.5 3.5 10.4l7 3.1 3.1 7Z"/><path d="M20.5 3.5l-10 10"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3.2 10.15l7.55 3.1 3.1 7.55Z"/><path d="M21 3 10.75 13.25"/></svg>
         ناردنی داواکاری
       </button>
       <!-- progress while the order is sent: one track, one line of text, step by step -->
@@ -1055,7 +1055,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 
   <!-- ══════════════ PAGE: TRANSACTIONS (route "/transactions") ══════════════ -->
   <section class="page" id="pageTx" data-route="transactions">
-    <div class="pfx-bar"><button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button><h2>مامەڵەکان</h2><span aria-hidden="true"></span></div>
+    <div class="pfx-bar"><button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button><h2>مامەڵەکان</h2><span aria-hidden="true"></span></div>
     <!-- Customer transactions mirror the admin 'ئاماری لێبڕین' report panel. -->
     <section class="tx-profit-panel" aria-label="مامەڵەکان">
       <div class="page-head tx-profit-head">
@@ -1116,7 +1116,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
        One shared in-app screen: opened from the transaction list, the home preview and WhatsApp links. -->
   <section class="page" id="pageSummary" data-route="summary" aria-labelledby="txScreenTitle">
     <div class="pfx-bar ts-bar">
-      <button type="button" class="pfx-bar-btn" onclick="closeTxDetail()" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button type="button" class="pfx-bar-btn" onclick="closeTxDetail()" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button>
       <h2 id="txScreenTitle">پوختەی مامەڵە</h2>
       <span aria-hidden="true"></span>
     </div>
@@ -1126,7 +1126,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
   <!-- ══════════════ PAGE: CHANGE LOG (route "/changes") ══════════════ -->
   <section class="page" id="pageChanges" data-route="changes">
     <div class="pfx-bar">
-      <button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button>
       <h2>گۆڕانکاری نرخەکان</h2>
       <span aria-hidden="true"></span>
     </div>
@@ -1146,7 +1146,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 
   <!-- ══════════════ PAGE: RULES (route "/rules") ══════════════ -->
   <section class="page" id="pageRules" data-route="rules">
-    <div class="pfx-bar"><button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button><h2>یاساکانی ئەپ</h2><span aria-hidden="true"></span></div>
+    <div class="pfx-bar"><button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button><h2>یاساکانی ئەپ</h2><span aria-hidden="true"></span></div>
     <div class="page-head">
       <p>پێش ناردنی داواکاری تکایە ئەم خاڵانە بخوێنەرەوە.</p>
     </div>
@@ -1198,7 +1198,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
   <section class="page" id="pageProfile" data-route="profile">
 
     <div class="pfx-bar">
-      <button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button>
       <h2>پڕۆفایل</h2>
       <span aria-hidden="true"></span>
     </div>
@@ -1217,17 +1217,17 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 
     <section class="pfx-card pfx-balance" aria-label="باڵانسی هەژمار">
       <div class="bx-head">
-        <span class="bx-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6" width="17" height="13.5" rx="3" class="pxd"/><rect x="3.5" y="6" width="17" height="13.5" rx="3"/><path d="M6.5 6v-.8a1.7 1.7 0 0 1 2.1-1.65L16.5 5.6"/><path d="M20.5 10.5h-4a2.25 2.25 0 0 0 0 4.5h4"/><path d="M16.75 12.75h.01"/></svg></span>
+        <span class="bx-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M6 6v-.65a1.75 1.75 0 0 1 2.15-1.7L17 5.75"/><path d="M21 10.5h-4a2.25 2.25 0 0 0 0 4.5h4"/><path d="M16.75 12.75h.01"/></svg></span>
         <span class="bx-title">باڵانسی هەژمار</span>
       </div>
       <div class="bx-amount" aria-live="polite"><strong id="bxAmount" dir="rtl"><span class="skb-w" style="width:140px" aria-hidden="true"><span class="skb" style="height:24px"></span>&#8203;</span></strong></div>
       <div class="bx-actions">
         <button type="button" class="bx-btn" id="bxRefreshBtn" onclick="pxBalanceRefresh()">
-          <svg class="pxi bx-spin px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 9.5A7.5 7.5 0 0 0 5.6 8"/><path d="M5 4.5v3.8h3.8"/><path d="M5 14.5a7.5 7.5 0 0 0 13.4 1.5"/><path d="M19 19.5v-3.8h-3.8"/></svg>
+          <svg class="pxi bx-spin px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.52 9.26A8 8 0 0 0 4.27 9.93"/><path d="M6.89 8.09L4.27 9.93L2.92 7.03"/><path d="M4.48 14.74A8 8 0 0 0 19.73 14.07"/><path d="M17.11 15.91L19.73 14.07L21.08 16.97"/></svg>
           <span>نوێکردنەوەی باڵانس</span>
         </button>
         <button type="button" class="bx-btn bx-secondary" onclick="navigate('balance')">
-          <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.8 12.5A8.2 8.2 0 1 0 6.5 6"/><path d="M6.5 2.5V6H10"/><path d="M12 8v4.2l2.8 1.8"/></svg>
+          <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.21 7.5A9 9 0 1 1 3.14 13.56"/><path d="M7.4 6.34L4.21 7.5L3.62 4.15"/><path d="M12 7.5V12l3 2"/></svg>
           <span>مێژووی مامەڵەکان</span>
         </button>
       </div>
@@ -1263,39 +1263,39 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
     <!-- Account: each change has its own screen (/account-name, /change-phone, /change-email, /change-password) -->
     <div class="pfx-menu acx-menu" id="pfAccountMenu" aria-label="هەژمارەکەم">
       <button type="button" class="pfx-item" onclick="navigate('account-name')">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" class="pxd"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7.75" r="4"/><path d="M4.5 20.25c0-3.9 3.4-6.25 7.5-6.25s7.5 2.35 7.5 6.25"/></svg></span>
         <span class="pfx-item-txt"><b>ناوی هەژمار</b><small id="pfMenuName">—</small></span>
-        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       </button>
       <div class="pfx-item un-item" id="pfUsernameRow">
         <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"/><path d="M15.5 8.5V13a2.5 2.5 0 0 0 5 0v-1a8.5 8.5 0 1 0-3.4 6.8"/></svg></span>
         <button type="button" class="pfx-item-txt" id="pfUsernameEdit" onclick="usernameRowTap()"><b>ناوی بەکارهێنەر</b><small id="pfMenuUsername">—</small></button>
-        <button type="button" class="pfx-item-copy" id="pfUsernameCopy" onclick="copyUsername(this)" aria-label="کۆپیکردنی ناوی بەکارهێنەر"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="12" height="12" rx="3" class="pxd"/><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5v-2a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/></svg></button>
+        <button type="button" class="pfx-item-copy" id="pfUsernameCopy" onclick="copyUsername(this)" aria-label="کۆپیکردنی ناوی بەکارهێنەر"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2"/></svg></button>
       </div>
       <button type="button" class="pfx-item" onclick="navigate('change-phone')">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="3" width="11" height="18" rx="3" class="pxd"/><rect x="6.5" y="3" width="11" height="18" rx="3"/><path d="M10.5 17.5h3"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/></svg></span>
         <span class="pfx-item-txt"><b>ژمارەی مۆبایل</b><small id="pfMenuPhone">—</small></span>
-        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       </button>
       <button type="button" class="pfx-item" onclick="navigate('change-email')">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3" class="pxd"/><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.5 7.5 7.3 5.2a2 2 0 0 0 2.4 0l7.3-5.2"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m3 7.5 7.75 5.3a2.2 2.2 0 0 0 2.5 0L21 7.5"/></svg></span>
         <span class="pfx-item-txt"><b>ئیمەیڵ</b><small id="pfMenuEmail">—</small></span>
-        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       </button>
       <button type="button" class="pfx-item" onclick="navigate('change-password')">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="3" class="pxd"/><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14.25v2.5"/></svg></span>
         <span class="pfx-item-txt"><b>وشەی نهێنی</b></span>
-        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       </button>
       <div class="pfx-item pfx-item-static" id="pfJoinedRow">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="3" class="pxd"/><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17"/><path d="M8 3.5v3M16 3.5v3"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18"/><path d="M8 3v3M16 3v3"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg></span>
         <span class="pfx-item-txt"><b>بەرواری دروستکردن</b><small><span id="pfJoined" dir="ltr">—</span></small></span>
       </div>
     </div>
 
     <div class="pfx-menu wa-menu">
       <div class="pfx-item wa-item" id="waRow">
-        <span class="pfx-item-ico wa-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5A8.5 8.5 0 1 1 9.09 19.99L3.6 20.4l1.35-3.65A8.5 8.5 0 0 1 12 3.5Z" class="pxd"/><path d="M12 3.5A8.5 8.5 0 1 1 9.09 19.99L3.6 20.4l1.35-3.65A8.5 8.5 0 0 1 12 3.5Z"/><path d="M9.4 7.9c.3-.4.9-.4 1.2 0l.9 1.2c.2.3.2.8-.1 1.1l-.5.5c.6 1.1 1.4 1.9 2.5 2.5l.5-.5c.3-.3.8-.3 1.1-.1l1.2.9c.4.3.4.9 0 1.2l-.7.7c-.7.7-1.8.8-2.6.3a11 11 0 0 1-3.9-3.9c-.5-.8-.4-1.9.3-2.6Z"/></svg></span>
+        <span class="pfx-item-ico wa-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 1-4.26 16.93L3.5 21l1.07-4.24A9 9 0 0 1 12 3Z"/><path d="M9.45 8c.28-.38.84-.4 1.13-.02l.95 1.25c.24.3.2.73-.07 1l-.55.56a6.3 6.3 0 0 0 2.3 2.3l.56-.55c.27-.27.7-.31 1-.07l1.25.95c.38.29.36.85-.02 1.13l-.8.6c-.7.53-1.66.58-2.42.13a10 10 0 0 1-3.84-3.84c-.45-.76-.4-1.72.13-2.42Z"/></svg></span>
         <button type="button" class="pfx-item-txt wa-txt" onclick="openWhatsappSheet()" aria-describedby="waSub">
           <b>ئاگاداری لە ڕێگەی واتسئاپ</b>
           <small id="waSub">کاتێک داواکارییەکەت پەسەند دەکرێت</small>
@@ -1306,44 +1306,44 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 
     <div class="pfx-menu">
       <button type="button" class="pfx-item" onclick="navigate('changes')">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4" class="pxd"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m7.5 15 3-3.5 2.5 2 3.5-4.5"/><path d="M14 9h2.5v2.5"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 15 3.25-3.75 2.75 2.25L17 9"/><path d="M14.25 9H17v2.75"/></svg></span>
         <span class="pfx-item-txt"><b>گۆڕانکاری نرخەکان</b><small>دوایین گۆڕانکاری حمولەی دراوەکان</small></span>
-        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       </button>
       <button type="button" class="pfx-item" onclick="navigate('rules')">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 19 6v5.3c0 4.4-3 7.9-7 9.5-4-1.6-7-5.1-7-9.5V6Z" class="pxd"/><path d="M12 3.2 19 6v5.3c0 4.4-3 7.9-7 9.5-4-1.6-7-5.1-7-9.5V6Z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.75c2.3 1.45 4.8 2.25 7.5 2.45v5.9c0 4.85-3.1 8.4-7.5 10.15-4.4-1.75-7.5-5.3-7.5-10.15V5.2c2.7-.2 5.2-1 7.5-2.45Z"/><path d="m9 12 2 2 4-4"/></svg></span>
         <span class="pfx-item-txt"><b>یاساکانی ئەپ</b><small>پێش ناردنی داواکاری بیانخوێنەرەوە</small></span>
-        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       </button>
       <a class="pfx-item" id="pfAdminRow" href="exchange-admin.html" style="display:none">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="8" rx="2" class="pxd"/><rect x="3.5" y="3.5" width="7" height="8" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="14.5" width="7" height="6" rx="2"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span>
         <span class="pfx-item-txt"><b>پانێڵی بەڕێوەبەر</b><small>داواکارییەکان، باڵانس و ڕێکخستنەکان</small></span>
-        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       </a>
     </div>
 
     <div class="pfx-menu">
       <button type="button" class="pfx-item" onclick="navigate('support')">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 13.5V12a7.5 7.5 0 0 1 15 0v1.5"/><rect x="3.5" y="12.5" width="4" height="6.5" rx="2" class="pxd"/><rect x="3.5" y="12.5" width="4" height="6.5" rx="2"/><rect x="16.5" y="12.5" width="4" height="6.5" rx="2" class="pxd"/><rect x="16.5" y="12.5" width="4" height="6.5" rx="2"/><path d="M18.5 19c0 1.2-1.4 2-3.5 2h-1.5"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3.5" y="12.5" width="4" height="6.5" rx="2"/><rect x="16.5" y="12.5" width="4" height="6.5" rx="2"/><path d="M18.5 19v.25c0 1.25-1.5 2-3.75 2H13.5"/></svg></span>
         <span class="pfx-item-txt"><b>پشتگیری و کەیسەکان</b><small>کێشەیەک بنێرە و دۆخی چارەسەرکردنی ببینە</small></span>
-        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       </button>
       <a class="pfx-item" href="https://t.me/proxo_exchange" target="_blank" rel="noopener">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 3.5 3.5 10.4l7 3.1 3.1 7Z" class="pxd"/><path d="M20.5 3.5 3.5 10.4l7 3.1 3.1 7Z"/><path d="M20.5 3.5l-10 10"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3.2 10.15l7.55 3.1 3.1 7.55Z"/><path d="M21 3 10.75 13.25"/></svg></span>
         <span class="pfx-item-txt"><b>تیلیگرامی پشتگیری</b><small>پەیوەندی ڕاستەوخۆ بە تیمی پڕۆکسۆ</small></span>
-        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       </a>
     </div>
 
     <div class="pfx-menu">
       <button type="button" class="pfx-item pfx-item-danger" onclick="navigate('delete-account')">
-        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 7.5h12l-.8 11.1a2 2 0 0 1-2 1.9H8.8a2 2 0 0 1-2-1.9Z" class="pxd"/><path d="M6 7.5h12l-.8 11.1a2 2 0 0 1-2 1.9H8.8a2 2 0 0 1-2-1.9Z"/><path d="M4 7.5h16"/><path d="M9.5 7.5v-2A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5v2"/><path d="M10 11v5.5M14 11v5.5"/></svg></span>
+        <span class="pfx-item-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5h16"/><path d="M9 6.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v1.5"/><path d="m6 6.5.85 12.2a2 2 0 0 0 2 1.8h6.3a2 2 0 0 0 2-1.8L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg></span>
         <span class="pfx-item-txt"><b>سڕینەوەی هەژمار</b><small>دوای 7 ڕۆژ هەژمارەکەت دەسڕدرێتەوە</small></span>
-        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 7-5 5 5 5"/></svg></span>
+        <span class="pfx-item-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></span>
       </button>
     </div>
 
-    <button type="button" class="pfx-logout" onclick="logout()"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4.5h3a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-3"/><path d="m10 8-4 4 4 4"/><path d="M6 12h9"/></svg>چوونەدەرەوە</button>
+    <button type="button" class="pfx-logout" onclick="logout()"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="m9.5 8-4 4 4 4"/><path d="M5.5 12H15"/></svg>چوونەدەرەوە</button>
 
     <div class="pfx-version">Proxo Balance • v3.0</div>
   </section>
@@ -1351,7 +1351,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
   <!-- ══════════════ PAGE: DELETE ACCOUNT (route "/delete-account") ══════════════ -->
   <section class="page" id="pageDeleteAccount" data-route="delete-account">
     <div class="pfx-bar">
-      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button>
       <h2>سڕینەوەی هەژمار</h2>
       <span aria-hidden="true"></span>
     </div>
@@ -1383,7 +1383,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
   <!-- ══════════════ PAGE: ACCOUNT NAME (route "/account-name") ══════════════ -->
   <section class="page acx-page" id="pageAccountName" data-route="account-name">
     <div class="pfx-bar">
-      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button>
       <h2>ناوی هەژمار</h2>
       <span aria-hidden="true"></span>
     </div>
@@ -1402,7 +1402,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
   <!-- ══════════════ PAGE: MOBILE NUMBER (route "/change-phone") ══════════════ -->
   <section class="page acx-page" id="pageChangePhone" data-route="change-phone">
     <div class="pfx-bar">
-      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button>
       <h2>ژمارەی مۆبایل</h2>
       <span aria-hidden="true"></span>
     </div>
@@ -1413,7 +1413,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
         <label for="cpPhone">ژمارەی نوێ</label>
         <div class="acx-phone"><span class="acx-cc" aria-hidden="true"><svg class="iq-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#ce1126"/><rect y="13.33" width="30" height="6.67" fill="#000"/><text x="15" y="12" font-size="4.6" text-anchor="middle" fill="#007a3d" font-family="Arial, sans-serif" font-weight="700">الله أكبر</text></svg><b dir="ltr">+964</b></span><input class="acx-input" id="cpPhone" type="tel" dir="ltr" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="750 123 4567" aria-label="ژمارەی مۆبایلی نوێ" oninput="pxPhoneInput(this);cpSync()"></div>
         <label for="cpPass">وشەی نهێنیی ئێستا</label>
-        <div class="acx-pass"><input class="acx-input" id="cpPass" type="password" dir="ltr" autocomplete="current-password" oninput="cpSync()"><button type="button" class="acx-eye" onclick="acxEye(this)" aria-label="پیشاندانی وشەی نهێنی"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="acx-pass"><input class="acx-input" id="cpPass" type="password" dir="ltr" autocomplete="current-password" oninput="cpSync()"><button type="button" class="acx-eye" onclick="acxEye(this)" aria-label="پیشاندانی وشەی نهێنی"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12c2.05-4.2 5.5-6.75 9.5-6.75s7.45 2.55 9.5 6.75c-2.05 4.2-5.5 6.75-9.5 6.75S4.55 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <p class="acx-err" id="cpErr" role="alert"></p>
         <button type="submit" class="acx-btn" id="cpSendBtn" disabled><span class="acx-spin" aria-hidden="true"></span><span>ناردنی کۆد</span></button>
       </form>
@@ -1431,7 +1431,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
   <!-- ══════════════ PAGE: E-MAIL (route "/change-email") ══════════════ -->
   <section class="page acx-page" id="pageChangeEmail" data-route="change-email">
     <div class="pfx-bar">
-      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button>
       <h2>ئیمەیڵ</h2>
       <span aria-hidden="true"></span>
     </div>
@@ -1441,7 +1441,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
         <label for="ceEmail">ئیمەیڵ</label>
         <input class="acx-input" id="ceEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" maxlength="120" oninput="ceSync()">
         <label for="cePass">وشەی نهێنیی ئێستا</label>
-        <div class="acx-pass"><input class="acx-input" id="cePass" type="password" dir="ltr" autocomplete="current-password" oninput="ceSync()"><button type="button" class="acx-eye" onclick="acxEye(this)" aria-label="پیشاندانی وشەی نهێنی"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="acx-pass"><input class="acx-input" id="cePass" type="password" dir="ltr" autocomplete="current-password" oninput="ceSync()"><button type="button" class="acx-eye" onclick="acxEye(this)" aria-label="پیشاندانی وشەی نهێنی"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12c2.05-4.2 5.5-6.75 9.5-6.75s7.45 2.55 9.5 6.75c-2.05 4.2-5.5 6.75-9.5 6.75S4.55 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <p class="acx-err" id="ceErr" role="alert"></p>
         <button type="submit" class="acx-btn" id="ceSendBtn" disabled><span class="acx-spin" aria-hidden="true"></span><span>ناردنی کۆد</span></button>
       </form>
@@ -1459,18 +1459,18 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
   <!-- ══════════════ PAGE: PASSWORD (route "/change-password") ══════════════ -->
   <section class="page acx-page" id="pageChangePassword" data-route="change-password">
     <div class="pfx-bar">
-      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button>
       <h2>وشەی نهێنی</h2>
       <span aria-hidden="true"></span>
     </div>
     <div class="acx">
       <form class="acx-form" id="pwForm" onsubmit="submitPasswordChange(event)" novalidate>
         <label for="pwCurrent">وشەی نهێنیی ئێستا</label>
-        <div class="acx-pass"><input class="acx-input" id="pwCurrent" type="password" dir="ltr" autocomplete="current-password" oninput="pwSync()"><button type="button" class="acx-eye" onclick="acxEye(this)" aria-label="پیشاندانی وشەی نهێنی"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="acx-pass"><input class="acx-input" id="pwCurrent" type="password" dir="ltr" autocomplete="current-password" oninput="pwSync()"><button type="button" class="acx-eye" onclick="acxEye(this)" aria-label="پیشاندانی وشەی نهێنی"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12c2.05-4.2 5.5-6.75 9.5-6.75s7.45 2.55 9.5 6.75c-2.05 4.2-5.5 6.75-9.5 6.75S4.55 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <label for="pwNew">وشەی نهێنیی نوێ</label>
-        <div class="acx-pass"><input class="acx-input" id="pwNew" type="password" dir="ltr" autocomplete="new-password" oninput="pwSync()"><button type="button" class="acx-eye" onclick="acxEye(this)" aria-label="پیشاندانی وشەی نهێنی"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="acx-pass"><input class="acx-input" id="pwNew" type="password" dir="ltr" autocomplete="new-password" oninput="pwSync()"><button type="button" class="acx-eye" onclick="acxEye(this)" aria-label="پیشاندانی وشەی نهێنی"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12c2.05-4.2 5.5-6.75 9.5-6.75s7.45 2.55 9.5 6.75c-2.05 4.2-5.5 6.75-9.5 6.75S4.55 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <label for="pwNew2">دووبارە وشەی نهێنیی نوێ</label>
-        <div class="acx-pass"><input class="acx-input" id="pwNew2" type="password" dir="ltr" autocomplete="new-password" oninput="pwSync()"><button type="button" class="acx-eye" onclick="acxEye(this)" aria-label="پیشاندانی وشەی نهێنی"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z" class="pxd"/><path d="M2.5 12c2-4 5.5-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.5 6.5-9.5 6.5S4.5 16 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="acx-pass"><input class="acx-input" id="pwNew2" type="password" dir="ltr" autocomplete="new-password" oninput="pwSync()"><button type="button" class="acx-eye" onclick="acxEye(this)" aria-label="پیشاندانی وشەی نهێنی"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12c2.05-4.2 5.5-6.75 9.5-6.75s7.45 2.55 9.5 6.75c-2.05 4.2-5.5 6.75-9.5 6.75S4.55 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <p class="acx-err" id="pwErr" role="alert"></p>
         <button type="submit" class="acx-btn" id="pwBtn" disabled><span class="acx-spin" aria-hidden="true"></span><span>گۆڕینی وشەی نهێنی</span></button>
       </form>
@@ -1480,7 +1480,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
   <!-- Account balance history: balance added by an admin + refunds -->
   <section class="page" id="pageBalance" data-route="balance">
     <div class="pfx-bar">
-      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button type="button" class="pfx-bar-btn" onclick="pxBack('profile')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button>
       <h2>مێژووی مامەڵەکان</h2>
       <span aria-hidden="true"></span>
     </div>
@@ -1491,15 +1491,15 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 
   <section class="page" id="pageSupport" data-route="support">
     <div class="pfx-bar">
-      <button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <button type="button" class="pfx-bar-btn" onclick="pxBack('home')" aria-label="گەڕانەوە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></svg></button>
       <h2>پشتگیری</h2>
       <span aria-hidden="true"></span>
     </div>
 
     <div class="support-form-card sc-form">
       <div class="support-form-title sc-form-head">
-        <span class="support-form-icon sc-tile"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 4.6a2.1 2.1 0 0 1 3 3L8 18.1l-4 1 1-4Z" class="pxd"/><path d="M15.5 4.6a2.1 2.1 0 0 1 3 3L8 18.1l-4 1 1-4Z"/><path d="m13.5 6.6 3 3"/><path d="M13 20h7"/></svg></span>
-        <div><b>کەیسێکی نوێ</b><span class="sc-private"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="3" class="pxd"/><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2"/></svg>هەموو زانیارییەکان بە نهێنی دەپارێزرێن</span></div>
+        <span class="support-form-icon sc-tile"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.4 4.1a2.35 2.35 0 0 1 3.3 3.3L8.1 18 3.75 19.25 5 14.9Z"/><path d="m13.5 6 3.3 3.3"/><path d="M13 20h7"/></svg></span>
+        <div><b>کەیسێکی نوێ</b><span class="sc-private"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14.25v2.5"/></svg>هەموو زانیارییەکان بە نهێنی دەپارێزرێن</span></div>
       </div>
 
       <div class="field sc-field">
@@ -1512,11 +1512,11 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
           <option value="general">کێشەی تر</option>
         </select>
         <div class="sc-cats" role="radiogroup" aria-labelledby="supportCategoryLabel" id="supportCategoryChips">
-          <button type="button" class="sc-cat is-on" role="radio" aria-checked="true" data-value="order" onclick="setSupportCategory('order')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.33-1.5-2.34 1.5L12 19l-2.33 1.5L7.33 19 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Z" class="pxd"/><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.33-1.5-2.34 1.5L12 19l-2.33 1.5L7.33 19 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg><span>داواکاری</span></button>
-          <button type="button" class="sc-cat" role="radio" aria-checked="false" data-value="payment" onclick="setSupportCategory('payment')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6" width="17" height="13.5" rx="3" class="pxd"/><rect x="3.5" y="6" width="17" height="13.5" rx="3"/><path d="M6.5 6v-.8a1.7 1.7 0 0 1 2.1-1.65L16.5 5.6"/><path d="M20.5 10.5h-4a2.25 2.25 0 0 0 0 4.5h4"/><path d="M16.75 12.75h.01"/></svg><span>پارەدان</span></button>
-          <button type="button" class="sc-cat" role="radio" aria-checked="false" data-value="account" onclick="setSupportCategory('account')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" class="pxd"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg><span>هەژمار</span></button>
-          <button type="button" class="sc-cat" role="radio" aria-checked="false" data-value="technical" onclick="setSupportCategory('technical')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" class="pxd"/><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/></svg><span>تەکنیکی</span></button>
-          <button type="button" class="sc-cat" role="radio" aria-checked="false" data-value="general" onclick="setSupportCategory('general')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5A8.5 8.5 0 1 1 9.09 19.99L3.6 20.4l1.35-3.65A8.5 8.5 0 0 1 12 3.5Z" class="pxd"/><path d="M12 3.5A8.5 8.5 0 1 1 9.09 19.99L3.6 20.4l1.35-3.65A8.5 8.5 0 0 1 12 3.5Z"/><path d="M9.75 9.6a2.3 2.3 0 0 1 4.5.6c0 1.5-2.25 2-2.25 3.3"/><path d="M12 16.2h.01"/></svg><span>جۆری تر</span></button>
+          <button type="button" class="sc-cat is-on" role="radio" aria-checked="true" data-value="order" onclick="setSupportCategory('order')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 2.75h11A1.5 1.5 0 0 1 19 4.25v16.5l-2.33-1.5-2.34 1.5L12 19.25l-2.33 1.5-2.34-1.5L5 20.75V4.25a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M9 7.75h6M9 11.25h6M9 14.75h3.5"/></svg><span>داواکاری</span></button>
+          <button type="button" class="sc-cat" role="radio" aria-checked="false" data-value="payment" onclick="setSupportCategory('payment')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M6 6v-.65a1.75 1.75 0 0 1 2.15-1.7L17 5.75"/><path d="M21 10.5h-4a2.25 2.25 0 0 0 0 4.5h4"/><path d="M16.75 12.75h.01"/></svg><span>پارەدان</span></button>
+          <button type="button" class="sc-cat" role="radio" aria-checked="false" data-value="account" onclick="setSupportCategory('account')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7.75" r="4"/><path d="M4.5 20.25c0-3.9 3.4-6.25 7.5-6.25s7.5 2.35 7.5 6.25"/></svg><span>هەژمار</span></button>
+          <button type="button" class="sc-cat" role="radio" aria-checked="false" data-value="technical" onclick="setSupportCategory('technical')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/></svg><span>تەکنیکی</span></button>
+          <button type="button" class="sc-cat" role="radio" aria-checked="false" data-value="general" onclick="setSupportCategory('general')"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 1-4.26 16.93L3.5 21l1.07-4.24A9 9 0 0 1 12 3Z"/><path d="M9.75 9.5a2.3 2.3 0 0 1 4.5.6c0 1.5-2.25 2-2.25 3.3"/><path d="M12 16.25h.01"/></svg><span>جۆری تر</span></button>
         </div>
       </div>
 
@@ -1530,9 +1530,9 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
         <input type="hidden" id="supportOrderCode" value="">
         <div class="sc-order-field" id="supportOrderField">
           <button type="button" class="sc-order-pick is-empty" id="supportOrderPick" onclick="openSupportOrderPicker()" aria-haspopup="dialog" aria-labelledby="supportOrderLabel supportOrderPick">
-            <span class="sc-order-pick-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.33-1.5-2.34 1.5L12 19l-2.33 1.5L7.33 19 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Z" class="pxd"/><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.33-1.5-2.34 1.5L12 19l-2.33 1.5L7.33 19 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg></span>
+            <span class="sc-order-pick-ico" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 2.75h11A1.5 1.5 0 0 1 19 4.25v16.5l-2.33-1.5-2.34 1.5L12 19.25l-2.33 1.5-2.34-1.5L5 20.75V4.25a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M9 7.75h6M9 11.25h6M9 14.75h3.5"/></svg></span>
             <span class="sc-order-pick-txt">مامەڵەیەک هەڵبژێرە</span>
-            <span class="sc-order-pick-go" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></span>
+            <span class="sc-order-pick-go" aria-hidden="true"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span>
           </button>
         </div>
       </div>
@@ -1546,43 +1546,43 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
       <div class="field sc-field">
         <span class="field-label sc-label">وێنەی کێشە <small>ئارەزوومەندانە · تا 5MB</small></span>
         <label class="support-image-picker sc-picker" for="supportImageInput" id="supportImagePicker">
-          <span class="support-image-picker-icon sc-tile"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="3" class="pxd"/><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="m3.8 17 4.7-4.5 3.5 3 3-2.5 5.2 4.5"/></svg></span>
+          <span class="support-image-picker-icon sc-tile"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.75" cy="9.25" r="1.75"/><path d="m3.5 16.75 4.75-4.5 3.75 3.25 3-2.5 5.5 4.75"/></svg></span>
           <span class="sc-picker-txt"><b id="supportImageName">وێنە هەڵبژێرە</b><small id="supportImageMeta">JPG، PNG یان WEBP</small></span>
-          <span class="support-upload-arrow sc-picker-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4.5 15.5v2a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg></span>
+          <span class="support-upload-arrow sc-picker-go"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3.5"/><path d="m7.5 8 4.5-4.5 4.5 4.5"/><path d="M4 15v2.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span>
         </label>
         <input type="file" id="supportImageInput" accept="image/jpeg,image/png,image/webp" hidden onchange="onSupportImageSelected(this)">
         <div class="support-image-preview sc-preview" id="supportImagePreview" style="display:none">
           <img id="supportImagePreviewImg" alt="وێنەی هەڵبژێردراو">
-          <button type="button" onclick="removeSupportImage()" aria-label="لابردنی وێنە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+          <button type="button" onclick="removeSupportImage()" aria-label="لابردنی وێنە"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
         </div>
         <span class="field-error" id="supportImageError"></span>
       </div>
 
       <button type="button" class="btn btn-primary btn-block support-submit-btn sc-submit" id="supportSubmitBtn" onclick="submitSupportCase()">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 3.5 3.5 10.4l7 3.1 3.1 7Z" class="pxd"/><path d="M20.5 3.5 3.5 10.4l7 3.1 3.1 7Z"/><path d="M20.5 3.5l-10 10"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3.2 10.15l7.55 3.1 3.1 7.55Z"/><path d="M21 3 10.75 13.25"/></svg>
         ناردنی کەیس
       </button>
 
       <div class="support-success sc-success" id="supportSuccess" role="status" aria-live="polite" style="display:none">
-        <span class="sc-success-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" class="pxd"/><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 5-5"/></svg></span>
+        <span class="sc-success-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12.25 2.75 2.75L16 9.75"/></svg></span>
         <div><b>کەیسەکەت نێردرا</b><span>ژمارەی کەیس: <strong id="supportSuccessNumber" dir="ltr">—</strong></span></div>
       </div>
     </div>
 
     <div class="sc-list-head">
-      <h3 class="section-title support-list-title"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></svg>کەیسەکانی من</h3>
+      <h3 class="section-title support-list-title"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>کەیسەکانی من</h3>
       <span class="sc-list-count" id="supportCasesCount" hidden>0</span>
     </div>
-    <div id="supportCasesList"><div class="sc-empty"><span class="sc-tile"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5A8.5 8.5 0 1 1 9.09 19.99L3.6 20.4l1.35-3.65A8.5 8.5 0 0 1 12 3.5Z" class="pxd"/><path d="M12 3.5A8.5 8.5 0 1 1 9.09 19.99L3.6 20.4l1.35-3.65A8.5 8.5 0 0 1 12 3.5Z"/><path d="M9.75 9.6a2.3 2.3 0 0 1 4.5.6c0 1.5-2.25 2-2.25 3.3"/><path d="M12 16.2h.01"/></svg></span><b>هێشتا هیچ کەیسێکت نییە</b><small>ئەگەر کێشەیەکت هەبوو، لە سەرەوە کەیسێک بنێرە.</small></div></div>
+    <div id="supportCasesList"><div class="sc-empty"><span class="sc-tile"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 1-4.26 16.93L3.5 21l1.07-4.24A9 9 0 0 1 12 3Z"/><path d="M9.75 9.5a2.3 2.3 0 0 1 4.5.6c0 1.5-2.25 2-2.25 3.3"/><path d="M12 16.25h.01"/></svg></span><b>هێشتا هیچ کەیسێکت نییە</b><small>ئەگەر کێشەیەکت هەبوو، لە سەرەوە کەیسێک بنێرە.</small></div></div>
   </section>
 
   <!-- Phones and tablets: the five places of the sidebar, in its order and with its icons, at the bottom (wb-shell.js) -->
   <nav class="wbt" id="wbTabs" aria-label="بەشە سەرەکییەکان">
-    <a class="wbt-item" href="/" data-route="home"><span class="wbt-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 9.3 12 4.3l6.5 5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19Z" class="pxd"/><path d="M3.5 10.8 12 4.2l8.5 6.6"/><path d="M5.5 9.3V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9.3"/><path d="M10 20.5v-4.3a2 2 0 0 1 4 0v4.3"/></svg></span><span class="wbt-lbl">سەرەکی</span></a>
-    <a class="wbt-item" href="/transactions" data-route="transactions"><span class="wbt-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.33-1.5-2.34 1.5L12 19l-2.33 1.5L7.33 19 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Z" class="pxd"/><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.33-1.5-2.34 1.5L12 19l-2.33 1.5L7.33 19 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg><b class="wbt-count" id="wbtTxCount" hidden>0</b></span><span class="wbt-lbl">مامەڵەکان</span></a>
-    <a class="wbt-item wbt-new" href="/exchange" data-route="exchange"><span class="wbt-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5h14.5"/><path d="m15 5 3.5 3.5L15 12"/><path d="M20 15.5H5.5"/><path d="m9 12-3.5 3.5L9 19"/></svg></span><span class="wbt-lbl">ئاڵوگۆڕی نوێ</span></a>
-    <a class="wbt-item" href="/changes" data-route="changes"><span class="wbt-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4" class="pxd"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m7.5 15 3-3.5 2.5 2 3.5-4.5"/><path d="M14 9h2.5v2.5"/></svg></span><span class="wbt-lbl">نرخەکان</span></a>
-    <a class="wbt-item" href="/profile" data-route="profile"><span class="wbt-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" class="pxd"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg></span><span class="wbt-lbl">پڕۆفایل</span></a>
+    <a class="wbt-item" href="/" data-route="home"><span class="wbt-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.75 12 3.75l9 7"/><path d="M5 9.25v9.25A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V9.25"/><path d="M9.75 20.5v-4.25a2.25 2.25 0 0 1 4.5 0v4.25"/></svg></span><span class="wbt-lbl">سەرەکی</span></a>
+    <a class="wbt-item" href="/transactions" data-route="transactions"><span class="wbt-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 2.75h11A1.5 1.5 0 0 1 19 4.25v16.5l-2.33-1.5-2.34 1.5L12 19.25l-2.33 1.5-2.34-1.5L5 20.75V4.25a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M9 7.75h6M9 11.25h6M9 14.75h3.5"/></svg><b class="wbt-count" id="wbtTxCount" hidden>0</b></span><span class="wbt-lbl">مامەڵەکان</span></a>
+    <a class="wbt-item wbt-new" href="/exchange" data-route="exchange"><span class="wbt-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h15"/><path d="m15.5 4.5 3.5 3.5-3.5 3.5"/><path d="M20 16H5"/><path d="m8.5 12.5-3.5 3.5 3.5 3.5"/></svg></span><span class="wbt-lbl">ئاڵوگۆڕی نوێ</span></a>
+    <a class="wbt-item" href="/changes" data-route="changes"><span class="wbt-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 15 3.25-3.75 2.75 2.25L17 9"/><path d="M14.25 9H17v2.75"/></svg></span><span class="wbt-lbl">نرخەکان</span></a>
+    <a class="wbt-item" href="/profile" data-route="profile"><span class="wbt-ico"><svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7.75" r="4"/><path d="M4.5 20.25c0-3.9 3.4-6.25 7.5-6.25s7.5 2.35 7.5 6.25"/></svg></span><span class="wbt-lbl">پڕۆفایل</span></a>
   </nav>
 
 </div>
@@ -1593,7 +1593,7 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
   <section class="ts-info-sheet" role="dialog" aria-modal="true" aria-labelledby="summaryInfoTitle" aria-describedby="summaryInfoText" onclick="event.stopPropagation()">
     <div class="ts-info-head"><h2 id="summaryInfoTitle">بڕی گەڕێندراو</h2>
       <button class="ts-info-close" type="button" onclick="closeSummaryInfo()" aria-label="داخستن">
-        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        <svg class="pxi px-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
     <!-- the same sheet as the exchange's (#roundingInfoSheet): a title, the close, one paragraph -->
@@ -1602,25 +1602,25 @@ html body.app-entering :is(#mainApp,#authWrap){animation:pxAppIn .35s cubic-bezi
 </div>
 
 
-<script src="/assets/js/px-icons.js?v=1"></script>
+<script src="/assets/js/px-icons.js?v=2"></script>
 <script src="/assets/js/exchange-pricing.js?v=1"></script>
 <script src="/assets/js/exchange-payout-rounding.js?v=2"></script>
 <script src="/assets/js/transaction-summary-financials.js?v=2"></script>
 <script src="/assets/js/exchange-live.js?v=1"></script>
-<script src="/assets/js/proxo-toast.js?v=2"></script>
+<script src="/assets/js/proxo-toast.js?v=3"></script>
 <script src="/assets/js/skeletons.js?v=4"></script>
-<script src="/assets/js/app.js?v=135"></script>
+<script src="/assets/js/app.js?v=136"></script>
 <script src="/assets/js/activity-tracker.js?v=1"></script>
 <script src="/assets/js/site-pause.js?v=6"></script>
-<script src="/assets/js/banners.js?v=3"></script>
+<script src="/assets/js/banners.js?v=4"></script>
 <script src="/assets/js/receipt-access.js?v=1"></script>
 <script src="/assets/js/whatsapp-notify.js?v=2"></script>
-<script src="/assets/js/proxo-ui-v2.js?v=6"></script>
+<script src="/assets/js/proxo-ui-v2.js?v=7"></script>
 <script src="/assets/js/exchange-customer-features.js?v=6"></script>
 <script src="/assets/js/exchange-balance.js?v=10"></script>
 <script src="/assets/js/exchange-ux.js?v=2"></script>
 <script src="/assets/js/receipt-download.js?v=5"></script>
 <script src="/assets/js/track.js?v=3"></script>
-<script src="/assets/js/wb-shell.js?v=3"></script>
+<script src="/assets/js/wb-shell.js?v=4"></script>
 </body>
 </html>

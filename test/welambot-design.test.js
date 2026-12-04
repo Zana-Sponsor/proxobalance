@@ -10,7 +10,7 @@ const theme = read('../assets/css/welam-theme.css');
 
 test('Welambot\'s design is the last style sheet, with its fonts preloaded', () => {
   const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=4');
+  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=5');
   for (const font of ['rabar-arabic-ckb-v2.woff2', 'rabar-latin-v2.woff2', 'rabar-arabic-ckb-500-v2.woff2', 'rabar-latin-500-v2.woff2']) {
     assert.ok(existsSync(new URL('../assets/fonts/' + font, import.meta.url)), font);
     assert.match(html, new RegExp(`<link rel="preload" href="/assets/fonts/${font.replace(/\./g, '\\.')}" as="font" type="font/woff2" crossorigin>`));
@@ -47,14 +47,19 @@ test('every screen but Home has a back button that steps back through history, o
 
 test('Proxo\'s own icons: one set, no Lucide, Material or Flaticon drawings left in the customer app', () => {
   const icons = read('../assets/js/px-icons.js');
-  assert.match(html, /<script src="\/assets\/js\/px-icons\.js\?v=1"><\/script>/);
+  assert.match(html, /<script src="\/assets\/js\/px-icons\.js\?v=2"><\/script>/);
   assert.ok(!existsSync(new URL('../assets/js/index-svg-icons.js', import.meta.url)));
   for (const name of ['home', 'receipt', 'chart', 'shieldCheck', 'user', 'headset', 'wallet', 'bell', 'swapHorizontal', 'menu', 'close'])
     assert.match(icons, new RegExp(`"${name}":"<`), name);
   // signatures of the old sets: Lucide's home and receipt, Material's 960 grid, Flaticon's renderer
   for (const src of [html, app, shell])
     assert.doesNotMatch(src, /M3 10a2 2 0 0 1 \.709-1\.528|M4 2v20l2-1 2 1|0 -960 960 960|pb-svg-icon/);
-  assert.match(theme, /svg\.px-ico > \.pxd \{ fill: currentColor !important; fill-opacity: \.16 !important; stroke: none !important; \}/);
+  // outline only: nothing in the set is filled, and every part of an icon is a line
+  assert.doesNotMatch(icons + html, /class=\\?"pxd\\?"/);
+  assert.match(theme, /svg\.px-ico \{\n  fill: none !important; stroke: currentColor !important; stroke-width: 1\.6 !important;/);
+  assert.match(theme, /svg\.px-ico > \* \{ fill: none !important; stroke: inherit !important; stroke-width: inherit !important; \}/);
+  // the tab bar: five equal outline tabs
+  assert.doesNotMatch(theme, /\.wbt-new \.wbt-ico \{/);
 });
 
 test('Welambot\'s tokens: colours, corners, shadows and motion', () => {

@@ -16,8 +16,8 @@
     ptr.setAttribute('role', 'status');
     ptr.setAttribute('aria-live', 'polite');
     ptr.innerHTML = '<span class="px-ptr-pill"><span class="px-ptr-ico">'
-      + '<svg class="px-ptr-arrow px-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9.5A7.5 7.5 0 0 0 5.6 8"/><path d="M5 4.5v3.8h3.8"/><path d="M5 14.5a7.5 7.5 0 0 0 13.4 1.5"/><path d="M19 19.5v-3.8h-3.8"/></svg>'
-      + '<svg class="px-ptr-check px-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9"/></svg>'
+      + '<svg class="px-ptr-arrow px-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.52 9.26A8 8 0 0 0 4.27 9.93"/><path d="M6.89 8.09L4.27 9.93L2.92 7.03"/><path d="M4.48 14.74A8 8 0 0 0 19.73 14.07"/><path d="M17.11 15.91L19.73 14.07L21.08 16.97"/></svg>'
+      + '<svg class="px-ptr-check px-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5 10-10"/></svg>'
       + '</span><span class="px-ptr-text"></span></span>';
     document.body.appendChild(ptr);
     label = ptr.querySelector('.px-ptr-text');

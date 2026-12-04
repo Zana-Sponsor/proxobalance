@@ -24,12 +24,12 @@
 
   var SVG = 'xmlns="http://www.w3.org/2000/svg" class="px-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
   var ICONS = {     // Proxo's own glyphs (assets/js/px-icons.js)
-    success: '<svg ' + SVG + '><path d="m5.5 12.5 4 4 9-9"/></svg>',
-    error: '<svg ' + SVG + '><path d="M7 7l10 10M17 7 7 17"/></svg>',
-    warning: '<svg ' + SVG + '><path d="M12 7v6.5"/><path d="M12 17h.01"/></svg>',
-    info: '<svg ' + SVG + '><path d="M12 11v5.5"/><path d="M12 7.75h.01"/></svg>'
+    success: '<svg ' + SVG + '><path d="m4.5 12.5 5 5 10-10"/></svg>',
+    error: '<svg ' + SVG + '><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    warning: '<svg ' + SVG + '><path d="M12 6.5v7"/><path d="M12 17.25h.01"/></svg>',
+    info: '<svg ' + SVG + '><path d="M12 10.75v6.25"/><path d="M12 7h.01"/></svg>'
   };
-  var CLOSE = '<svg ' + SVG + '><path d="M7 7l10 10M17 7 7 17"/></svg>';
+  var CLOSE = '<svg ' + SVG + '><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 
   var stack = null, moreBtn = null, items = [];          // items[0] = front card
   var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1259,27 +1259,24 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 
 
 /* ═════════════════════════════════════════════════════════════════════════════
-   ICONS — Proxo's own set (assets/js/px-icons.js): one 1.8 line with round ends on a
-   24px grid; a section icon's soft body is its own shape in its colour at 16%.
-   These rules outrank every older icon rule, so no icon is filled solid or drawn
-   heavier than the rest. Icons of 16px or less get a 2.1 line so they hold up small.
+   ICONS — Proxo's own set (assets/js/px-icons.js), outline only: a 24px grid with a
+   2px margin, keyline shapes, one 1.6 line with round ends. These rules outrank every
+   older icon rule, so no icon is ever filled or drawn heavier than the rest. Icons of
+   16px or less get a 2.0 line so they hold up small.
    ═════════════════════════════════════════════════════════════════════════════ */
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) svg.px-ico {
-  fill: none !important; stroke: currentColor !important; stroke-width: 1.8 !important;
+  fill: none !important; stroke: currentColor !important; stroke-width: 1.6 !important;
   stroke-linecap: round !important; stroke-linejoin: round !important; overflow: visible;
 }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) svg.px-ico > :not(.pxd) { fill: none !important; stroke: inherit !important; stroke-width: inherit !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) svg.px-ico > .pxd { fill: currentColor !important; fill-opacity: .16 !important; stroke: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) svg.px-ico > * { fill: none !important; stroke: inherit !important; stroke-width: inherit !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.copy-btn, .wbn-card-link, .tf-copy, .xc-in-ok, .xc-locked-tag, .tf-w, .cf-route, .tx-item-route, .dbr-title,
-  .rate-route, .chg-vals, .acx-edit-tag, .tf-status, .quick-amount-btn, .chip-count, .pxt-ico, .pxt-x, .xc-help-btn) svg.px-ico { stroke-width: 2.1 !important; }
-/* inside a coloured tile (a wallet without a logo, a filled button) the soft body would vanish: lines only */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.method-icon, .btn-primary, .wbn-card-ico) svg.px-ico > .pxd { fill-opacity: .22 !important; }
-/* a rating: the chosen stars filled in gold */
+  .rate-route, .chg-vals, .acx-edit-tag, .tf-status, .quick-amount-btn, .chip-count, .pxt-ico, .pxt-x, .xc-help-btn) svg.px-ico { stroke-width: 2 !important; }
+/* a rating: the chosen stars filled in gold, as in any rating control (a state, not the icon's look) */
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star svg.px-ico { width: 24px; height: 24px; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star.selected svg.px-ico, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star[aria-checked="true"] svg.px-ico { color: #f5a300 !important; }
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star.selected svg.px-ico > .pxd, html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star[aria-checked="true"] svg.px-ico > .pxd { fill-opacity: 1 !important; }
-/* an icon in a 36–48px tile: 22px, so its drawing (which keeps 3px of air inside the grid) fills the tile as the old ones did */
-html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.pfx-item-ico, .bx-ico, .rule-num, .support-form-icon, .support-image-picker-icon, .sc-tile, .sc-cat) svg.px-ico { width: 22px !important; height: 22px !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star:is(.selected, [aria-checked="true"]) svg.px-ico { color: #f5a300 !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .fb-star:is(.selected, [aria-checked="true"]) svg.px-ico > * { fill: currentColor !important; }
+/* an icon in a 36–48px tile: 20px, the standard half of the tile */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) :is(.pfx-item-ico, .bx-ico, .rule-num, .support-form-icon, .support-image-picker-icon, .sc-tile, .sc-cat) svg.px-ico { width: 20px !important; height: 20px !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) .notif-bar-ico svg.px-ico { width: 20px !important; height: 20px !important; }
 /* the last two sizes off the scale */
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-new-tip-txt > span { font-size: 12px !important; line-height: 18px !important; }
@@ -1289,7 +1286,7 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
    THE TAB BAR — phones and tablets (below 1024px); the sidebar on a computer.
    The same five places in the same order with the same icons: Home · Transactions ·
    New order · Rates · Profile. The place you are on looks as it does in the sidebar:
-   the tint behind it and its name in blue, Medium. New order is the one filled button.
+   the tint behind it and its name in blue, Medium. All five are the same outline tab.
    Rules, support and Telegram, below the five in the sidebar, are in Profile on a phone.
    ═════════════════════════════════════════════════════════════════════════════ */
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #wbTabs.wbt { display: none !important; }
@@ -1315,7 +1312,7 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
     width: 56px !important; height: 30px !important; border-radius: var(--r-pill) !important; color: var(--c-fg-2) !important;
     transition: background-color 150ms var(--ease-soft), transform 150ms var(--ease-soft) !important;
   }
-  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-ico svg.px-ico { width: 22px !important; height: 22px !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-ico svg.px-ico { width: 24px !important; height: 24px !important; }
   html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-lbl {
     max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important;
     font-size: 12px !important; line-height: 16px !important;
@@ -1324,11 +1321,6 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
   html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-item.on { color: var(--c-accent-text) !important; }
   html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-item.on .wbt-ico { background: var(--c-tint) !important; color: var(--c-accent) !important; }
   html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-item.on .wbt-lbl { font-weight: 500 !important; }
-  /* new order: the one filled button, as on the home screen's card */
-  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-new .wbt-ico { width: 48px !important; height: 32px !important; border-radius: 12px !important; background: var(--c-accent) !important; color: var(--c-on-accent) !important; box-shadow: 0 2px 6px rgba(0, 90, 238, .28) !important; }
-  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-new.on .wbt-ico { background: var(--c-accent-press) !important; color: var(--c-on-accent) !important; }
-  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-new { color: var(--c-accent-text) !important; }
-  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-new .wbt-lbl { font-weight: 500 !important; }
   /* the waiting orders, on the Transactions tab as in the sidebar */
   html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-count {
     position: absolute !important; top: -3px !important; inset-inline-start: 50% !important; margin-inline-start: 4px !important;
