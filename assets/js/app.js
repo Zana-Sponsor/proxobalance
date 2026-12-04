@@ -1395,6 +1395,7 @@ async function startApp(user){
   fillProfileForm();
   try{ renderDashboard(); }catch(_){}
   document.getElementById('adminBtn').style.display=curProfile?.is_admin?'flex':'none';
+  const adminRow=document.getElementById('pfAdminRow'); if(adminRow) adminRow.style.display=curProfile?.is_admin?'':'none';
   if(curProfile?.phone){
     const _ph=document.getElementById('userPhone');
     if(_ph && !_ph.value) _ph.value=curProfile.phone;
@@ -3496,10 +3497,12 @@ function dbOpenStatus(key){
 
 function updateNavBadge(){
   const pending=_orders.filter(o=>!o.balance_refunded_at && ['چاوەڕوانە','لەژێر پێداچوونەوەدایە','پێویستی بە ڕاستکردنەوەیە','ڕاستکراوەتەوە'].includes(o.status)).length;
-  const count=document.getElementById('wbnTxCount'), menu=document.getElementById('wbMenuBadge'), btn=document.getElementById('wbMenuBtn');
+  // the same count in the sidebar and on the Transactions tab
+  const count=document.getElementById('wbnTxCount'), tab=document.getElementById('wbtTxCount');
   if(count){ count.hidden=!pending; count.textContent=pending>99?'99+':String(pending); }
-  if(menu){ menu.hidden=!pending; menu.textContent=pending>9?'9+':String(pending); }
-  if(btn) btn.setAttribute('aria-label', pending ? 'کردنەوەی لیست، '+pending+' داواکاری چاوەڕوانە' : 'کردنەوەی لیست');
+  if(tab){ tab.hidden=!pending; tab.textContent=pending>9?'9+':String(pending); }
+  const link=document.querySelector('#wbTabs .wbt-item[data-route="transactions"]');
+  if(link) link.setAttribute('aria-label', pending ? 'مامەڵەکان، '+pending+' داواکاری چاوەڕوانە' : 'مامەڵەکان');
 }
 
 // ── /transactions ───────────────────────────────────────────────
@@ -3954,11 +3957,15 @@ function sideRouteOf(route){
 }
 function pxMarkNav(route){
   const side=sideRouteOf(route);
-  document.querySelectorAll('#sideNav .wbn-item[data-route]').forEach(a=>{
-    const on=a.dataset.route===side;
+  // the tab bar has no rules or support: on a phone they open from Profile, so Profile stays marked
+  const tab=(side==='rules'||side==='support')?'profile':side;
+  const mark=(sel,key)=>document.querySelectorAll(sel).forEach(a=>{
+    const on=a.dataset.route===key;
     a.classList.toggle('on', on);
     if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
   });
+  mark('#sideNav .wbn-item[data-route]', side);
+  mark('#wbTabs .wbt-item[data-route]', tab);
 }
 window.addEventListener('popstate', function(){
   if(window.pxOverlay && pxOverlay.onPop()) return;

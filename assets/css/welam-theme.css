@@ -1284,3 +1284,63 @@ html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):
 /* the last two sizes off the scale */
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #pageDash .db-new-tip-txt > span { font-size: 12px !important; line-height: 18px !important; }
 html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp .page .sc-empty > b { font-size: 14px !important; line-height: 22px !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   THE TAB BAR — phones and tablets (below 1024px); the sidebar on a computer.
+   The same five places in the same order with the same icons: Home · Transactions ·
+   New order · Rates · Profile. The place you are on looks as it does in the sidebar:
+   the tint behind it and its name in blue, Medium. New order is the one filled button.
+   Rules, support and Telegram, below the five in the sidebar, are in Profile on a phone.
+   ═════════════════════════════════════════════════════════════════════════════ */
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #wbTabs.wbt { display: none !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #siteHeader .wb-bar-logo { display: flex !important; align-items: center !important; height: 44px !important; padding: 0 10px !important; border-radius: var(--r-control) !important; }
+html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #siteHeader .wb-bar-logo img { display: block !important; width: auto !important; height: 22px !important; }
+@media (min-width: 1024px) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #siteHeader .wb-bar-logo { display: none !important; }
+}
+@media (max-width: 1023.98px) {
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs.wbt {
+    position: fixed !important; inset-inline: 0 !important; bottom: 0 !important; z-index: 30 !important;
+    display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; align-items: stretch !important;
+    box-sizing: border-box !important; height: calc(64px + env(safe-area-inset-bottom, 0px)) !important; margin: 0 !important;
+    padding: 0 max(4px, calc((100% - 560px) / 2)) env(safe-area-inset-bottom, 0px) !important;
+    background: var(--c-surface) !important; border-top: 1px solid var(--c-line) !important; box-shadow: 0 -1px 3px rgba(16, 24, 40, .04) !important;
+  }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-item {
+    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 2px !important; min-width: 0 !important;
+    padding: 6px 0 4px !important; color: var(--c-fg-2) !important; text-decoration: none !important; -webkit-tap-highlight-color: transparent !important; cursor: pointer !important;
+  }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-ico {
+    position: relative !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    width: 56px !important; height: 30px !important; border-radius: var(--r-pill) !important; color: var(--c-fg-2) !important;
+    transition: background-color 150ms var(--ease-soft), transform 150ms var(--ease-soft) !important;
+  }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-ico svg.px-ico { width: 22px !important; height: 22px !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-lbl {
+    max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important;
+    font-size: 12px !important; line-height: 16px !important;
+  }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-item:active .wbt-ico { transform: scale(.94) !important; transition-duration: 75ms !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-item.on { color: var(--c-accent-text) !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-item.on .wbt-ico { background: var(--c-tint) !important; color: var(--c-accent) !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-item.on .wbt-lbl { font-weight: 500 !important; }
+  /* new order: the one filled button, as on the home screen's card */
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-new .wbt-ico { width: 48px !important; height: 32px !important; border-radius: 12px !important; background: var(--c-accent) !important; color: var(--c-on-accent) !important; box-shadow: 0 2px 6px rgba(0, 90, 238, .28) !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-new.on .wbt-ico { background: var(--c-accent-press) !important; color: var(--c-on-accent) !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-new { color: var(--c-accent-text) !important; }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-new .wbt-lbl { font-weight: 500 !important; }
+  /* the waiting orders, on the Transactions tab as in the sidebar */
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-count {
+    position: absolute !important; top: -3px !important; inset-inline-start: 50% !important; margin-inline-start: 4px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important;
+    height: 18px !important; min-width: 18px !important; padding: 1px 4px 0 !important; border: 2px solid var(--c-surface) !important; border-radius: var(--r-pill) !important;
+    background: var(--c-accent) !important; color: var(--c-on-accent) !important; font-size: 11px !important; line-height: 14px !important; font-weight: 500 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp #wbTabs .wbt-count[hidden] { display: none !important; }
+  /* the screens end above it */
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp > .page { padding-bottom: calc(64px + 32px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* it steps aside while you type (the keyboard has the bottom) and on the account forms, which end in their own button */
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9):has(#mainApp :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea):focus) #mainApp #wbTabs.wbt,
+  html body:not(#wb1):not(#wb2):not(#wb3):not(#wb4):not(#wb5):not(#wb6):not(#wb7):not(#wb8):not(#wb9) #mainApp:has(:is(#pageAccountName, #pageChangePhone, #pageChangeEmail, #pageChangePassword, #pageDeleteAccount).active) #wbTabs.wbt { display: none !important; }
+}

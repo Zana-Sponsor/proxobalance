@@ -17,13 +17,14 @@ test('every screen has a path route: balance no longer uses a #/ hash', () => {
   assert.doesNotMatch(app, /#\/balance/);
 });
 
-test('a sidebar replaces the bottom bar: every section in one list; the dashboard opens /exchange', () => {
+test('a sidebar on a computer, a tab bar on phones: every section in the sidebar; the dashboard opens /exchange', () => {
   assert.doesNotMatch(html, /id="bottomNav"|class="pxn/);
   const side = html.slice(html.indexOf('<aside class="wbn" id="sideNav"'), html.indexOf('</aside>'));
   for (const route of ['home', 'exchange', 'transactions', 'changes', 'rules', 'profile', 'support']) {
     assert.match(side, new RegExp('class="wbn-item" href="[^"]*" data-route="' + route + '"'));
   }
-  assert.match(html, /id="wbMenuBtn"[^>]*aria-controls="sideNav"/);
+  // phones: the same five places in a tab bar at the bottom
+  assert.match(html, /<nav class="wbt" id="wbTabs" aria-label="بەشە سەرەکییەکان">/);
   assert.match(html, /id="dbNewOrder" onclick="navigate\('exchange'\)"/);
   assert.match(html, /<b>داواکاری نوێ<\/b>/);
 });

@@ -10,7 +10,7 @@ const theme = read('../assets/css/welam-theme.css');
 
 test('Welambot\'s design is the last style sheet, with its fonts preloaded', () => {
   const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=3');
+  assert.equal(sheets.at(-1), '/assets/css/welam-theme.css?v=4');
   for (const font of ['rabar-arabic-ckb-v2.woff2', 'rabar-latin-v2.woff2', 'rabar-arabic-ckb-500-v2.woff2', 'rabar-latin-500-v2.woff2']) {
     assert.ok(existsSync(new URL('../assets/fonts/' + font, import.meta.url)), font);
     assert.match(html, new RegExp(`<link rel="preload" href="/assets/fonts/${font.replace(/\./g, '\\.')}" as="font" type="font/woff2" crossorigin>`));
@@ -68,19 +68,37 @@ test('Welambot\'s tokens: colours, corners, shadows and motion', () => {
   assert.match(theme, /font-weight: 400 !important;\s*font-synthesis: none !important;/);
 });
 
-test('a sidebar replaces the bottom bar: fixed on a computer, a drawer on phones', () => {
-  assert.doesNotMatch(html, /id="bottomNav"|class="pxn|pxh-nav/);
+test('a sidebar on a computer, a tab bar on phones: the same five places, order, icons and marks', () => {
+  assert.doesNotMatch(html, /id="bottomNav"|class="pxn|pxh-nav|id="wbMenuBtn"/);
   assert.match(html, /<aside class="wbn" id="sideNav" aria-labelledby="wbnTitle">/);
-  assert.match(html, /<button type="button" class="wb-icon-btn" id="wbMenuBtn" aria-label="کردنەوەی لیست" aria-haspopup="dialog" aria-expanded="false" aria-controls="sideNav">/);
   assert.match(html, /id="notifBellBtn" onclick="toggleNotifPanel\(\)"/);
+  const five = ['home', 'transactions', 'exchange', 'changes', 'profile'];
+  const side = html.slice(html.indexOf('<nav class="wbn-nav"'), html.indexOf('</ul></nav>'));
+  const tabs = html.slice(html.indexOf('<nav class="wbt" id="wbTabs"'), html.indexOf('</nav>', html.indexOf('id="wbTabs"')));
+  assert.deepEqual([...side.matchAll(/data-route="([a-z]+)"/g)].map(m => m[1]), five);
+  assert.deepEqual([...tabs.matchAll(/data-route="([a-z]+)"/g)].map(m => m[1]), five);
+  // each place has the same drawing in both
+  for (const route of five) {
+    const a = side.slice(side.indexOf(`data-route="${route}"`)); const b = tabs.slice(tabs.indexOf(`data-route="${route}"`));
+    assert.equal(a.match(/<svg[^>]*>(.*?)<\/svg>/)[1], b.match(/<svg[^>]*>(.*?)<\/svg>/)[1], route);
+  }
+  // rules, support and Telegram: below the five in the sidebar, in Profile on a phone
+  const more = html.slice(html.indexOf('<div class="wbn-more">'));
+  for (const route of ['rules', 'support']) assert.match(more, new RegExp(`data-route="${route}"`));
+  assert.match(html, /<button type="button" class="pfx-item" onclick="navigate\('rules'\)">/);
+  assert.match(html, /<a class="pfx-item" id="pfAdminRow" href="exchange-admin\.html" style="display:none">/);
+  // the sidebar from 1024px; below it the tab bar (64px + the safe area) and the screens end above it
   assert.match(theme, /@media \(min-width: 1024px\) \{\n\s*@?[^\n]*#mainApp\.app-wrapper \{ padding-inline-start: 280px !important; \}/);
-  assert.match(theme, /width: min\(320px, 86vw\);/);
-  assert.match(theme, /transition: transform 240ms var\(--ease-soft\), visibility 0s linear 240ms;/);
-  // the sidebar marks the screen's own section; a sub-screen marks its parent
+  assert.match(theme, /#mainApp #wbTabs\.wbt \{\n    position: fixed !important; inset-inline: 0 !important; bottom: 0 !important;/);
+  assert.match(theme, /height: calc\(64px \+ env\(safe-area-inset-bottom, 0px\)\) !important;/);
+  assert.match(theme, /#mainApp #wbTabs \.wbt-item\.on \.wbt-ico \{ background: var\(--c-tint\) !important; color: var\(--c-accent\) !important; \}/);
+  // both mark the screen's own place; a sub-screen marks its parent; rules and support mark Profile on the tab bar
   assert.match(app, /function sideRouteOf\(route\)\{\n  if\(route==='summary'\) return 'transactions';/);
-  assert.match(app, /document\.querySelectorAll\('#sideNav \.wbn-item\[data-route\]'\)/);
-  // the waiting orders are counted in the sidebar and on the menu button
-  assert.match(app, /document\.getElementById\('wbnTxCount'\), menu=document\.getElementById\('wbMenuBadge'\)/);
+  assert.match(app, /mark\('#sideNav \.wbn-item\[data-route\]', side\);\n  mark\('#wbTabs \.wbt-item\[data-route\]', tab\);/);
+  // the waiting orders are counted in the sidebar and on the Transactions tab
+  assert.match(app, /const count=document\.getElementById\('wbnTxCount'\), tab=document\.getElementById\('wbtTxCount'\);/);
+  // a tab opens its screen in the app; the tab you are on goes back to the top
+  assert.match(shell, /\['wbTabs', 'siteHeader'\]\.forEach/);
 });
 
 test('back closes an open panel first, as in Welambot; a screen opened from a panel takes its entry', () => {

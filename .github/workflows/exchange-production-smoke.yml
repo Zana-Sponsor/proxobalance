@@ -15,7 +15,7 @@ jobs:
           set -euo pipefail
           for attempt in $(seq 1 30); do
             if curl -fLsS --max-time 15 'https://www.proxobalance.app/' -o current-index.html &&
-               grep -q 'app.js?v=134' current-index.html &&
+               grep -q 'app.js?v=135' current-index.html &&
                grep -q 'receipt-access.js?v=1' current-index.html &&
                grep -q 'auth-phone.css?v=2' current-index.html &&
                grep -q 'auth-otp.css?v=1' current-index.html &&
@@ -24,8 +24,8 @@ jobs:
                grep -q 'profile-head.css?v=1' current-index.html &&
                grep -q 'exchange-form.css?v=16' current-index.html &&
                grep -q 'auth-progress.css?v=1' current-index.html &&
-               grep -q 'welam-theme.css?v=3' current-index.html &&
-               grep -q 'wb-shell.js?v=2' current-index.html &&
+               grep -q 'welam-theme.css?v=4' current-index.html &&
+               grep -q 'wb-shell.js?v=3' current-index.html &&
                curl -fLsS --max-time 15 'https://www.proxobalance.app/exchange-admin' -o current-admin.html &&
                grep -q 'admin.js?v=46' current-admin.html &&
                grep -q 'admin-details.css?v=3' current-admin.html &&
@@ -34,7 +34,7 @@ jobs:
             fi
             sleep 6
           done
-          echo 'FAIL: the expected v134 customer bundle and current admin assets were not published within the deployment window.'
+          echo 'FAIL: the expected v135 customer bundle and current admin assets were not published within the deployment window.'
           exit 1
       - name: Verify the live customer page and admin panel
         shell: bash
@@ -54,10 +54,10 @@ jobs:
           grep -q 'id="pageChangeEmail" data-route="change-email"' index.html
           grep -q '/assets/css/account-settings.css?v=6' index.html
           grep -q '/assets/css/account-delete.css?v=4' index.html
-          grep -q '/assets/css/welam-theme.css?v=3' index.html
-          grep -q '/assets/js/wb-shell.js?v=2' index.html
+          grep -q '/assets/css/welam-theme.css?v=4' index.html
+          grep -q '/assets/js/wb-shell.js?v=3' index.html
           grep -q 'id="sideNav"' index.html
-          grep -q 'id="wbMenuBtn"' index.html
+          grep -q 'id="wbTabs"' index.html
           grep -q '/assets/js/activity-tracker.js?v=1' index.html
           grep -q '/assets/js/whatsapp-notify.js?v=2' index.html
           grep -q '/assets/css/profile-screens.css?v=2' index.html
@@ -70,7 +70,7 @@ jobs:
           for bad in 'id="pfPhone"' 'id="waPhone"' 'id="signupEmail"' 'id="welcomeReward"' 'id="rewardBanner"' 'id="bdDiscountRow"' 'pxn-fab' 'exchange-reward-pricing' 'id="pageVerify"' 'id="bottomNav"' 'kyc-screen.css' 'kyc-name.js'; do
             if grep -q "$bad" index.html; then echo "FAIL: $bad is still published."; exit 1; fi
           done
-          curl -fLsS --max-time 25 "$root/assets/js/app.js?v=134" -o app.js
+          curl -fLsS --max-time 25 "$root/assets/js/app.js?v=135" -o app.js
           grep -q 'function submitAccountDeletion' app.js
           grep -q "pxAuthApi('login_start'" app.js
           grep -q "pxAuthApi('phone_change_start'" app.js
@@ -81,12 +81,12 @@ jobs:
           if grep -Eq 'FEEDBACK_REWARD|loadMyRewards|ProxoRewardPricing|#/balance|WALLET_VISUALS|FALLBACK_RATES|N8N_WEBHOOK|requestOtp|runCustomerReceiptPreflight|ex_kyc_my_status|submitKyc' app.js; then
             echo 'FAIL: removed code is still in the customer bundle.'; exit 1
           fi
-          curl -fLsS --max-time 25 "$root/assets/css/welam-theme.css?v=3" -o welam-theme.css
+          curl -fLsS --max-time 25 "$root/assets/css/welam-theme.css?v=4" -o welam-theme.css
           grep -q 'rabar-arabic-ckb-v2.woff2' welam-theme.css
           grep -q 'rabar-arabic-ckb-500-v2.woff2' welam-theme.css
           curl -fLsS --max-time 25 "$root/assets/js/px-icons.js?v=1" -o px-icons.js
           grep -q 'window.pxIco' px-icons.js
-          curl -fLsS --max-time 25 "$root/assets/js/wb-shell.js?v=2" -o wb-shell.js
+          curl -fLsS --max-time 25 "$root/assets/js/wb-shell.js?v=3" -o wb-shell.js
           grep -q 'window.wbConfirm' wb-shell.js
           grep -q 'window.pxBack' wb-shell.js
           curl -fLsS --max-time 25 "$root/assets/js/receipt-access.js?v=1" -o receipt-access.js

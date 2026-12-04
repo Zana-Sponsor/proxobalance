@@ -171,14 +171,32 @@
   window.wbGo = go;
 
   function syncHrefs() {
-    if (!nav || typeof urlFor !== 'function') return;
-    nav.querySelectorAll('a[data-route]').forEach(function (a) {
+    if (typeof urlFor !== 'function') return;
+    document.querySelectorAll('#sideNav a[data-route], #wbTabs a[data-route], #siteHeader a[data-route]').forEach(function (a) {
       try { a.setAttribute('href', urlFor(a.dataset.route)); } catch (_) {}
     });
   }
 
+  /* ── the tab bar (phones and tablets) and the mark in the app bar ─────────────
+     The sidebar's five places, at the bottom. A tab opens its screen inside the app;
+     the tab you are on takes you back to its top. */
+  function onPlaceClick(e) {
+    var a = e.target.closest && e.target.closest('a[data-route]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    if (typeof _route !== 'undefined' && _route === a.dataset.route) {
+      window.scrollTo({ top: 0, left: 0, behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+      return;
+    }
+    go(a.dataset.route);
+  }
+  ['wbTabs', 'siteHeader'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', onPlaceClick);
+  });
+
+  syncHrefs();
   if (nav) {
-    syncHrefs();
     if (!DESKTOP.matches) nav.setAttribute('inert', '');
     nav.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]');
