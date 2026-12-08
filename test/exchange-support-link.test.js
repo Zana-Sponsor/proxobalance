@@ -115,34 +115,62 @@ test('the panel: the card is in the support cases, hidden until a super admin op
 
 // ── dragging it along its edge (support-button.js) ──
 // a screen on which the edge runs from top 76 (highest) to top 716 (lowest); untouched, the button is at 632
-function button({stored=null,high=76,low=716}={}){
-  const on={btn:{},doc:{}},store=new Map(stored==null?[]:[['px_support_place_v1',stored]]),classes=new Set(),vars={};let frames=[],timers=[],keyboard=true;
+function button({stored=null,high=76,low=716,calm=false,fps=60}={}){
+  const on={btn:{},doc:{}},store=new Map(stored==null?[]:[['px_support_place_v1',stored]]),classes=new Set(),vars={};let frame=null,timers=[],keyboard=true,now=1000;
+  const home=()=>classes.has('is-placed')?low-(low-high)*Number(vars['--tg-lift']||0):632,shift=()=>Number(/,(-?[\d.]+)px,/.exec(btn.style.transform)?.[1]||0);
   const btn={style:{transform:'',setProperty:(k,v)=>{if(v==='')delete vars[k];else vars[k]=v;},getPropertyValue:k=>vars[k]||''},
     classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c),toggle:(c,v)=>v?classes.add(c):classes.delete(c)},
-    getBoundingClientRect:()=>({top:classes.has('is-placed')?low-(low-high)*Number(vars['--tg-lift']||0):632}),
+    getBoundingClientRect:()=>({top:home()+shift()}),
     matches:()=>keyboard,setPointerCapture(){},addEventListener:(t,f)=>{on.btn[t]=f;}};
   const document={getElementById:()=>btn,addEventListener:(t,f)=>{on.doc[t]=f;},removeEventListener:(t,f)=>{if(on.doc[t]===f)delete on.doc[t];}};
-  vm.runInNewContext(read('assets/js/support-button.js'),{document,localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},
-    requestAnimationFrame:f=>frames.push(f),cancelAnimationFrame:()=>{frames=[];},setTimeout:f=>timers.push(f)});
-  const ev=(y,o={})=>({pointerId:1,isPrimary:true,button:0,pointerType:'touch',clientX:20,clientY:y,...o});
+  vm.runInNewContext(read('assets/js/support-button.js'),{document,window:{matchMedia:()=>({matches:calm})},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},
+    requestAnimationFrame:f=>{assert.equal(frame,null,'one frame at a time');frame=f;return 1;},setTimeout:f=>timers.push(f)});
+  const ev=(type,y,o={})=>({type,pointerId:1,isPrimary:true,button:0,pointerType:'touch',clientX:20,clientY:y,timeStamp:now,...o}),top=()=>btn.getBoundingClientRect().top;
   const stopped=()=>{const e={prevented:false,preventDefault(){e.prevented=true;},stopImmediatePropagation(){},stopPropagation(){e.stopped=true;}};return e;};
-  return {classes,on,top:()=>Math.round(btn.getBoundingClientRect().top),shift:()=>{frames.splice(0).forEach(f=>f());return btn.style.transform;},saved:()=>store.get('px_support_place_v1'),
-    down:(y,o)=>on.btn.pointerdown(ev(y,o)),move:(y,o)=>on.doc.pointermove?.(ev(y,o)),up:(y,o)=>on.doc.pointerup?.(ev(y,o)),cancel:()=>on.doc.pointercancel?.(ev(0)),
+  // the screen draws for so many ms; answers where the button was in each frame
+  const draw=ms=>{const seen=[];for(const end=now+ms;now<end;){now+=1000/fps;const f=frame;frame=null;f?.(now);seen.push(top());}return seen;};
+  return {classes,on,top:()=>Math.round(top()),draw,busy:()=>frame!==null,transform:()=>btn.style.transform,saved:()=>store.get('px_support_place_v1'),
+    down:(y,o)=>on.btn.pointerdown(ev('pointerdown',y,o)),move:(y,o)=>on.doc.pointermove?.(ev('pointermove',y,o)),up:(y,o)=>on.doc.pointerup?.(ev('pointerup',y,o)),cancel:()=>on.doc.pointercancel?.(ev('pointercancel',0)),
+    // a whole drag: the finger takes its time, stops, and lets go
+    drag(from,to){const seen=[];this.down(from);for(let i=1;i<=20;i++){this.move(from+(to-from)*i/20);seen.push(...draw(16));}seen.push(...draw(300));this.up(to);seen.push(...draw(1500));return seen;},
     click:()=>{const e=stopped();on.btn.click(e);return !e.prevented;},later:()=>timers.splice(0).forEach(f=>f()),
     touch:()=>{const e=stopped();on.btn.touchstart(e);return e;},key:(k,visible=true)=>{keyboard=visible;const e={...stopped(),key:k};e.preventDefault=()=>{e.prevented=true;};on.btn.keydown(e);return !!e.prevented;}};
 }
 test('dragging: the button follows the finger up and down, stays on the screen, and its place is kept',()=>{
   const b=button();assert.equal(b.top(),632);assert.equal(b.classes.size,0,'nobody moved it: it is where it always was');
-  b.down(650);b.move(620);assert.equal(b.shift(),'translate3d(0,-22px,0)');assert.ok(b.classes.has('is-dragging'));
-  b.move(450);assert.equal(b.shift(),'translate3d(0,-192px,0)');
-  b.up(450);assert.equal(b.top(),440);assert.equal(b.saved(),'0.4313');assert.ok(!b.classes.has('is-dragging'));assert.equal(b.shift(),'');
+  b.down(650);b.move(600);assert.ok(b.classes.has('is-dragging'));b.draw(1500);assert.equal(b.top(),590,'the first 8px are still a tap');
+  b.move(450);b.draw(1500);assert.equal(b.top(),440);b.up(450);
+  assert.equal(b.saved(),'0.43125');assert.ok(!b.classes.has('is-dragging'));b.draw(1500);assert.equal(b.top(),440);assert.equal(b.transform(),'');assert.equal(b.busy(),false,'at rest nothing runs');
   assert.equal(button({stored:b.saved()}).top(),440,'the next time too');
   assert.equal(button({stored:b.saved(),high:76,low:262}).top(),182,'and in its share of a shorter screen');
-  b.down(460);b.move(-900);b.up(-900);assert.equal(b.top(),76);assert.equal(b.saved(),'1.0000');
-  b.down(100);b.move(4000);b.up(4000);assert.equal(b.top(),716);assert.equal(b.saved(),'0.0000');
-  b.down(740);b.move(600);b.cancel();assert.equal(b.top(),584,'a drag the phone cuts short stays where it was');
+  b.drag(460,-900);assert.equal(b.top(),76);assert.equal(b.saved(),'1.00000');
+  b.drag(100,4000);assert.equal(b.top(),716);assert.equal(b.saved(),'0.00000');
+  b.down(740);b.move(600);b.cancel();b.draw(1500);assert.equal(b.top(),584,'a drag the phone cuts short stays where it was');
   for(const bad of ['','x','NaN','-1','1.2','Infinity'])assert.equal(button({stored:bad}).top(),632,bad);
   const none=button({high:76,low:76});none.down(650);none.move(300);none.up(300);assert.equal(none.saved(),undefined,'no room: it stays');
+});
+test('dragging: soft and fluid, whatever the finger does',()=>{
+  const speeds=seen=>seen.slice(1).map((y,i)=>y-seen[i]),jerk=v=>Math.max(...v.slice(1).map((x,i)=>Math.abs(x-v[i])));
+  // an uneven finger: 2px, 22px, 4px…
+  const b=button();let y=650;const seen=[b.top()];b.down(y);for(let i=0;i<24;i++){y-=[2,22,4,18,10][i%5];b.move(y);seen.push(...b.draw(33));}seen.push(...b.draw(300));b.up(y);seen.push(...b.draw(1500));
+  const v=speeds(seen);assert.ok(v.every(x=>x<=.01),'up, and never back');assert.ok(Math.max(...v.map(Math.abs))<9);assert.ok(jerk(v)<2.5,String(jerk(v)));
+  // let go in the middle of a move it glides on, slower and slower, and does not swing back
+  const f=button();f.down(650);const g=[];for(let i=1;i<=8;i++){f.move(650-i*12);g.push(...f.draw(16));}f.up(554);const left=f.top(),after=f.draw(2000);g.push(...after);
+  assert.ok(f.top()<left-60,'it glides');assert.ok(Math.abs(f.top()-(632-88))<=120,'not far');assert.ok(speeds(g).every(x=>x<=.01));assert.ok(jerk(speeds(g))<2.5);
+  const late=speeds(after).slice(12);assert.ok(late.every((x,i)=>!i||Math.abs(x)<=Math.abs(late[i-1])+.12),'slower and slower');
+  // at an end it yields a little and comes back
+  const e=button(),end=[];e.down(650);for(let i=1;i<=30;i++){e.move(650-i*30);end.push(...e.draw(16));}end.push(...e.draw(400));
+  assert.ok(Math.min(...end)>=76-8.01&&Math.min(...end)<76-4,String(Math.min(...end)));e.up(-250);const back=e.draw(1500);assert.equal(e.top(),76);assert.ok(Math.min(...back)>=76-8.01);assert.ok(jerk(speeds(back))<1);
+  // turned about at full speed and let go, it still does not pass the ends
+  for(const turn of [-60,-200,-500]){const t=button();t.down(650);const all=[];for(let i=1;i<=10;i++){t.move(650+i*60);all.push(...t.draw(16));}t.move(1250+turn);all.push(...t.draw(16));t.up(1250+turn);all.push(...t.draw(2000));assert.ok(Math.max(...all)<=716+8.01,turn+' '+Math.max(...all));}
+  // caught again while it glides: from where it is, not from where it was going
+  const c=button();c.down(650);for(let i=1;i<=6;i++){c.move(650-i*20);c.draw(16);}c.up(530);c.draw(48);const caught=c.top();c.down(caught+20);c.move(caught+40);const next=c.draw(16)[0];assert.ok(Math.abs(next-caught)<15,caught+' '+next);
+  // the same on a slow phone and on a fast one
+  const path=fps=>{const p=button({fps});p.down(650);p.move(400);p.draw(200);return p.top();};assert.ok(Math.abs(path(30)-path(120))<=4,path(30)+' '+path(120));
+  // the arrow keys too
+  const k=button();k.key('ArrowUp');assert.equal(k.top(),632);k.key('ArrowUp');const keys=k.draw(1000);assert.equal(k.top(),584);assert.ok(keys[0]>625);assert.ok(jerk(speeds(keys))<2.5);
+  // who asked the phone for less motion has none: it is where the finger is
+  const r=button({calm:true});r.down(650);r.move(450);r.draw(16);assert.equal(r.top(),440);r.move(350);r.up(350);r.draw(16);assert.equal(r.top(),340);assert.equal(r.busy(),false);
 });
 test('dragging: a tap still opens Telegram, the end of a drag does not',()=>{
   const b=button();

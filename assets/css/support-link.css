@@ -16,10 +16,11 @@
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   /* a finger on it drags it; the page scrolls from everywhere else (welam-theme.css sets touch-action on every link) */
   touch-action: none !important; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none;
-  transition: background-color 150ms var(--ease-soft), box-shadow 150ms var(--ease-soft);
+  will-change: transform;
+  transition: background-color 240ms var(--ease-soft), box-shadow 240ms var(--ease-soft);
 }
 #tgSupport.tg-support::after { content: ""; position: absolute; inset: -4px -8px -4px 0; }
-#tgSupport .tg-support-ico { display: block; flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 50%; pointer-events: none; transition: transform 150ms var(--ease-soft); }
+#tgSupport .tg-support-ico { display: block; flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 50%; pointer-events: none; transition: transform 240ms var(--ease-soft); }
 #tgSupport .tg-support-lbl { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 #tgSupport.tg-support:active { background: var(--c-subtle); }
 #tgSupport.tg-support:active .tg-support-ico { transform: scale(.94); }
@@ -49,7 +50,7 @@ body #tgSupport.tg-support.is-placed {
   bottom: calc(var(--tg-low) + var(--tg-lift, 0) * max(0px, 100svh - var(--tg-low) - var(--tg-high) - var(--tg-height)));
 }
 body #tgSupport.tg-support.is-dragging {
-  background: var(--c-surface); cursor: grabbing; will-change: transform;
+  background: var(--c-surface); cursor: grabbing;
   box-shadow: 0 2px 4px rgb(16 24 40 / .08), 0 16px 32px -8px rgb(16 24 40 / .28);
 }
 @media (prefers-reduced-motion: reduce) { #tgSupport.tg-support, #tgSupport .tg-support-ico { transition: none; } }
