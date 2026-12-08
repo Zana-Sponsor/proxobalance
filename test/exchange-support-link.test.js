@@ -112,3 +112,57 @@ test('the panel: the card is in the support cases, hidden until a super admin op
   for(const id of ['slUrl','slSave','slErr','slInfo','slOpen'])assert.ok(page.includes(`id="${id}"`),id);
   assert.match(read('assets/js/exchange-support-link.js'),/card\.hidden=!\(typeof isSuperAdmin==='function'&&isSuperAdmin\(\)\)/);
 });
+
+// ── dragging it along its edge (support-button.js) ──
+// a screen on which the edge runs from top 76 (highest) to top 716 (lowest); untouched, the button is at 632
+function button({stored=null,high=76,low=716}={}){
+  const on={btn:{},doc:{}},store=new Map(stored==null?[]:[['px_support_place_v1',stored]]),classes=new Set(),vars={};let frames=[],timers=[],keyboard=true;
+  const btn={style:{transform:'',setProperty:(k,v)=>{if(v==='')delete vars[k];else vars[k]=v;},getPropertyValue:k=>vars[k]||''},
+    classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c),toggle:(c,v)=>v?classes.add(c):classes.delete(c)},
+    getBoundingClientRect:()=>({top:classes.has('is-placed')?low-(low-high)*Number(vars['--tg-lift']||0):632}),
+    matches:()=>keyboard,setPointerCapture(){},addEventListener:(t,f)=>{on.btn[t]=f;}};
+  const document={getElementById:()=>btn,addEventListener:(t,f)=>{on.doc[t]=f;},removeEventListener:(t,f)=>{if(on.doc[t]===f)delete on.doc[t];}};
+  vm.runInNewContext(read('assets/js/support-button.js'),{document,localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},
+    requestAnimationFrame:f=>frames.push(f),cancelAnimationFrame:()=>{frames=[];},setTimeout:f=>timers.push(f)});
+  const ev=(y,o={})=>({pointerId:1,isPrimary:true,button:0,pointerType:'touch',clientX:20,clientY:y,...o});
+  const stopped=()=>{const e={prevented:false,preventDefault(){e.prevented=true;},stopImmediatePropagation(){},stopPropagation(){e.stopped=true;}};return e;};
+  return {classes,on,top:()=>Math.round(btn.getBoundingClientRect().top),shift:()=>{frames.splice(0).forEach(f=>f());return btn.style.transform;},saved:()=>store.get('px_support_place_v1'),
+    down:(y,o)=>on.btn.pointerdown(ev(y,o)),move:(y,o)=>on.doc.pointermove?.(ev(y,o)),up:(y,o)=>on.doc.pointerup?.(ev(y,o)),cancel:()=>on.doc.pointercancel?.(ev(0)),
+    click:()=>{const e=stopped();on.btn.click(e);return !e.prevented;},later:()=>timers.splice(0).forEach(f=>f()),
+    touch:()=>{const e=stopped();on.btn.touchstart(e);return e;},key:(k,visible=true)=>{keyboard=visible;const e={...stopped(),key:k};e.preventDefault=()=>{e.prevented=true;};on.btn.keydown(e);return !!e.prevented;}};
+}
+test('dragging: the button follows the finger up and down, stays on the screen, and its place is kept',()=>{
+  const b=button();assert.equal(b.top(),632);assert.equal(b.classes.size,0,'nobody moved it: it is where it always was');
+  b.down(650);b.move(620);assert.equal(b.shift(),'translate3d(0,-22px,0)');assert.ok(b.classes.has('is-dragging'));
+  b.move(450);assert.equal(b.shift(),'translate3d(0,-192px,0)');
+  b.up(450);assert.equal(b.top(),440);assert.equal(b.saved(),'0.4313');assert.ok(!b.classes.has('is-dragging'));assert.equal(b.shift(),'');
+  assert.equal(button({stored:b.saved()}).top(),440,'the next time too');
+  assert.equal(button({stored:b.saved(),high:76,low:262}).top(),182,'and in its share of a shorter screen');
+  b.down(460);b.move(-900);b.up(-900);assert.equal(b.top(),76);assert.equal(b.saved(),'1.0000');
+  b.down(100);b.move(4000);b.up(4000);assert.equal(b.top(),716);assert.equal(b.saved(),'0.0000');
+  b.down(740);b.move(600);b.cancel();assert.equal(b.top(),584,'a drag the phone cuts short stays where it was');
+  for(const bad of ['','x','NaN','-1','1.2','Infinity'])assert.equal(button({stored:bad}).top(),632,bad);
+  const none=button({high:76,low:76});none.down(650);none.move(300);none.up(300);assert.equal(none.saved(),undefined,'no room: it stays');
+});
+test('dragging: a tap still opens Telegram, the end of a drag does not',()=>{
+  const b=button();
+  b.down(650);b.up(650);assert.equal(b.click(),true);
+  b.down(650);b.move(655);b.up(655);assert.equal(b.click(),true,'a tap is never perfectly still');assert.equal(b.saved(),undefined);
+  b.down(650);b.move(500);b.up(500);assert.equal(b.click(),false);b.later();assert.equal(b.click(),true,'the next tap opens');
+  b.down(500);b.move(400);b.up(400);b.down(400);b.up(400);assert.equal(b.click(),true,'a tap at once after a drag opens too');
+  const m=button();m.down(650,{button:2,pointerType:'mouse'});m.move(500,{pointerType:'mouse'});assert.equal(m.saved(),undefined,'the right button does not drag');
+  m.down(650,{isPrimary:false});m.move(500);assert.ok(!m.classes.has('is-dragging'),'nor a second finger');
+});
+test('dragging: the page is left alone',()=>{
+  const b=button();
+  assert.equal(b.on.doc.pointermove,undefined,'nothing listens on the page until the button is pressed');
+  b.down(650);b.move(500);b.up(500);assert.deepEqual(Object.keys(b.on.doc),[]);
+  assert.equal(b.touch().stopped,true,'pull-to-refresh does not see it');
+  assert.ok(!('wheel' in b.on.btn)&&!('touchmove' in b.on.btn));
+  assert.equal(b.key('ArrowUp'),true);assert.equal(b.key('ArrowDown',false),false,'after a click the arrows scroll the page');assert.equal(b.key('PageDown'),false);
+  const css=read('assets/css/support-link.css');
+  assert.match(css,/touch-action: none !important/,'the theme sets touch-action on every link');
+  assert.match(css,/is-placed \{[^}]*100vh[^}]*100svh/);
+  assert.match(index,/<a class="tg-support" id="tgSupport"[^>]*draggable="false">/);
+  assert.ok(index.indexOf('/assets/js/support-button.js')>index.indexOf('id="tgSupport"'));
+});

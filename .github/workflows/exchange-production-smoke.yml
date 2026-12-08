@@ -23,6 +23,8 @@ jobs:
                grep -q 'banners.js?v=5' current-index.html &&
                grep -q 'id="tgSupport"' current-index.html &&
                grep -q 'support-link.js?v=1' current-index.html &&
+               grep -q 'support-button.js?v=1' current-index.html &&
+               grep -q 'support-link.css?v=2' current-index.html &&
                grep -q 'profile-head.css?v=1' current-index.html &&
                grep -q 'exchange-form.css?v=16' current-index.html &&
                grep -q 'auth-progress.css?v=1' current-index.html &&
