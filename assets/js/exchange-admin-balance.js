@@ -104,15 +104,26 @@
     $('cErr').hidden=true;$('confirm').classList.add('open');
   }
 
+  // through the panel's server: the same database rules, and a failure is kept in the panel's balance log
+  async function adjust(payload){
+    try{
+      var s=await sb.auth.getSession(),token=s&&s.data&&s.data.session&&s.data.session.access_token;
+      if(!token)return {error:ERR.AUTH_REQUIRED};
+      var res=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+        body:JSON.stringify({action:'balance_manual_adjust',payload:payload})});
+      var body=await res.json();
+      return res.ok&&body.ok?{data:body.data}:{error:body.error||errText()};
+    }catch(e){return {error:errText(e)}}
+  }
   async function execute(){
     if(busy)return;
     var a=amount(),n=$('note').value.trim(),o=$('ord').value.trim().toUpperCase();
     var sig=[cur.id,mode,a,n,mode==='refund'?o:''].join('|');
     if(!pending||pending.sig!==sig)pending={sig:sig,key:uuid()};      // a retry of the same operation reuses its key → never doubles
     busy=true;$('cYes').disabled=true;$('cYes').textContent='دەسپێدەکات...';$('cErr').hidden=true;
-    var r=await sb.rpc('ex_admin_adjust_balance',{p_user_id:cur.id,p_mode:mode,p_amount_iqd:a,p_note:n,p_request_key:pending.key,p_order_code:(mode==='refund'&&o)?o:null});
+    var r=await adjust({user_id:cur.id,mode:mode,amount_iqd:a,note:n,request_key:pending.key,order_code:(mode==='refund'&&o)?o:null,confirmed:true});
     busy=false;$('cYes').disabled=false;$('cYes').textContent='پشتڕاستکردنەوە و جێبەجێکردن';
-    if(r.error){$('cErr').textContent=errText(r.error);$('cErr').hidden=false;return}
+    if(r.error){$('cErr').textContent=r.error;$('cErr').hidden=false;return}
     pending=null;
     var res=r.data||{};
     cur.bal=Number(res.balance_after_iqd!=null?res.balance_after_iqd:cur.bal);

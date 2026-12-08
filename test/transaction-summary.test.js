@@ -150,5 +150,5 @@ test('direct route is rewritten securely and its token is redacted from analytic
   assert.ok(vercel.headers.some(rule => rule.source === '/orders/:token' && rule.headers.some(h => h.key === 'Referrer-Policy' && h.value === 'no-referrer')));
   assert.match(app, /function safeAppTelemetryPath\(\)\{return summaryTokenFromPath\(\)\?'/);
   assert.match(app, /path:safeAppTelemetryPath\(\)/);
-  assert.match(app, /\[operation,stage,code,safeAppTelemetryPath\(\)\]/);
+  assert.match(app, /\[operation,stage,code,safeAppTelemetryPath\(\),/);
 });

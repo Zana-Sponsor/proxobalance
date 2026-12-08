@@ -106,16 +106,22 @@ async function securityRequest(view, options={}){
 async function adminApiRequest(action, payload={}){
   const {data:{session}}=await sb.auth.getSession();
   if(!session) throw new Error('تکایە دووبارە بچۆ ژوورەوە');
-  const response=await fetch('/api/admin',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
-    body:JSON.stringify({action,payload})
-  });
-  let body={};
+  // without an answer from the panel's own server, a balance credit or debit is reported from here (exchange-balance-log.js)
+  const noAnswer=error=>{ if(typeof ProxoBalanceLog==='object') ProxoBalanceLog.noAnswer(action,payload,error); throw error; };
+  let response,body=null;
+  try{
+    response=await fetch('/api/admin',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
+      body:JSON.stringify({action,payload})
+    });
+  }catch(error){ noAnswer(error); }
   try{ body=await response.json(); }catch(_){}
-  if(!response.ok || !body.ok){
-    const error=new Error(body.error||'هەڵەی پەیوەندی بە سێرڤەر');
-    error.code=body.code;error.status=response.status;throw error;
+  if(!response.ok || !body?.ok){
+    const error=new Error(body?.error||'هەڵەی پەیوەندی بە سێرڤەر');
+    error.code=body?.code;error.status=response.status;
+    if(!body) noAnswer(error);
+    throw error;
   }
   return body.data;
 }
@@ -263,7 +269,7 @@ const pageConfig = {
   cases:{ title:'کەیسەکانی کڕیار', sub:'وێنە، وردەکاری و چارەسەرکردنی کێشەکانی کڕیار', load: ()=>loadSupportCasesAdmin() },
 
   security:{ title:'ئاسایش و IP', sub:'ڕووداوە گومانلێکراوەکان و بلۆککردنی IP و پەڕەی ئاگادارکردنەوە', load: ()=>loadSecurity() },
-  errors:{ title:'لۆگی هەڵەکان', sub:'هەڵەکانی ماڵپەڕی بەکارهێنەر و سێرڤەر', load: ()=>loadErrorLogs() },
+  errors:{ title:'لۆگی هەڵەکان', sub:'هەڵەکانی ماڵپەڕ، سێرڤەر و باڵانس', load: ()=>loadErrorLogs() },
 };
 let _curPage='dashboard';
 // Leaving a section resets it: searches are emptied, every filter row goes back to
@@ -492,7 +498,7 @@ async function saveSupportCaseAdmin(id){
 let _errorLogs=[];
 let _errorFilter='unresolved';
 let _errorPoll=null;
-let _lastErrorCount=null;
+let _lastErrorCount=null, _lastErrorTotal=null;
 
 // What each row means, in plain words. operation / code come from the API
 // (auth.js, admin.js, notify-order.js), the database (WhatsApp worker) and
@@ -511,6 +517,8 @@ const ERROR_TITLES={
   auth_server:'هەڵەی سێرڤەری چوونەژوورەوە',
   order_submission:'ناردنی داواکاری سەرنەکەوت',
   order_correction:'ڕاستکردنەوەی داواکاری سەرنەکەوت',
+  order_cancel:'هەڵوەشاندنەوەی داواکاری سەرنەکەوت',
+  balance_payout:'ناردنی باڵانس سەرنەکەوت',
   kyc_submit:'ناردنی ناسنامە سەرنەکەوت',
   kyc_status:'بارکردنی دۆخی ناسنامە سەرنەکەوت',
   support_case_submission:'ناردنی کەیسی پشتگیری سەرنەکەوت',
@@ -573,18 +581,21 @@ async function loadErrorLogSummary(notify=true){
   try{
     const stats=await adminApiRequest('error_log_summary');
     const unresolved=Number(stats?.unresolved||0);
+    // the sidebar also counts the balance failures that no rule explains; refusals wait in their own tab
+    const total=unresolved+Number(stats?.balance?.errors||0);
     const badge=document.getElementById('sbErrorCount');
     if(badge){
-      badge.textContent=unresolved>99?'99+':unresolved;
-      badge.style.display=unresolved?'inline-flex':'none';
+      badge.textContent=total>99?'99+':total;
+      badge.style.display=total?'inline-flex':'none';
     }
+    if(typeof ProxoBalanceLog==='object') ProxoBalanceLog.summary(unresolved,stats?.balance);
     const set=(id,value)=>{ const el=document.getElementById(id); if(el) el.textContent=formatNum(value||0); };
     set('errUnresolved',unresolved); set('errLast24h',stats?.last_24h); set('errCritical',stats?.critical);
-    if(notify && unresolved>0 && (_lastErrorCount===null || unresolved>_lastErrorCount)){
-      const added=_lastErrorCount===null?unresolved:unresolved-_lastErrorCount;
+    if(notify && total>0 && (_lastErrorTotal===null || total>_lastErrorTotal)){
+      const added=_lastErrorTotal===null?total:total-_lastErrorTotal;
       showToast(added+' لۆگی هەڵەی نوێ هەیە','rd');
     }
-    _lastErrorCount=unresolved;
+    _lastErrorCount=unresolved; _lastErrorTotal=total;
     return stats;
   }catch(_){ return null; }
 }
@@ -1994,7 +2005,7 @@ async function confirmApproveOrder(){
         p_confirmed_payout_iqd:payload.confirmed_payout_iqd,p_confirmed_received:true,
         p_confirmed_paid:payload.confirmed_paid,p_payout_receipt_url:payload.payout_receipt_url,
         p_admin_note:payload.admin_note,p_approval_refund_iqd:refundAmount,p_approval_refund_note:payload.approval_refund_note
-      }});if(error)throw error;saved=result?.order;
+      }});if(error){if(typeof ProxoBalanceLog==='object')await ProxoBalanceLog.approvalRefund(payload,error);throw error;}saved=result?.order;
       if(!saved||saved.id!==order.id||saved.status!==STATUS_APPROVED||Number(saved.payout_iqd)!==p.payout_iqd-refundAmount||Number(saved.shortfall_refunded_iqd)!==p.remainder_iqd+refundAmount)throw Error('وەڵامی ڕیفاوند تەواو نەگەیشت؛ هەمان داواکاری دووبارە بپشکنە.');
     }else{
       saved=await adminApiRequest('approve_order',payload);

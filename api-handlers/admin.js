@@ -219,8 +219,8 @@ function settlementError(error) {
 async function settlementRpc(name, args, record) {
   let result;
   try { result = await db.rpc(name, args); }
-  catch (error) { throw settlementError(error); }
-  if (result?.error) throw settlementError(result.error);
+  catch (error) { throw {...settlementError(error),db:error}; }
+  if (result?.error) throw {...settlementError(result.error),db:result.error};
   // JSON and single-row table encodings are both used by PostgREST versions.
   const data = Array.isArray(result?.data)
     ? result.data.length === 1 ? result.data[0] : null : result?.data;
@@ -315,7 +315,7 @@ async function audit(adminId, action, targetUserId, detail) {
 export function assertStaffAction(profile,action){
   // account mutations are super-admin only (ordinary admins get read-only account controls)
   if(['set_ban','account_set_password','account_contact_update','order_update'].includes(action) && profile.role!=='super_admin')throw {status:403,code:'super_admin_required',message:'SUPER_ADMIN_REQUIRED'};
-  if(['error_log_summary','list_error_logs','resolve_error_log','resolve_all_error_logs','activity_overview','activity_user','whatsapp_subscribers','whatsapp_set','site_controls','site_control_set','site_schedule_save','site_schedule_delete','admin_alert_phones','admin_alert_phone_save','admin_alert_phone_delete'].includes(action)&&profile.role!=='super_admin')throw {status:403,code:'super_admin_required',message:'SUPER_ADMIN_REQUIRED'};
+  if(['error_log_summary','list_error_logs','resolve_error_log','resolve_all_error_logs','balance_failure_list','balance_failure_resolve','balance_failure_resolve_all','activity_overview','activity_user','whatsapp_subscribers','whatsapp_set','site_controls','site_control_set','site_schedule_save','site_schedule_delete','admin_alert_phones','admin_alert_phone_save','admin_alert_phone_delete'].includes(action)&&profile.role!=='super_admin')throw {status:403,code:'super_admin_required',message:'SUPER_ADMIN_REQUIRED'};
   if(profile.role==='super_admin' || profile.staff_permissions==null)return;
   const permissions={
     ping:'view',account_balances:'view',balance_dashboard:'view',balance_lookup_order:'view',
@@ -326,7 +326,7 @@ export function assertStaffAction(profile,action){
     balance_credit_refund:'refunds',balance_credit_shortfall:'refunds',balance_refund_report:'refunds',
     balance_manual_find:'refunds',balance_manual_overview:'refunds',balance_manual_adjust:'refunds',
     order_set_status:'approve_orders',order_delete:'approve_orders',order_actions_list:'view',
-    order_review:'approve_orders',order_cancel_refund:'refunds',order_refund:'refunds',
+    order_review:'approve_orders',order_cancel_refund:'refunds',order_refund:'refunds',balance_failure_report:'view',
     balance_cancel_payout:'refunds',balance_abort_processing:'refunds',
     balance_claim_payout:'approve_orders',balance_mark_payout_paid:'approve_orders'
   };
@@ -350,8 +350,8 @@ const MANUAL_BALANCE_ERRORS=[
 function manualBalanceError(error){
   const message=String(error?.message||'');
   for(const [needle,status,code,text] of MANUAL_BALANCE_ERRORS)
-    if(message.includes(needle))return {status,code,message:text};
-  return {status:500,code:'manual_balance_failed',message:'کردارەکە ئەنجام نەدرا؛ دووبارە هەوڵ بدەرەوە'};
+    if(message.includes(needle))return {status,code,message:text,db:error};
+  return {status:500,code:'manual_balance_failed',message:'کردارەکە ئەنجام نەدرا؛ دووبارە هەوڵ بدەرەوە',db:error};
 }
 
 const ORDER_ADMIN_STATUSES=['چاوەڕوانە','لەژێر پێداچوونەوەدایە','پێویستی بە ڕاستکردنەوەیە','ڕاستکراوەتەوە','پەسەندکرا','ڕەتکرا','هەڵوەشێنرایەوە'];
@@ -417,9 +417,9 @@ function orderAdminError(error){
         const m=message.match(/(?:FIELD_REQUIRED|FIELD_TOO_LONG|FIELD_INVALID):([a-z_]+)/);
         if(m&&ORDER_FIELD_LABELS[m[1]])out=`${ORDER_FIELD_LABELS[m[1]]}: ${text}`;
       }
-      return {status,code,message:out};
+      return {status,code,message:out,db:error};
     }
-  return {status:500,code:'order_admin_failed',message:'کردارەکە ئەنجام نەدرا؛ دووبارە هەوڵ بدەرەوە'};
+  return {status:500,code:'order_admin_failed',message:'کردارەکە ئەنجام نەدرا؛ دووبارە هەوڵ بدەرەوە',db:error};
 }
 
 // ── account e-mail / number (admin) ─────────────────────────────
@@ -526,10 +526,10 @@ const actions = {
     if(error){
       const message=String(error.message||'');
       if(/RECEIPT_HAS_MULTIPLE_ORDERS|RECEIPT_ALREADY_REFUNDED/.test(message))
-        throw {status:409,code:'receipt_used',message:'ئەم پسوولەیە لە داواکارییەکی تریشدا بەکارهاتووە؛ بە دەست بیپشکنە'};
+        throw {status:409,code:'receipt_used',message:'ئەم پسوولەیە لە داواکارییەکی تریشدا بەکارهاتووە؛ بە دەست بیپشکنە',db:error};
       if(/ORDER_NOT_ELIGIBLE/.test(message))
-        throw {status:409,code:'not_eligible',message:'ئەم داواکارییە ناتوانرێت بۆ باڵانس بگەڕێنرێتەوە'};
-      throw {status:500,code:'refund_failed',message:'گەڕاندنەوەکە ئەنجام نەدرا؛ دووبارە هەوڵ بدەرەوە'};
+        throw {status:409,code:'not_eligible',message:'ئەم داواکارییە ناتوانرێت بۆ باڵانس بگەڕێنرێتەوە',db:error};
+      throw {status:500,code:'refund_failed',message:'گەڕاندنەوەکە ئەنجام نەدرا؛ دووبارە هەوڵ بدەرەوە',db:error};
     }
     await audit(ctx.user.id,'order_cancel_refund',order.user_id||null,id);
     return {ok:true,refund:data};
@@ -921,7 +921,7 @@ const actions = {
           reference_id:order_id,details:{code:error.code,actor:ctx.user.id}
         });
       }
-      throw {status:409,code:error.code||'refund_failed',message:error.message};
+      throw {status:409,code:error.code||'refund_failed',message:error.message,db:error};
     }
     return data;
   },
@@ -962,7 +962,7 @@ const actions = {
       const status=stale?409:error.code==='42501'?403:error.code==='22023'?400:
         error.code==='P0002'?404:['23505','23514','P0001'].includes(error.code)?409:500;
       const code=stale?'shortfall_stale':error.code||'shortfall_failed';
-      throw {status,code,
+      throw {status,code,db:error,
         message:status===500?'The shortfall could not be saved; retry with the same submission':error.message};
     }
     // PostgREST may serialize the composite result as a row or a one-row array.
@@ -1037,7 +1037,7 @@ const actions = {
       p_bank_reference:String(bank_reference||'').trim().slice(0,160),
       p_confirmed_unpaid:true
     });
-    if(error)throw {status:409,code:error.code||'abort_failed',message:error.message};
+    if(error)throw {status:409,code:error.code||'abort_failed',message:error.message,db:error};
     return data;
   },
 
@@ -1046,7 +1046,7 @@ const actions = {
       p_payout_id:payout_id,p_actor:ctx.user.id,
       p_reason:String(reason||'Cancelled by admin').slice(0,500)
     });
-    if(error)throw {status:409,code:error.code||'cancel_failed',message:error.message};
+    if(error)throw {status:409,code:error.code||'cancel_failed',message:error.message,db:error};
     await audit(ctx.user.id,'balance_payout_cancelled',data.user_id,String(data.id));
     return data;
   },
@@ -1062,7 +1062,7 @@ const actions = {
       p_receipt_url:String(receipt_url||'').trim().slice(0,2000),
       p_note:String(note||'').trim().slice(0,500)
     });
-    if(error)throw {status:409,code:error.code||'payout_failed',message:error.message};
+    if(error)throw {status:409,code:error.code||'payout_failed',message:error.message,db:error};
     return data;
   },
 
@@ -1372,17 +1372,23 @@ const actions = {
   async error_log_summary(_payload, _ctx) {
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     // warnings (the customer's own connection, refused requests) are not counted as errors
-    const [unresolvedResult, recentResult, criticalResult] = await Promise.all([
+    const failures = () => db.from('ex_balance_failures').select('id', { count: 'exact', head: true });
+    const [unresolvedResult, recentResult, criticalResult, balanceOpen, balanceRecent, balanceErrors] = await Promise.all([
       db.from('ex_error_logs').select('id', { count: 'exact', head: true }).is('resolved_at', null).neq('severity', 'warning'),
       db.from('ex_error_logs').select('id', { count: 'exact', head: true }).gte('last_seen', since).neq('severity', 'warning'),
-      db.from('ex_error_logs').select('id', { count: 'exact', head: true }).is('resolved_at', null).eq('severity', 'critical')
+      db.from('ex_error_logs').select('id', { count: 'exact', head: true }).is('resolved_at', null).eq('severity', 'critical'),
+      failures().is('resolved_at', null),
+      failures().gte('last_seen', since),
+      failures().is('resolved_at', null).neq('outcome', 'refused')
     ]);
     const failed = [unresolvedResult, recentResult, criticalResult].find(result => result.error);
     if (failed) throw { status: 500, code: 'db_error', message: failed.error.message };
     return {
       unresolved: unresolvedResult.count || 0,
       last_24h: recentResult.count || 0,
-      critical: criticalResult.count || 0
+      critical: criticalResult.count || 0,
+      // failed balance credits and debits; errors: the ones no rule explains
+      balance: { unresolved: balanceOpen.count || 0, last_24h: balanceRecent.count || 0, errors: balanceErrors.count || 0 }
     };
   },
 
@@ -1587,6 +1593,48 @@ const actions = {
     if (error) throw { status: 500, code: 'db_error', message: error.message };
     await audit(ctx.user.id, 'resolve_all_error_logs', null, String((data || []).length));
     return { resolved: (data || []).length };
+  },
+
+  // ── balance credits and debits that failed (_lib/balance-failures.js) ──
+  async balance_failure_list({ status = 'unresolved' }, _ctx) {
+    let query = db.from('ex_balance_failures').select('*').order('last_seen', { ascending: false }).limit(300);
+    if (status === 'unresolved') query = query.is('resolved_at', null);
+    if (status === 'resolved') query = query.not('resolved_at', 'is', null);
+    const { data, error } = await query;
+    if (error) throw { status: 500, code: 'db_error', message: error.message };
+    const rows = data || [];
+    const ids = [...new Set(rows.flatMap(row => [row.user_id, row.actor_id, row.resolved_by]).filter(Boolean))];
+    const people = await balanceRelationRows('ex_profiles', 'id,full_name,username,phone,email', ids);
+    const byId = new Map(people.map(person => [person.id, person]));
+    const person = id => byId.get(id) || null;
+    return rows.map(({ dedupe_key: _key, ...row }) => ({ ...row,
+      user: person(row.user_id), actor: person(row.actor_id), resolver: person(row.resolved_by) }));
+  },
+  async balance_failure_resolve({ id }, ctx) {
+    if (!isUuid(id)) throw { status: 400, code: 'bad_input', message: 'id is required' };
+    const { data, error } = await db.from('ex_balance_failures')
+      .update({ resolved_at: new Date().toISOString(), resolved_by: ctx.user.id })
+      .eq('id', id.toLowerCase()).is('resolved_at', null).select('id').maybeSingle();
+    if (error) throw { status: 500, code: 'db_error', message: error.message };
+    if (data) await audit(ctx.user.id, 'balance_failure_resolve', null, data.id);
+    return { id, resolved: !!data };
+  },
+  // only what the admin has on screen: an entry that arrives meanwhile, or grows, stays open
+  async balance_failure_resolve_all({ before }, ctx) {
+    if (!validApprovalTimestamp(before)) throw { status: 400, code: 'bad_input', message: 'before is required' };
+    const { data, error } = await db.from('ex_balance_failures')
+      .update({ resolved_at: new Date().toISOString(), resolved_by: ctx.user.id })
+      .is('resolved_at', null).lte('last_seen', before).select('id');
+    if (error) throw { status: 500, code: 'db_error', message: error.message };
+    await audit(ctx.user.id, 'balance_failure_resolve_all', null, String((data || []).length));
+    return { resolved: (data || []).length };
+  },
+  // the panel's own report of a failure this server never saw: no connection, or an approval with a refund
+  async balance_failure_report({ action, payload, code, message, status, network, occurred_at }, ctx) {
+    const id = await logBalanceFailure(ctx.req, String(action || ''), payload, ctx.user,
+      { code: typeof code === 'string' ? code : null, message, status, network: network === true,
+        db: network !== true && typeof message === 'string' ? { code, message } : null }, occurred_at);
+    return { logged: !!id };
   }
 };
 
@@ -1598,6 +1646,19 @@ async function logAdminFailure(req, options) {
     securityLib = securityLib || await import('./_lib/security.js');
     await securityLib.recordAppError(securityLib.requestContext(req), options);
   } catch { /* logging must never change the answer */ }
+}
+
+// A failed credit or debit of a customer's balance has a log of its own. Returns the entry's id, or null
+// when the action does not touch a balance.
+async function logBalanceFailure(req, action, payload, user, problem, reportedAt = null) {
+  try {
+    const failures = await import('./_lib/balance-failures.js');
+    const attempt = failures.panelAttempt(action, payload);
+    if (!attempt) return null;
+    securityLib = securityLib || await import('./_lib/security.js');
+    return await failures.recordBalanceFailure(securityLib.requestContext(req),
+      { ...attempt, actor_id: user?.id, ...(reportedAt ? { occurred_at: reportedAt, device_report: true } : {}) }, problem);
+  } catch { return null; }
 }
 
 // ── handler ──────────────────────────────────────────────────
@@ -1612,24 +1673,26 @@ export default async function handler(req, res) {
     return fail(res, 500, 'Server is not configured', 'missing_env');
   }
 
-  let adminAction = '', adminUser = null;
+  let adminAction = '', adminPayload = null, adminUser = null;
   try {
-    const ctx  = await requireAdmin(req);
+    const ctx  = { ...await requireAdmin(req), req };
     adminUser = ctx.user;
     const body = await readBody(req);
     const name = String(body.action || '');
     adminAction = name;
+    adminPayload = body.payload || {};
     const run  = actions[name];
 
     if (!run) return fail(res, 400, 'Unknown action: ' + name, 'unknown_action');
 
     assertStaffAction(ctx.profile,name);
 
-    const data = await run(body.payload || {}, ctx);
+    const data = await run(adminPayload, ctx);
     return ok(res, data);
 
   } catch (err) {
-    if (!err?.status || err.status >= 500) {
+    const balanceFailure = await logBalanceFailure(req, adminAction, adminPayload, adminUser, err);
+    if (!balanceFailure && (!err?.status || err.status >= 500)) {
       // a real failure inside the panel: it belongs in the error log too
       await logAdminFailure(req, {
         source: 'server', severity: 'error', operation: `admin:${adminAction || 'unknown'}`.slice(0, 100),

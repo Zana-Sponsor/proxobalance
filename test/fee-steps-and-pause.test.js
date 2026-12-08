@@ -81,7 +81,7 @@ test('switches are read at most every 10 seconds, and an unreadable table keeps 
 
 test('server: every customer action that a switch covers checks it', () => {
   const orders = read('api-handlers/orders.js');
-  assert.match(orders, /const paused = await sectionPaused\(balanceSource \? \['exchange', 'balance'\] : \['exchange'\]\);\n  if \(paused\) return json\(res, 423, pausedBody\(paused\)\);/);
+  assert.match(orders, /const paused = await sectionPaused\(balanceSource \? \['exchange', 'balance'\] : \['exchange'\]\);\n  if \(paused\) return refuse\(423, pausedBody\(paused\)\);/);
   assert.match(read('api-handlers/balance.js'), /if\(action!=='request_payout'\)return json\(res,422,\{error:'Unknown balance action'\}\);\n  const paused=await sectionPaused\(\['balance'\]\);/);
   const authSrc = read('api-handlers/auth.js');
   for (const [action, key] of [['signup_start', 'signup'], ['signup_finish', 'signup'], ['login_start', 'login'], ['reset_finish', 'login'], ['phone_change_start', 'phone'], ['email_change_finish', 'email'], ['password_change', 'password']])

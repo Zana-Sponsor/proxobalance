@@ -262,6 +262,7 @@ test('all IQD funding sources reject fractional principal before creating or deb
     if (url.pathname === '/rest/v1/rpc/ex_ip_check') return response([{banned:false}]);
     if (url.pathname === '/auth/v1/user') return response({id:'user-1'});
     if (url.pathname === '/rest/v1/rpc/ex_record_event') return response(null);
+    if (url.pathname === '/rest/v1/rpc/ex_balance_failure_record') return response(null);   // the panel's log, not money
     businessCalls.push(url.pathname);
     throw Error('Fractional IQD reached business database: ' + url.pathname);
   };

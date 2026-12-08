@@ -25,7 +25,7 @@ async function balanceApi(method,body){
   try{result=await response.json();}catch(_){}
   if(!response.ok||!result.ok){
     const e=new Error(result.error||'نەتوانرا زانیاریی باڵانس بار بکرێت');
-    e.status=response.status;throw e;
+    e.status=response.status;e.balanceLogged=!!response.headers?.get?.('x-balance-failure');throw e;
   }
   return result;
 }
@@ -165,7 +165,15 @@ async function requestBalancePayout(event){
     document.getElementById('balancePayoutForm').hidden=true;
     showToast('داواکاری نێردرا؛ باڵانس تا پەسەندکردن گیراوە','success');
     await loadMyBalance();
-  }catch(e){showToast(e.message,'error');}finally{btn.disabled=false;}
+  }catch(e){
+    reportBalancePayout(e,{action:'payout_request',amount_iqd:amount,request_key:_balanceRequestKey,to_method:wallet,recipient:number});
+    showToast(e.message,'error');
+  }finally{btn.disabled=false;}
+}
+// a failure the server did not log itself still reaches the panel's balance log
+function reportBalancePayout(error,balance){
+  if(!error?.balanceLogged&&typeof reportAppError==='function')
+    reportAppError(error,{operation:'balance_payout',stage:balance.action,balance});
 }
 async function cancelMyBalancePayout(id){
   const question='داواکاری هەڵبوەشێتەوە و پارەکە بگەڕێتەوە بۆ باڵانسی بەردەست؟';
@@ -173,7 +181,10 @@ async function cancelMyBalancePayout(id){
   try{await balanceApi('POST',{action:'cancel_payout',payout_id:id});
     showToast('باڵانس بۆ هەژمارەکەت گەڕێندرایەوە','success');
     await loadMyBalance();
-  }catch(e){showToast(e.message,'error');}
+  }catch(e){
+    reportBalancePayout(e,{action:'payout_cancel',payout_id:id});
+    showToast(e.message,'error');
+  }
 }
 
 // Refresh when the customer returns to Send or resumes the page after a refund.

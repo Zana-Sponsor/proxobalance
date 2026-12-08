@@ -132,3 +132,11 @@ This exchange path is controlled by the AccountBalance wallet lock and outgoing 
 - **Refund from the order.** `order_refund` → `ex_admin_order_refund` rejects a waiting order, or finishes a rejected or cancelled one, and credits any amount up to what was sent. One refund per order; `ex_orders.balance_refund_iqd` is copied from its `ex_refund_cases` row. Approved orders use `balance_credit_shortfall` as before.
 - **Amount correction.** `order_update` → `ex_admin_order_update_atomic` (super admin, before approval or refund). An order paid from the balance has its first debit returned and the corrected amount debited, and points at the new debit, so approval, cancel and refund keep working.
 - **Checks.** `test/exchange-order-refund-edit.sql` runs against the real database rules and rolls itself back.
+
+## Balance failure log (2026-12-08)
+
+- **Where.** Panel → «لۆگی هەڵەکان» → «هەڵەکانی باڵانس» (super admin). One entry per failed credit or debit in `ex_balance_failures`; the same failure again within ten minutes counts on the same entry. Entries are never edited or deleted, only marked as resolved.
+- **Who writes it.** A failed database call rolls back, so the servers record it afterwards (`api-handlers/_lib/balance-failures.js` → `ex_balance_failure_record`): `/api/admin` for every panel action that moves a balance, `/api/orders` and `/api/balance` for the app. The app and the panel report through `/api/error-log` and `balance_failure_report` what those servers never see: no connection, a blocked request, a customer's cancel (a direct database call) and an approval with a refund (an edge function).
+- **Outcome.** `refused`: a rule said no. `error`: the system failed. `unknown`: no answer arrived, so it may have happened; check the balance before repeating it.
+- **A new way to move a balance** needs a line in `PANEL_ACTIONS` (or a `recordBalanceFailure` call), and its action in the table's check and in `assets/js/exchange-balance-log.js`.
+- **Checks.** `test/exchange-balance-failures.sql` runs against the real database rules and rolls itself back.

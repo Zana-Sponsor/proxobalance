@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="assets/css/app-ui-polish.css?v=2">
 <link rel="stylesheet" href="assets/css/admin-lists.css?v=1">
 <link rel="stylesheet" href="assets/css/admin-details.css?v=5">
+<link rel="stylesheet" href="assets/css/exchange-balance-log.css?v=1">
 <script src="assets/js/exchange-access.js?v=1"></script>
 </head>
 <body>
@@ -717,6 +718,11 @@
 
     <!-- ══ APPLICATION ERROR LOGS ══ -->
     <div class="pg" id="pgErrors">
+      <div class="lv-tabs" role="tablist" aria-label="جۆری لۆگ">
+        <button type="button" class="lv-tab on" role="tab" aria-selected="true" aria-controls="errSitePane" data-errt="site" onclick="ProxoBalanceLog.tab(this)">هەڵەکانی ماڵپەڕ <span class="lv-n" id="errTabSite"></span></button>
+        <button type="button" class="lv-tab" role="tab" aria-selected="false" aria-controls="errBalancePane" data-errt="balance" onclick="ProxoBalanceLog.tab(this)">هەڵەکانی باڵانس <span class="lv-n" id="errTabBalance"></span></button>
+      </div>
+      <div id="errSitePane" role="tabpanel">
       <div class="sec-hdr">
         <h3>لۆگی هەڵەکانی ماڵپەڕ</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -758,6 +764,51 @@
         <div class="tbl-scroll" id="errorLogsWrap">
           <div class="loading"><i class="fas fa-circle-notch fa-spin"></i></div>
         </div>
+      </div>
+      </div>
+
+      <!-- balance credits and debits that failed (ex_balance_failures, exchange-balance-log.js) -->
+      <div id="errBalancePane" role="tabpanel" hidden>
+        <div class="sec-hdr">
+          <h3>لۆگی هەڵەکانی باڵانس</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="act-btn dark" onclick="ProxoBalanceLog.load()"><i class="fas fa-arrows-rotate"></i> نوێکردنەوە</div>
+            <div class="act-btn" onclick="ProxoBalanceLog.resolveAll()"><i class="fas fa-check-double"></i> هەمووی چارەسەرکرا</div>
+          </div>
+        </div>
+        <div class="fee-toggle-note error-log-note">
+          <i class="fas fa-circle-info" style="margin-left:4px"></i>
+          هەر زیادکردن یان کەمکردنەوەیەکی باڵانس کە سەرنەکەوتبێت، لە پانێڵەوە بێت یان لە ئەپی کڕیارەوە، لێرە بە هۆکارەکەیەوە تۆمار دەکرێت.
+        </div>
+        <div class="stats-grid error-log-stats">
+          <div class="stat-card"><div class="stat-ico rd"><i class="fas fa-circle-exclamation"></i></div>
+            <div class="stat-body"><div class="stat-val" id="bfUnresolved">—</div><div class="stat-lbl">چارەسەرنەکراو</div></div></div>
+          <div class="stat-card"><div class="stat-ico yw"><i class="fas fa-clock"></i></div>
+            <div class="stat-body"><div class="stat-val" id="bfLast24h">—</div><div class="stat-lbl">لە 24 کاتژمێری ڕابردوو</div></div></div>
+          <div class="stat-card"><div class="stat-ico rd"><i class="fas fa-triangle-exclamation"></i></div>
+            <div class="stat-body"><div class="stat-val" id="bfErrors">—</div><div class="stat-lbl">هەڵەی سیستەم و نادیار</div></div></div>
+        </div>
+        <div class="bf-filters">
+          <input class="tbl-search" id="bfSearch" placeholder="گەڕان بە ناو، ژمارە، کۆدی ئۆردەر، بڕ یان هۆکار..." oninput="ProxoBalanceLog.render()">
+          <div class="bf-groups">
+            <div class="bf-group" role="group" aria-label="دۆخ">
+              <div class="chip on" onclick="ProxoBalanceLog.set('status','unresolved',this)">چارەسەرنەکراو</div>
+              <div class="chip" onclick="ProxoBalanceLog.set('status','all',this)">هەموو</div>
+              <div class="chip" onclick="ProxoBalanceLog.set('status','resolved',this)">چارەسەرکراو</div>
+            </div>
+            <div class="bf-group" role="group" aria-label="جۆر">
+              <div class="chip on" onclick="ProxoBalanceLog.set('direction','all',this)">زیادکردن و کەمکردنەوە</div>
+              <div class="chip" onclick="ProxoBalanceLog.set('direction','credit',this)">زیادکردن</div>
+              <div class="chip" onclick="ProxoBalanceLog.set('direction','debit',this)">کەمکردنەوە</div>
+            </div>
+            <div class="bf-group" role="group" aria-label="سەرچاوە">
+              <div class="chip on" onclick="ProxoBalanceLog.set('source','all',this)">پانێڵ و ئەپ</div>
+              <div class="chip" onclick="ProxoBalanceLog.set('source','panel',this)">پانێڵ</div>
+              <div class="chip" onclick="ProxoBalanceLog.set('source','app',this)">ئەپی کڕیار</div>
+            </div>
+          </div>
+        </div>
+        <div id="bfList"></div>
       </div>
     </div>
 
@@ -1428,7 +1479,7 @@
   <script src="assets/js/exchange-payout-rounding.js?v=3"></script>
   <script src="assets/js/exchange-live.js?v=1"></script>
 <script src="assets/js/kyc-name.js?v=1"></script>
-<script src="assets/js/admin.js?v=47"></script>
+<script src="assets/js/admin.js?v=48"></script>
 <script src="assets/js/receipt-access.js?v=1"></script>
 <script src="assets/js/admin-contracts.js?v=2"></script>
   <script src="assets/js/exchange-staff.js?v=13"></script>
@@ -1436,6 +1487,7 @@
   <script src="assets/js/exchange-balance-manual.js?v=2"></script>
   <script src="assets/js/exchange-order-manual.js?v=4"></script>
   <script src="assets/js/exchange-order-refund.js?v=1"></script>
+  <script src="assets/js/exchange-balance-log.js?v=1"></script>
   <script src="assets/js/exchange-refund-report.js?v=3"></script>
   <script src="assets/js/exchange-insights.js?v=7"></script>
   <script src="assets/js/exchange-profit.js?v=5"></script><script src="assets/js/exchange-whatsapp-admin.js?v=5"></script><script src="assets/js/exchange-activity-admin.js?v=1"></script>

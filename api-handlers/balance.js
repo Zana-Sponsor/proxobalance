@@ -1,6 +1,7 @@
 // Authenticated self-service balance queries and manually reviewed payout requests.
 // No service-role credentials ever reach the client.
 import { json, readJson, rpc, serviceFetch, withSecurity, sectionPaused, pausedBody } from './_lib/security.js';
+import { databaseProblem, recordBalanceFailure } from './_lib/balance-failures.js';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATUS = { disabled:'Payout requests are not enabled yet' };
@@ -40,6 +41,15 @@ export default withSecurity(async(req,res,{user,context})=>{
   if(req.method==='GET') return json(res,200,{ok:true,...await ownBalance(user.id)});
   const body=await readJson(req);
   const action=String(body.action||'');
+  // a payout takes from the balance, cancelling it gives back: a refusal goes to the panel's balance log too
+  const attempt={source:'app',action:action==='cancel_payout'?'payout_cancel':'payout_request',
+    direction:action==='cancel_payout'?'credit':'debit',user_id:user.id,actor_id:user.id,payout_id:body.payout_id,
+    amount:body.amount_iqd,request_key:body.request_key,to_method:body.destination_wallet,recipient:body.destination_number};
+  const refuse=async(status,answer,code=answer.code,cause={})=>{
+    const id=await recordBalanceFailure(context,attempt,{status,code,message:answer.error,...cause});
+    if(id)res.setHeader('X-Balance-Failure',id);
+    return json(res,status,answer);
+  };
   if(action==='cancel_payout'){
     if(!uuid.test(String(body.payout_id||'')))return json(res,422,{error:'Valid payout ID required'});
     try{
@@ -47,18 +57,18 @@ export default withSecurity(async(req,res,{user,context})=>{
         p_payout_id:body.payout_id,p_actor:user.id,p_reason:'Cancelled by customer'
       });
       return json(res,200,{ok:true,payout:row});
-    }catch(e){return json(res,409,{error:e.message||'Payout could not be cancelled'});}
+    }catch(e){return refuse(409,{error:e.message||'Payout could not be cancelled'},null,databaseProblem(e));}
   }
   if(action!=='request_payout')return json(res,422,{error:'Unknown balance action'});
   const paused=await sectionPaused(['balance']);
-  if(paused)return json(res,423,pausedBody(paused));
+  if(paused)return refuse(423,pausedBody(paused));
   const key=String(body.request_key||'');
   const amount=Number(body.amount_iqd);
   const wallet=String(body.destination_wallet||'').trim().slice(0,40);
   const number=String(body.destination_number||'').replace(/\s/g,'').slice(0,32);
   if(!uuid.test(key)||!Number.isSafeInteger(amount)||amount<10000||amount>1000000000||
      !wallet||!/^\d{6,32}$/.test(number))
-    return json(res,422,{error:'Invalid payout request'});
+    return refuse(422,{error:'Invalid payout request'},'INVALID_PAYOUT_REQUEST');
   // A retried request uses the same idempotency key; do not rate-limit the retry.
   const old=await serviceFetch('/rest/v1/ex_payout_requests?user_id=eq.'+
     encodeURIComponent(user.id)+'&request_key=eq.'+encodeURIComponent(key)+'&select=*&limit=1');
@@ -68,7 +78,7 @@ export default withSecurity(async(req,res,{user,context})=>{
     encodeURIComponent(new Date(Date.now()-15*60*1000).toISOString())+'&select=id&limit=4');
   if((recent||[]).length>=3){
     await risk(user,context,'high_frequency_payout_requests',{count:recent.length,period_minutes:15});
-    return json(res,429,{error:'Too many payout requests; contact support'});
+    return refuse(429,{error:'Too many payout requests; contact support'},'TOO_MANY_PAYOUTS');
   }
   try{
     const payout=await rpc('ex_balance_request_payout',{
@@ -81,8 +91,8 @@ export default withSecurity(async(req,res,{user,context})=>{
     if(/INSUFFICIENT_BALANCE/i.test(message)){
       await risk(user,context,'insufficient_balance_attempt',{amount_iqd:amount});
     }
-    return json(res,/PAYOUTS_NOT_ENABLED/.test(message)?403:409,{
+    return refuse(/PAYOUTS_NOT_ENABLED/.test(message)?403:409,{
       error:/PAYOUTS_NOT_ENABLED/.test(message)?STATUS.disabled:message
-    });
+    },null,databaseProblem(e));
   }
 },{auth:'required',methods:['GET','POST']});

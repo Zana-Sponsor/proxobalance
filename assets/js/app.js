@@ -1253,7 +1253,9 @@ async function reportAppError(error, details={}){
   const operation=String(details.operation||'client_runtime').slice(0,100);
   const stage=String(details.stage||'unknown').slice(0,200);
   const code=String(error?.code||rawMessage).slice(0,120);
-  const clientKey=[operation,stage,code,safeAppTelemetryPath()].join('|');
+  // a failed credit or debit of the balance is always reported, with its own amount and order (panel: balance log)
+  const balance=details.balance?{...details.balance,occurred_at:new Date().toISOString()}:null;
+  const clientKey=[operation,stage,code,safeAppTelemetryPath(),...(balance?[JSON.stringify(balance)]:[])].join('|');
   const last=_recentClientErrors.get(clientKey)||0;
   if(Date.now()-last<60000) return;
   _recentClientErrors.set(clientKey,Date.now());
@@ -1266,6 +1268,7 @@ async function reportAppError(error, details={}){
     status:Number(error?.status)||null,
     message:rawMessage,
     path:safeAppTelemetryPath(),
+    ...(balance?{balance}:{}),
     metadata:{
       stage,
       online:navigator.onLine,
@@ -2182,8 +2185,10 @@ async function processOrder(){
       const responseError=new Error(orderPayload.error||'نەتوانرا داواکارییەکە تۆمار بکرێت');
       responseError.status=orderResponse.status;
       responseError.code=orderPayload.code||('ORDER_HTTP_'+orderResponse.status);
+      responseError.balanceLogged=!!orderResponse.headers?.get?.('x-balance-failure');
       throw responseError;
     }
+    orderStage='saved';
     const orderRow=orderPayload.order;_balanceOrderKey=null;
     orderSetProgress(92,'تۆمارکردنی داواکاری...');
     if(from==='AccountBalance')await loadMyBalance();
@@ -2225,7 +2230,9 @@ async function processOrder(){
       operation:'order_submission', stage:orderStage,
       from_method:from, to_method:to,
       file_size:_receiptFileSnapshot?.size||selectedFile?.size||null,
-      file_type:_receiptFileSnapshot?.type||selectedFile?.type||null
+      file_type:_receiptFileSnapshot?.type||selectedFile?.type||null,
+      balance:from==='AccountBalance'&&orderStage!=='saved'&&!e?.balanceLogged
+        ?{action:'balance_order',amount_iqd:parseFloat(amtValue),request_key:_balanceOrderKey,to_method:to,recipient:phone}:null
     });
     showResultModal({
       tone:'error',
@@ -3090,9 +3097,12 @@ function confirmCancelOrder(orderId){
 async function cancelOrder(orderId){
   if(_cancelOrderBusy) return;
   _cancelOrderBusy=true;
+  const paidFromBalance=_orders.find(x=>String(x.id)===String(orderId))?.from_method==='AccountBalance';
+  let cancelled=false;
   try{
     const {data,error}=await sb.rpc('ex_order_cancel',{p_order:String(orderId)});
     if(error) throw error;
+    cancelled=true;
     const o=_orders.find(x=>String(x.id)===String(orderId));
     if(o){ o.status=TX_CANCELLED; o.cancelled_at=new Date().toISOString(); if(data&&data.refunded) o.balance_refunded_at=o.cancelled_at; }
     showToast(data&&data.refunded?'هەڵوەشێنرایەوە و بڕەکە گەڕایەوە بۆ باڵانسەکەت':'داواکارییەکە هەڵوەشێنرایەوە','success');
@@ -3101,6 +3111,9 @@ async function cancelOrder(orderId){
     if(data&&data.refunded&&typeof loadMyBalance==='function') loadMyBalance();
     loadHistory();
   }catch(e){
+    // cancelling an order paid from the balance gives the money back: when it fails, the panel's balance log says why
+    if(!cancelled&&paidFromBalance)
+      reportAppError(e,{operation:'order_cancel',stage:'cancel',balance:{action:'order_cancel',order_id:String(orderId)}});
     const m=String(e&&(e.message||e.details)||'');
     const text=/ORDER_UNDER_REVIEW/.test(m)?'داواکارییەکە لەژێر پێداچوونەوەدایە و ناتوانرێت هەڵبوەشێنرێتەوە.'
       :/SECTION_PAUSED/.test(m)?'ئەم بەشە بۆ ماوەیەک ڕاگیراوە.'
@@ -3160,6 +3173,7 @@ async function resubmitRejectedOrder(orderId){
     return;
   }
   _rejectedOrderRetryBusy=true;
+  let resent=false;
   try{
     const session=await getOrderSession();
     const response=await fetch('/api/orders',{
@@ -3172,8 +3186,11 @@ async function resubmitRejectedOrder(orderId){
     if(!response.ok||!payload.order){
       const error=new Error(payload.error||'نەتوانرا داواکارییەکە دووبارە بنێردرێتەوە');
       error.code=payload.code||'ORDER_RETRY_FAILED';
+      error.status=response.status;
+      error.balanceLogged=!!response.headers?.get?.('x-balance-failure');
       throw error;
     }
+    resent=true;
     const newOrder=payload.order;
     closeTxDetail();
     await Promise.allSettled([
@@ -3196,6 +3213,9 @@ async function resubmitRejectedOrder(orderId){
       onPrimary:()=>navigate('transactions',true)
     });
   }catch(error){
+    if(sourceOrder.from_method==='AccountBalance'&&!resent&&!error?.balanceLogged)
+      reportAppError(error,{operation:'order_submission',stage:'order_retry',from_method:sourceOrder.from_method,to_method:sourceOrder.to_method,
+        balance:{action:'balance_order',amount_iqd:Number(sourceOrder.amount),order_id:sourceOrder.id,to_method:sourceOrder.to_method,recipient:sourceOrder.phone}});
     const message=error.code==='RECEIPT_ALREADY_USED'
       ? 'ئەم پسووڵەیە لە داواکارییەکی تر کە هێشتا لە چاوەڕوانی یان پەسەندکراوە بەکارهاتووە. بەشی مامەڵەکان نوێ بکەرەوە بۆ پشکنینی دۆخەکە.'
       : error.code==='RETRY_ORDER_REFUNDED'

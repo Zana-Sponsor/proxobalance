@@ -3,6 +3,7 @@ import { payoutPlan } from './_lib/payout-rounding.js';
 import {
   json, readJson, rpc, serviceFetch, stealth404, withSecurity, config, sectionPaused, pausedBody
 } from './_lib/security.js';
+import { databaseProblem, recordBalanceFailure } from './_lib/balance-failures.js';
 
 const MIN_AMOUNT = 10000;
 const STATUS_NEEDS_CORRECTION = 'پێویستی بە ڕاستکردنەوەیە';
@@ -193,6 +194,16 @@ export default withSecurity(async (req, res, { context, user }) => {
     return submitOrderCorrection(res, body, user);
   }
 
+  // an order paid from the balance is a debit: an error on the way is logged like a refusal
+  const debit = { log: null };
+  try { return await createOrder(res, body, { context, user }, debit); }
+  catch (error) {
+    if (debit.log) await debit.log({ status: error.status, message: error.message, db: error.details });
+    throw error;
+  }
+}, { auth: 'required', methods: ['POST', 'PATCH'] });
+
+async function createOrder(res, body, { context, user }, debit) {
   const retryId = oneLine(body.retry_rejected_order_id, 64);
   let retryOrder = null;
   if (retryId) {
@@ -205,12 +216,27 @@ export default withSecurity(async (req, res, { context, user }) => {
     );
     retryOrder = Array.isArray(retryRows) ? retryRows[0] : null;
     if (!retryOrder) return json(res, 404, { code: 'RETRY_ORDER_NOT_FOUND', error: 'Rejected order not found' });
-    if (retryOrder.status !== STATUS_REJECTED) {
-      return json(res, 409, { code: 'RETRY_ORDER_NOT_REJECTED', error: 'Only rejected orders can be resubmitted' });
-    }
-    if (Number(retryOrder.shortfall_refunded_iqd || 0) > 0) {
-      return json(res, 409, { code: 'RETRY_ORDER_REFUNDED', error: 'This order has already been refunded' });
-    }
+  }
+
+  const balanceSource = oneLine(retryOrder?.from_method || body.from_method, 30) === 'AccountBalance';
+  if (balanceSource) debit.log = async problem => {
+    const id = await recordBalanceFailure(context, {
+      source: 'app', action: 'balance_order', direction: 'debit', amount: retryOrder?.amount ?? body.amount, user_id: user.id, actor_id: user.id,
+      order_id: retryOrder?.id, request_key: body.request_key, to_method: retryOrder?.to_method || body.to_method, recipient: retryOrder?.phone || body.phone
+    }, problem);
+    if (id) res.setHeader('X-Balance-Failure', id);   // the app then has nothing to report itself
+  };
+  // every refusal from here on: the customer's answer, and for a balance order its entry in the panel's log
+  const refuse = async (status, answer, code = answer.code, cause = {}) => {
+    if (debit.log) await debit.log({ status, code, message: answer.error, ...cause });
+    return json(res, status, answer);
+  };
+
+  if (retryOrder && retryOrder.status !== STATUS_REJECTED) {
+    return refuse(409, { code: 'RETRY_ORDER_NOT_REJECTED', error: 'Only rejected orders can be resubmitted' });
+  }
+  if (retryOrder && Number(retryOrder.shortfall_refunded_iqd || 0) > 0) {
+    return refuse(409, { code: 'RETRY_ORDER_REFUNDED', error: 'This order has already been refunded' });
   }
 
   if (oneLine(body.contact_reference, 120)) {
@@ -226,10 +252,9 @@ export default withSecurity(async (req, res, { context, user }) => {
   const toMethod = oneLine(retryOrder?.to_method || body.to_method, 30);
   const amount = Number(retryOrder?.amount ?? body.amount);
   const phone = oneLine(retryOrder?.phone || body.phone, 32).replace(/\s+/g, '');
-  const balanceSource = fromMethod === 'AccountBalance';
   // admin pause: new requests stop (paying from the balance also stops with "balance")
   const paused = await sectionPaused(balanceSource ? ['exchange', 'balance'] : ['exchange']);
-  if (paused) return json(res, 423, pausedBody(paused));
+  if (paused) return refuse(423, pausedBody(paused));
   const senderPhone = oneLine(retryOrder?.sender_phone || body.sender_phone, 32).replace(/[^0-9]/g, '');
   const receiptUrl = cleanReceiptUrl(retryOrder?.receipt_url || body.receipt_url);
   const rawReceiptHash = retryOrder?.receipt_hash || body.receipt_hash || '';
@@ -240,18 +265,18 @@ export default withSecurity(async (req, res, { context, user }) => {
   // Wallets and routes are managed from the admin panel. Keep only structural
   // validation here, then use the live database configuration below.
   if (!fromMethod || !toMethod || fromMethod === toMethod) {
-    return json(res, 422, { error: 'Invalid exchange route' });
+    return refuse(422, { error: 'Invalid exchange route' }, 'INVALID_ROUTE');
   }
   if (!Number.isFinite(amount) || amount < MIN_AMOUNT || amount > 1_000_000_000) {
-    return json(res, 422, { error: 'Invalid amount' });
+    return refuse(422, { error: 'Invalid amount' }, 'INVALID_AMOUNT');
   }
   if (fromMethod !== 'USDT' && !Number.isSafeInteger(amount)) {
-    return json(res, 422, { error: 'IQD amounts must be whole dinars' });
+    return refuse(422, { error: 'IQD amounts must be whole dinars' }, 'AMOUNT_NOT_WHOLE');
   }
   if (balanceSource && (!Number.isSafeInteger(amount) || toMethod==='USDT' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(requestKey||''))))
-    return json(res,422,{error:'Valid balance request key and whole IQD amount required'});
-  if (toMethod==='AccountBalance') return json(res,422,{error:'Account balance is a Send source only'});
+    return refuse(422,{error:'Valid balance request key and whole IQD amount required'},'INVALID_BALANCE_REQUEST');
+  if (toMethod==='AccountBalance') return refuse(422,{error:'Account balance is a Send source only'},'BALANCE_IS_SEND_ONLY');
   if (!balanceSource && (!receiptUrl || !receiptHash)) return json(res, 422, { error: 'Receipt is required' });
 
   // checked once the request is well formed: the wallets' own rules from ex_wallets
@@ -260,25 +285,28 @@ export default withSecurity(async (req, res, { context, user }) => {
   const target = walletRows[toMethod];
   const carrierSender = source?.sender_phone_required === true;
   if (!validRecipient(target, phone)) {
-    return json(res, 422, { error: 'Invalid recipient number' });
+    return refuse(422, { error: 'Invalid recipient number' }, 'INVALID_RECIPIENT');
   }
   if (carrierSender && !/^07\d{9}$/.test(senderPhone)) {
-    return json(res, 422, { error: 'Invalid sender number' });
+    return refuse(422, { error: 'Invalid sender number' }, 'INVALID_SENDER');
   }
 
   const rates = await serviceFetch(
     `/rest/v1/ex_rates?from_method=eq.${encodeURIComponent(fromMethod)}&to_method=eq.${encodeURIComponent(toMethod)}&is_active=eq.true&select=rate_type,rate_value,fee_tier_enabled,fee_tier_limit_iqd,fee_tier_low_percent,fee_tier_high_percent,fee_brackets&limit=1`
   );
   const rate = rates?.[0];
-  if (!rate) return json(res, 409, { error: 'This exchange route is closed' });
+  if (!rate) return refuse(409, { error: 'This exchange route is closed' }, 'ROUTE_CLOSED');
 
   if (!source || !target || source.is_locked || target.is_locked || source.allow_from === false || target.allow_receive === false) {
-    return json(res, 409, { error: 'This wallet is currently unavailable' });
+    return refuse(409, { error: 'This wallet is currently unavailable' }, 'WALLET_UNAVAILABLE');
   }
 
   const profileRows = await serviceFetch(`/rest/v1/ex_profiles?id=eq.${encodeURIComponent(user.id)}&select=id,full_name,email,is_banned&limit=1`);
   const profile = profileRows?.[0];
-  if (profile?.is_banned) return stealth404(res);
+  if (profile?.is_banned) {
+    if (debit.log) await debit.log({ status: 404, code: 'ACCOUNT_BANNED', message: 'Not Found' });
+    return stealth404(res);
+  }
   const username = oneLine(profile?.full_name || user.user_metadata?.full_name || '', 200);
   const email = oneLine(profile?.email || user.email || '', 320);
   const maskedPhone = phone.length > 4 ? `${phone.slice(0, 3)}••••${phone.slice(-3)}` : '••••';
@@ -308,7 +336,10 @@ export default withSecurity(async (req, res, { context, user }) => {
     p_threshold: 3,
     p_auto_ban_threshold: 8
   });
-  if (velocity?.banned) return stealth404(res);
+  if (velocity?.banned) {
+    if (debit.log) await debit.log({ status: 404, code: 'TOO_MANY_ORDERS', message: 'Not Found' });
+    return stealth404(res);
+  }
 
   const duplicateKind = balanceSource ? null : await findDuplicate(receiptHash, transactionReference, { userId: user.id });
   if (duplicateKind) {
@@ -359,8 +390,8 @@ export default withSecurity(async (req, res, { context, user }) => {
   } catch (error) {
     if (balanceSource) {
       const message=String(error.message||'Balance order failed');
-      return json(res,409,{error:/INSUFFICIENT_BALANCE/.test(message)
-        ? 'باڵانسی بەردەست بەشی ئەم بڕە ناکات' : message});
+      return refuse(409,{error:/INSUFFICIENT_BALANCE/.test(message)
+        ? 'باڵانسی بەردەست بەشی ئەم بڕە ناکات' : message}, null, databaseProblem(error));
     }
     if (error.details?.code === '23505') {
       await logThreat('duplicate_transaction_reference', context, user, {
@@ -371,4 +402,4 @@ export default withSecurity(async (req, res, { context, user }) => {
     }
     throw error;
   }
-}, { auth: 'required', methods: ['POST', 'PATCH'] });
+}

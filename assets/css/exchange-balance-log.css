@@ -1,0 +1,63 @@
+/* The balance log: #errBalancePane on the error page (assets/js/exchange-balance-log.js).
+   One card per failure: what and how much first, then why, then who, with the technical part folded. */
+#pgErrors {
+  --lv-paper: #ffffff; --lv-ink: #202c3c; --lv-muted: #66768c; --lv-line: #e8edf3;
+  --lv-ctl: #f2f4f7; --lv-ctl-line: #dce3eb; --lv-blue: #1685fa;
+}
+#pgErrors [hidden] { display: none; }
+#pgErrors .lv-tabs { margin-bottom: 16px; }
+#pgErrors .lv-tab { height: 44px; padding: 0 18px; font-size: 14px; }
+
+#errBalancePane .bf-filters { display: grid; gap: 10px; margin: 0 0 14px; padding: 14px; border: 1px solid #e8edf3; border-radius: 16px; background: #fff; }
+#errBalancePane .bf-filters .tbl-search { width: 100%; max-width: none; height: 44px; margin: 0; }
+#errBalancePane .bf-groups { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+#errBalancePane .bf-group { display: flex; flex-wrap: wrap; gap: 6px; }
+#errBalancePane .bf-group .chip { display: inline-flex; align-items: center; min-height: 36px; margin: 0; cursor: pointer; }
+
+#bfList { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 12px; align-items: start; }
+#bfList > .loading, #bfList > .empty { grid-column: 1 / -1; border: 1px solid #e8edf3; border-radius: 16px; background: #fff; }
+.bf-card {
+  --bf-tone: #15803d; --bf-soft: #f2fbf5; --bf-edge: #c9ecd5;
+  display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid #e8edf3; border-radius: 16px; background: #fff; color: #202c3c;
+}
+.bf-card.is-debit { --bf-tone: #b42318; --bf-soft: #fef2f2; --bf-edge: #f2c9c9; }
+.bf-card.is-resolved { background: #fbfcfe; }
+.bf-card header { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bf-dir { flex: 0 0 auto; padding: 4px 10px; border: 1px solid var(--bf-edge); border-radius: 999px; background: var(--bf-soft); color: var(--bf-tone); font-size: 12px; font-weight: 600; line-height: 1.5; }
+.bf-amount { flex: 1 1 auto; min-width: 0; color: #202c3c; font-size: 17px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bf-state { flex: 0 0 auto; padding: 4px 10px; border-radius: 999px; background: #f2f4f7; color: #475569; font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.bf-state.is-refused { background: #fff7e6; color: #92400e; }
+.bf-state.is-error { background: #fde8e8; color: #b42318; }
+.bf-state.is-unknown { background: #f3e8ff; color: #6b21a8; }
+.bf-state.is-resolved { background: #e7f8ee; color: #15803d; }
+.bf-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.bf-title h4 { margin: 0; color: #202c3c; font-size: 14.5px; font-weight: 600; line-height: 1.7; }
+.bf-title time { color: #66768c; font-size: 12.5px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+.bf-reason { padding: 11px 13px; border-radius: 12px; background: #f8fafc; }
+.bf-reason p { margin: 0; color: #202c3c; font-size: 14px; font-weight: 500; line-height: 1.75; }
+.bf-reason code { display: block; margin-top: 2px; color: #66768c; font: 500 11.5px/1.6 Inter, system-ui, sans-serif; text-align: right; overflow-wrap: anywhere; }
+.bf-reason small { display: block; margin-top: 6px; color: #6b21a8; font-size: 12.5px; line-height: 1.7; }
+.bf-card dl { margin: 0; }
+.bf-card dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-width: 0; padding: 8px 0; border-top: 1px solid #eef2f6; }
+.bf-card dl > div:first-child { border-top: 0; }
+.bf-card dt { flex: 0 0 auto; color: #66768c; font-size: 13px; font-weight: 400; line-height: 1.6; }
+.bf-card dd { min-width: 0; margin: 0; color: #202c3c; font-size: 13.5px; font-weight: 500; line-height: 1.6; text-align: left; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.bf-facts dd bdi { white-space: nowrap; }
+.bf-link { min-height: 32px; padding: 0; border: 0; background: none; color: #1469c7; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bf-link:focus-visible, .bf-tech summary:focus-visible { outline: 2px solid #1685fa; outline-offset: 2px; border-radius: 6px; }
+.bf-tech { border-top: 1px solid #eef2f6; }
+.bf-tech summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; color: #475569; font-size: 13.5px; font-weight: 500; cursor: pointer; list-style: none; }
+.bf-tech summary::-webkit-details-marker { display: none; }
+.bf-tech summary::after { content: ""; width: 8px; height: 8px; margin-left: 4px; border: solid #66768c; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.bf-tech[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.bf-tech dl { padding: 2px 13px; border-radius: 12px; background: #f8fafc; }
+.bf-tech dd { font-size: 12.5px; font-weight: 400; }
+.bf-tech .act-btn { margin-top: 10px; min-height: 40px; }
+.bf-card footer { display: flex; }
+.bf-card footer .act-btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+@media (max-width: 900px) {
+  #errBalancePane .error-log-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  html body #errBalancePane .error-log-stats .stat-card { min-width: 0; padding: 12px 10px; }
+  html body #errBalancePane .error-log-stats .stat-lbl { font-size: 12px !important; line-height: 1.6; overflow-wrap: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .bf-tech summary::after { transition: none; } }

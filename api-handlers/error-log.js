@@ -1,4 +1,5 @@
 import { json, readJson, recordAppError, withSecurity } from './_lib/security.js';
+import { deviceAttempt, recordBalanceFailure } from './_lib/balance-failures.js';
 
 function oneLine(value, max = 300) {
   return String(value == null ? '' : value).replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
@@ -29,6 +30,16 @@ export default withSecurity(async (req, res, { context, user }) => {
   const message = oneLine(body.message, 2000);
   if (!operation || !message) return json(res, 422, { error: 'operation and message are required' });
   const code = oneLine(body.code, 120);
+  // a credit or debit of the customer's balance that failed before it reached the server has a log of its own
+  const attempt = deviceAttempt(body.balance);
+  if (attempt) {
+    const status = Number(body.status) || null, 
+      // without a session nothing was sent, so nothing can have happened
+      network = !status && code !== 'SESSION_NETWORK_ERROR' && (NETWORK.test(message) || NETWORK.test(code));
+    const id = await recordBalanceFailure(context, { ...attempt, user_id: user.id, actor_id: user.id },
+      { status, code, message, network, db: attempt.action === 'order_cancel' && !network ? { code, message } : null });
+    if (id) return json(res, 202, { ok: true, balance_failure: true });
+  }
   // a section the admin paused answered as intended — not an error
   if (NOISE.test(message) || NOISE.test(code) || code === 'SECTION_PAUSED') return json(res, 202, { ok: true, ignored: true });
   const network = NETWORK.test(message) || NETWORK.test(code);
