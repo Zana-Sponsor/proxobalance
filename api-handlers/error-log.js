@@ -37,7 +37,7 @@ export default withSecurity(async (req, res, { context, user }) => {
       // without a session nothing was sent, so nothing can have happened
       network = !status && code !== 'SESSION_NETWORK_ERROR' && (NETWORK.test(message) || NETWORK.test(code));
     const id = await recordBalanceFailure(context, { ...attempt, user_id: user.id, actor_id: user.id },
-      { status, code, message, network, db: attempt.action === 'order_cancel' && !network ? { code, message } : null });
+      { status, code, message, network, blocked: attempt.blocked, db: attempt.action === 'order_cancel' && !network ? { code, message } : null });
     if (id) return json(res, 202, { ok: true, balance_failure: true });
   }
   // a section the admin paused answered as intended — not an error

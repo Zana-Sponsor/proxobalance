@@ -1,6 +1,7 @@
 /* The balance log (#errBalancePane): every credit or debit of a customer's balance that failed, from this panel
    or the customer app. The servers write the entries (api-handlers/_lib/balance-failures.js); this file shows them
-   and reports the two kinds of failure the panel's server never sees: no connection, and an approval with a refund. */
+   and reports the failures the panel's server never sees: no connection, a form that stopped a deduction larger than
+   the balance, and an approval with a refund. */
 (function(){
   'use strict';
   var ACTIONS={
@@ -16,6 +17,7 @@
   // why it failed, in plain words; the code itself is always shown beside it
   var REASONS=[
     ['باڵانسی بەردەست بەشی ئەم بڕە ناکات','INSUFFICIENT_BALANCE'],
+    ['باڵانسی کڕیارەکە لە ئەپەکەدا بار نەبوو، بۆیە نەیتوانی بنێرێت','BALANCE_NOT_LOADED'],
     ['ئەو ئادمینە مۆڵەتی ئەم کارەی نییە','ADMIN_REQUIRED','STAFF_PERMISSION_REQUIRED','PAYOUT_NOT_OWNED'],
     ['تەنها سوپەر ئادمین دەتوانێت ئەم کارە بکات','SUPER_ADMIN_REQUIRED'],
     ['هەژمارەکە نەدۆزرایەوە','ACCOUNT_NOT_FOUND','INVALID_USER'],
@@ -148,7 +150,7 @@
       ['کۆدی داتابەیس',row.db_code,1],['وەڵامی سێرڤەر',row.http_status?'HTTP '+row.http_status:'',1],
       ['هۆکاری نووسراوی ئادمین',ctx.note],['واڵێتی وەرگر',ctx.to_method?walletName(ctx.to_method):''],['ژمارەی وەرگر',ctx.recipient,1],
       ['یەکەم جار',fmtDateTime(row.first_seen)],['دوایین جار',row.occurrences>1?fmtDateTime(row.last_seen):''],
-      ['ڕاپۆرتکراوە',ctx.device_report?'لە ئامێرەکەوە':''],
+      ['ڕاپۆرتکراوە',ctx.blocked?'فۆڕمەکە پێش ناردن ڕایگرت':ctx.device_report?'لە ئامێرەکەوە':''],
       ['ئامێر',[row.device,row.os,row.browser].filter(Boolean).join(' · '),1],['IP',row.ip_address,1],
       ['کلیلی داواکاری',row.request_key,1],['ژمارەی تۆمار',row.id,1],
       ['چارەسەرکرا لەلایەن',row.resolved_at?name(row.resolver)+' — '+fmtDateTime(row.resolved_at):'']];
@@ -222,6 +224,8 @@
     if(PANEL_ACTIONS.indexOf(name)<0)return;
     report(name,payload,{network:true,message:String(error&&error.message||'').slice(0,300),status:error&&error.status||null});
   }
+  // a form stopped it before anything was sent
+  function blocked(name,payload,code,message){report(name,payload,{blocked:true,code:code,message:String(message||'').slice(0,300)});}
   // approving with a refund goes through its own function, so its refusal is read here
   async function approvalRefund(payload,error){
     var res=error&&error.context,answer=null;
@@ -243,5 +247,5 @@
   setInterval(function(){if(document.visibilityState==='visible')flush();},30000);
 
   window.ProxoBalanceLog={load:load,render:render,set:set,tab:tab,summary:summary,resolve:resolve,resolveAll:resolveAll,copy:copy,openOrder:openOrder,
-    noAnswer:noAnswer,approvalRefund:approvalRefund,flush:flush,_reason:reason,_actions:ACTIONS,_panelActions:PANEL_ACTIONS};
+    noAnswer:noAnswer,blocked:blocked,approvalRefund:approvalRefund,flush:flush,_reason:reason,_actions:ACTIONS,_panelActions:PANEL_ACTIONS};
 })();

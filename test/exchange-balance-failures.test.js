@@ -120,6 +120,12 @@ test('what only the customer\'s device knows is reported by the app, about the s
   // nothing was sent without a session, so nothing can have happened
   logged=[];await call(errorLog,'/api/error-log',{...base,message:'SESSION_NETWORK_ERROR',code:'SESSION_NETWORK_ERROR'});
   assert.deepEqual([logged[0].outcome,logged[0].reason_code],['error','SESSION_NETWORK_ERROR']);
+  // the form stopped it: more than the balance, or the balance never loaded
+  logged=[];const form={operation:'order_submission',message:'بڕەکە لە باڵانسی بەردەست زیاترە',code:'INSUFFICIENT_BALANCE',balance:{action:'balance_order',amount_iqd:90000,blocked:true}};
+  await call(errorLog,'/api/error-log',form);
+  assert.deepEqual([logged[0].outcome,logged[0].reason_code,logged[0].message,logged[0].context.blocked],['refused','INSUFFICIENT_BALANCE',form.message,true]);
+  logged=[];await call(errorLog,'/api/error-log',{...form,code:'BALANCE_NOT_LOADED',balance:{...form.balance,blocked:false}});
+  assert.deepEqual([logged[0].outcome,logged[0].reason_code],['error','BALANCE_NOT_LOADED']);
   // cancelling an order: the database's own refusal
   logged=[];await call(errorLog,'/api/error-log',{operation:'order_cancel',message:'ORDER_UNDER_REVIEW',code:'P0001',balance:{action:'order_cancel',order_id:O}});
   assert.deepEqual([logged[0].action,logged[0].direction,logged[0].order_id,logged[0].outcome,logged[0].reason_code],['order_cancel','credit',O,'refused','ORDER_UNDER_REVIEW']);
@@ -226,6 +232,8 @@ test('only a super admin reads and resolves the log; the panel\'s own report nee
   assert.deepEqual([logged[0].source,logged[0].action,logged[0].amount_iqd,logged[0].actor_id,logged[0].outcome,logged[0].reason_code,logged[0].order_id],['panel','approval_credit',5490,A,'refused','REFUND_AMOUNT_OFF',O]);
   logged=[];await limited.request('balance_failure_report',{action:'order_refund',payload:{order_id:O,refund_iqd:1000},network:true,message:'Failed to fetch',occurred_at:'2026-12-08T09:00:00Z'});
   assert.deepEqual([logged[0].outcome,logged[0].reason_code,logged[0].context.device_report],['unknown','NO_ANSWER',true]);
+  logged=[];await limited.request('balance_failure_report',{action:'balance_manual_adjust',payload:adjust,blocked:true,code:'INSUFFICIENT_BALANCE',message:'باڵانس بەش ناکات',occurred_at:'2026-12-08T09:00:00Z'});
+  assert.deepEqual([logged[0].outcome,logged[0].reason_code,logged[0].amount_iqd,logged[0].user_id,logged[0].message,logged[0].context.blocked],['refused','INSUFFICIENT_BALANCE',900000,U,'باڵانس بەش ناکات',true]);
   assert.deepEqual((await limited.request('balance_failure_report',{action:'ping',payload:{}})).body,{ok:true,data:{logged:false}});
 });
 test('reading and resolving: names beside the ids, only open entries, only those already on screen',async()=>{
@@ -285,6 +293,9 @@ test('the section is in the panel\'s logs, for super admins, and the app reports
   const app=read('assets/js/app.js');
   assert.match(app,/balance:from==='AccountBalance'&&orderStage!=='saved'&&!e\?\.balanceLogged/);
   assert.match(app,/if\(!cancelled&&paidFromBalance\)/);
+  // and what the forms themselves stop
+  assert.match(app,/if\(!_validateOrderFields\(\)\)\{ reportBalanceShort\(\); return; \}/);
+  assert.match(read('assets/js/exchange-balance-manual.js'),/ProxoBalanceLog\.blocked\('balance_manual_adjust',fields\(\),'INSUFFICIENT_BALANCE',bad\)/);
   // the standalone balance page goes through the same server, so its failures are logged too
   const page=read('assets/js/exchange-admin-balance.js');
   assert.match(page,/action:'balance_manual_adjust'/);assert.doesNotMatch(page,/sb\.rpc\('ex_admin_adjust_balance'/);

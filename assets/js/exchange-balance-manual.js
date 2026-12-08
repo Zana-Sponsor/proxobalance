@@ -134,7 +134,14 @@
     if(ev)ev.preventDefault();
     var err=$('bmError');err.textContent='';
     if(!can()){err.textContent='مۆڵەتی گۆڕینی باڵانسی هەژمارەکانت نییە.';return;}
-    var bad=validate();if(bad){err.textContent=bad;return;}
+    var bad=validate();
+    if(bad){
+      err.textContent=bad;
+      // stopped here, so the server never hears of it: the balance log is told directly
+      if(acct&&mode==='deduct'&&amount()>Number(acct.available_iqd||0)&&amount()<=MAX_OP&&typeof ProxoBalanceLog==='object')
+        ProxoBalanceLog.blocked('balance_manual_adjust',fields(),'INSUFFICIENT_BALANCE',bad);
+      return;
+    }
     var f=fields(),after=Number(acct.available_iqd||0)+MODES[mode].sign*f.amount_iqd;
     $('bmReviewList').innerHTML=
       '<div><dt>هەژمار</dt><dd>'+e(acct.full_name||acct.username||acct.email)+'</dd></div>'+

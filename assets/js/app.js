@@ -1960,9 +1960,21 @@ function scrollToFirstOrderError(){
   if(input) setTimeout(()=>{ try{ input.focus({ preventScroll:true }); }catch(_){} }, calm?0:350);
 }
 
+// The form itself stops an order that is more than the balance, or whose balance did not load.
+// The server never hears of it, so the panel's balance log is told from here.
+function reportBalanceShort(){
+  const from=document.getElementById('from').value, to=document.getElementById('receiveVia').value, amount=Number(getAmtRaw());
+  if(from!=='AccountBalance'||!Number.isSafeInteger(amount)||amount<MIN_AMOUNT) return;
+  const balance=_myBalanceData?.balance;
+  if(balance && amount<=Number(balance.available_iqd||0)) return;
+  reportAppError(Object.assign(new Error(balance?'بڕەکە لە باڵانسی بەردەست زیاترە':'باڵانسی هەژمار بار نەبوو'),{code:balance?'INSUFFICIENT_BALANCE':'BALANCE_NOT_LOADED'}),{
+    operation:'order_submission', stage:'form', severity:'warning', from_method:from, to_method:to,
+    balance:{action:'balance_order',amount_iqd:amount,to_method:to,recipient:document.getElementById('userPhone').value,blocked:!!balance}
+  });
+}
 async function openOrderConfirm(){
   if(document.getElementById('from').value==='AccountBalance')await loadMyBalance();
-  if(!_validateOrderFields()) return;
+  if(!_validateOrderFields()){ reportBalanceShort(); return; }
   // the figures in the confirmation are the database's: wait for its answer, and stop without one
   const quoteState=await xcQuoteReady();
   if(quoteState==='closed'){ showToast('گۆڕینەوە لەم واڵێتەوە بۆ ئەوی تر لە ئێستادا داخراوە','error','گۆڕینەوە داخراوە'); return; }

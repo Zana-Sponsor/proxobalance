@@ -1629,11 +1629,11 @@ const actions = {
     await audit(ctx.user.id, 'balance_failure_resolve_all', null, String((data || []).length));
     return { resolved: (data || []).length };
   },
-  // the panel's own report of a failure this server never saw: no connection, or an approval with a refund
-  async balance_failure_report({ action, payload, code, message, status, network, occurred_at }, ctx) {
+  // the panel's own report of a failure this server never saw: no connection, a form that stopped it, or an approval with a refund
+  async balance_failure_report({ action, payload, code, message, status, network, blocked, occurred_at }, ctx) {
     const id = await logBalanceFailure(ctx.req, String(action || ''), payload, ctx.user,
-      { code: typeof code === 'string' ? code : null, message, status, network: network === true,
-        db: network !== true && typeof message === 'string' ? { code, message } : null }, occurred_at);
+      { code: typeof code === 'string' ? code : null, message, status, network: network === true, blocked: blocked === true,
+        db: network !== true && blocked !== true && typeof message === 'string' ? { code, message } : null }, occurred_at);
     return { logged: !!id };
   }
 };
@@ -1657,7 +1657,7 @@ async function logBalanceFailure(req, action, payload, user, problem, reportedAt
     if (!attempt) return null;
     securityLib = securityLib || await import('./_lib/security.js');
     return await failures.recordBalanceFailure(securityLib.requestContext(req),
-      { ...attempt, actor_id: user?.id, ...(reportedAt ? { occurred_at: reportedAt, device_report: true } : {}) }, problem);
+      { ...attempt, actor_id: user?.id, ...(reportedAt ? { occurred_at: reportedAt, device_report: true, blocked: problem.blocked } : {}) }, problem);
   } catch { return null; }
 }
 

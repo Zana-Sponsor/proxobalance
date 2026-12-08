@@ -44,7 +44,7 @@ export function deviceAttempt(report) {
   if (!report || typeof report !== 'object' || !Object.hasOwn(APP_ACTIONS, report.action)) return null;
   return { source: 'app', action: report.action, direction: APP_ACTIONS[report.action], amount: report.amount_iqd, order_id: report.order_id,
     payout_id: report.payout_id, request_key: report.request_key, to_method: report.to_method, recipient: report.recipient,
-    occurred_at: report.occurred_at, device_report: true };
+    occurred_at: report.occurred_at, device_report: true, blocked: report.blocked === true };
 }
 
 // The database refuses with a code of its own: INSUFFICIENT_BALANCE, ORDER_NOT_FOUND, FIELD_INVALID:amount …
@@ -52,7 +52,8 @@ const RULE = /^([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)/;
 const NO_ANSWER = /fetch failed|failed to fetch|load failed|network|timed? ?out|econn|socket|terminated|aborted/i;
 
 /* Why it failed.
-   problem: { status, code, message } as answered, and db: the database's own error when there was one.
+   problem: { status, code, message } as answered, db: the database's own error when there was one,
+   network: no answer came, blocked: a form stopped it before anything was sent.
    outcome: refused — a rule said no; error — the system failed; unknown — no answer, so it may have happened. */
 export function failureReason(problem) {
   const p = problem || {};
@@ -65,13 +66,13 @@ export function failureReason(problem) {
   const given = String(p.code || '').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 120);
   const resultLost = !db && /RESULT_(MISSING|UNKNOWN)$/.test(given);
   const unknown = p.network === true || resultLost || (!rule && !dbCode && NO_ANSWER.test(raw));
-  const outcome = unknown ? 'unknown' : status >= 500 || (db ? !rule : !status) ? 'error' : 'refused';
+  const outcome = p.blocked === true ? 'refused' : unknown ? 'unknown' : status >= 500 || (db ? !rule : !status) ? 'error' : 'refused';
   const ownCode = given && !/^[0-9A-Z]{5}$/.test(given) ? given : '';   // a bare SQLSTATE names nothing
   return {
     outcome,
     reason_code: rule || (unknown ? (resultLost ? given : 'NO_ANSWER') : db ? 'DATABASE_ERROR' : ownCode || (outcome === 'error' ? 'SERVER_ERROR' : 'REFUSED')),
-    // without a status, what the person saw was only a general error
-    message: status || p.network === true ? line(p.message, 1000) : null,
+    // an unexpected error is not what the person saw
+    message: p === db || (!status && typeof p.stack === 'string') ? null : line(p.message, 1000),
     // the cause in the system's own words (never the database's "failing row", which holds private data)
     detail: raw || (outcome === 'error' ? line(p.message, 1800) : null),
     db_code: dbCode,
@@ -95,7 +96,7 @@ export async function recordBalanceFailure(context, attempt, problem) {
       // an amount that is not a whole number of dinars is kept as it was sent
       entered_amount: amount === null ? line(attempt.amount, 40) : null,
       occurred_at: Number.isFinite(Date.parse(attempt.occurred_at)) ? new Date(attempt.occurred_at).toISOString() : null,
-      device_report: attempt.device_report === true || null
+      device_report: attempt.device_report === true || null, blocked: attempt.blocked === true || null
     };
     const id = await rpc('ex_balance_failure_record', { p_failure: {
       source: attempt.source, action: attempt.action, direction: attempt.direction || null,

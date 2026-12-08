@@ -135,7 +135,7 @@ test('nothing is asked without an amount or for an amount the screen already ref
 
 test('the confirmation waits for the database and stops without its answer', () => {
   const confirm=app.slice(app.indexOf('async function openOrderConfirm(){'),app.indexOf('function roundingExplainHTML('));
-  assert.match(confirm, /if\(!_validateOrderFields\(\)\) return;\n  \/\/ [^\n]*\n  const quoteState=await xcQuoteReady\(\);/);
+  assert.match(confirm, /if\(!_validateOrderFields\(\)\)\{ reportBalanceShort\(\); return; \}\n  \/\/ [^\n]*\n  const quoteState=await xcQuoteReady\(\);/);
   assert.match(confirm, /if\(quoteState==='closed'\)\{ showToast\(/);
   assert.match(confirm, /if\(quoteState==='error'\)\{ showToast\('نرخەکە پشتڕاست نەکرایەوە؛/);
 });
