@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="assets/css/admin-lists.css?v=1">
 <link rel="stylesheet" href="assets/css/admin-details.css?v=5">
 <link rel="stylesheet" href="assets/css/exchange-balance-log.css?v=1">
+<link rel="stylesheet" href="assets/css/exchange-support-link.css?v=1">
 <script src="assets/js/exchange-access.js?v=1"></script>
 </head>
 <body>
@@ -609,6 +610,21 @@
         <h3>کەیسەکانی پشتگیری کڕیار</h3>
         <div class="act-btn dark" onclick="loadSupportCasesAdmin()"><i class="fas fa-arrows-rotate"></i> نوێکردنەوە</div>
       </div>
+
+      <!-- the customer app's Telegram button (ex_support_links, exchange-support-link.js); super admins -->
+      <form class="sl-card" id="slCard" onsubmit="ProxoSupportLink.save(event)" novalidate hidden>
+        <div class="sl-head">
+          <img src="assets/images/telegram.webp?v=1" alt="" width="44" height="44">
+          <div><h4>تیلیگرامی پشتگیری</h4><p>کڕیار لە دوگمەی تیلیگرامی ناو ئەپەوە دەچێتە ئەم لینکە.</p></div>
+        </div>
+        <label class="sl-label" for="slUrl">لینکی تیلیگرام</label>
+        <div class="sl-row">
+          <input class="minp" id="slUrl" dir="ltr" type="text" inputmode="url" maxlength="300" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://t.me/username" aria-describedby="slErr slInfo" oninput="ProxoSupportLink.typed()" disabled>
+          <button type="submit" class="sl-save" id="slSave" disabled>پاشەکەوتکردن</button>
+        </div>
+        <p class="sl-err" id="slErr" role="alert"></p>
+        <div class="sl-foot"><span id="slInfo"></span><a id="slOpen" target="_blank" rel="noopener" hidden>کردنەوەی لینکەکە</a></div>
+      </form>
 
       <div class="stats-grid support-case-stats">
         <div class="stat-card"><div class="stat-ico rd"><i class="fas fa-inbox"></i></div><div class="stat-info"><div class="stat-val" id="caseOpenCount">—</div><div class="stat-lbl">کەیسی نوێ</div></div></div>
@@ -1488,6 +1504,7 @@
   <script src="assets/js/exchange-order-manual.js?v=4"></script>
   <script src="assets/js/exchange-order-refund.js?v=1"></script>
   <script src="assets/js/exchange-balance-log.js?v=2"></script>
+  <script src="assets/js/exchange-support-link.js?v=1"></script>
   <script src="assets/js/exchange-refund-report.js?v=3"></script>
   <script src="assets/js/exchange-insights.js?v=7"></script>
   <script src="assets/js/exchange-profit.js?v=5"></script><script src="assets/js/exchange-whatsapp-admin.js?v=5"></script><script src="assets/js/exchange-activity-admin.js?v=1"></script>

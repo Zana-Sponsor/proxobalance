@@ -139,7 +139,7 @@ test('paused section: one card in light and dark, filling the screen, with "chec
   assert.doesNotMatch(css, /#3c2b07|#674c16|--sv-tone-ring/);
   const index = read('index.html');
   assert.match(index, /\/assets\/css\/site-pause\.css\?v=5/);
-  assert.match(index, /\/assets\/js\/site-pause\.js\?v=7/);
+  assert.match(index, /\/assets\/js\/site-pause\.js\?v=8/);
 });
 
 test('dark mode: one palette in every stylesheet; filled buttons one blue; light mode rules untouched', () => {

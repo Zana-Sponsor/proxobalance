@@ -6,7 +6,7 @@
    on the device so the slides are in place at once next time; the pictures
    are small WebP files the browser keeps for a year; a slide's picture loads
    only when it is about to show. A change in the panel reaches open apps at
-   once through Realtime (ex_live_versions), the same for the pause switches.
+   once through Realtime (ex_live_versions), the same for the pause switches and the support link.
    Reads the app's globals: sb, curUser, SB_URL, navigate, _route. */
 (function () {
   'use strict';
@@ -235,6 +235,7 @@
           var key = payload && payload.new && payload.new.key;
           if (key === 'banners') soon();
           else if (key === 'site_controls' && window.pxSitePause) window.pxSitePause.load();
+          else if (key === 'support_links' && window.pxSupportLink) window.pxSupportLink.load();
         })
         .subscribe();
     } catch (_) { live = null; }

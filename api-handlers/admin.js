@@ -60,6 +60,21 @@ const SITE_KEYS = ['site', 'home', 'exchange', 'transactions', 'correction', 'ra
 // «بڕی گەڕێندراو»: a display switch in the same table. It has no pause message and no working hours.
 const REFUND_AMOUNT_KEY = 'refund_amount';
 
+// A Telegram address in any form people copy (@name, t.me/name, https://telegram.me/name, name.t.me, a phone number,
+// tg://resolve?domain=name) → the one form the app opens, or null. The same rule is a check on ex_support_links.url.
+const TELEGRAM_LINK = /^https:\/\/t\.me\/(?:[A-Za-z][A-Za-z0-9_]{3,31}|\+[A-Za-z0-9_-]{6,64}|(?:joinchat|m)\/[A-Za-z0-9_-]{4,64})(?:\?[A-Za-z0-9_=&%.~+-]{1,200})?$/;
+function telegramLink(value) {
+  if (typeof value !== 'string' || value.length > 400) return null;
+  const text = value.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').trim();   // without the marks a copied link drags along
+  const path = /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/@?(.+)$/i.exec(text)?.[1]
+    || /^(?:https?:\/\/)?([a-z0-9_]{4,32})\.t\.me\/?$/i.exec(text)?.[1]
+    || /^tg:\/{0,2}resolve\/?\?domain=([a-z0-9_]+)$/i.exec(text)?.[1]
+    || /^@?([a-z][a-z0-9_]{3,31})$/i.exec(text)?.[1]
+    || /^\+\d{8,15}$/.exec(text.replace(/[\s()-]/g, ''))?.[0];
+  const link = path ? 'https://t.me/' + path.replace(/\/+(?=\?|$)/, '') : '';
+  return TELEGRAM_LINK.test(link) ? link : null;
+}
+
 // ── banners ─────────────────────────────────────────────────────
 const BANNER_KINDS = ['slide', 'popup'];
 const BANNER_SECTIONS = ['home', 'exchange', 'transactions', 'changes', 'rules', 'profile', 'support', 'verify', 'balance'];
@@ -315,7 +330,7 @@ async function audit(adminId, action, targetUserId, detail) {
 export function assertStaffAction(profile,action){
   // account mutations are super-admin only (ordinary admins get read-only account controls)
   if(['set_ban','account_set_password','account_contact_update','order_update'].includes(action) && profile.role!=='super_admin')throw {status:403,code:'super_admin_required',message:'SUPER_ADMIN_REQUIRED'};
-  if(['error_log_summary','list_error_logs','resolve_error_log','resolve_all_error_logs','balance_failure_list','balance_failure_resolve','balance_failure_resolve_all','activity_overview','activity_user','whatsapp_subscribers','whatsapp_set','site_controls','site_control_set','site_schedule_save','site_schedule_delete','admin_alert_phones','admin_alert_phone_save','admin_alert_phone_delete'].includes(action)&&profile.role!=='super_admin')throw {status:403,code:'super_admin_required',message:'SUPER_ADMIN_REQUIRED'};
+  if(['error_log_summary','list_error_logs','resolve_error_log','resolve_all_error_logs','balance_failure_list','balance_failure_resolve','balance_failure_resolve_all','activity_overview','activity_user','whatsapp_subscribers','whatsapp_set','site_controls','site_control_set','site_schedule_save','site_schedule_delete','support_link_get','support_link_set','admin_alert_phones','admin_alert_phone_save','admin_alert_phone_delete'].includes(action)&&profile.role!=='super_admin')throw {status:403,code:'super_admin_required',message:'SUPER_ADMIN_REQUIRED'};
   if(profile.role==='super_admin' || profile.staff_permissions==null)return;
   const permissions={
     ping:'view',account_balances:'view',balance_dashboard:'view',balance_lookup_order:'view',
@@ -1473,6 +1488,26 @@ const actions = {
     if (error) throw { status: 500, code: 'db_error', message: error.message };
     await audit(ctx.user.id, paused ? 'site_pause' : 'site_resume', null, { key, message: text });
     return data;
+  },
+
+  // ── the customer app's Telegram support link (ex_support_links) ──
+  async support_link_get(_payload, _ctx) {
+    const { data, error } = await db.from('ex_support_links').select('key,url,updated_at,updated_by').eq('key', 'telegram').maybeSingle();
+    if (error || !data) throw { status: 500, code: 'db_error', message: 'لینکی پشتگیری بار نەبوو' };
+    const { updated_by, ...link } = data;
+    if (!updated_by) return { ...link, updated_by_name: null };
+    const { data: person } = await db.from('ex_profiles').select('full_name,email').eq('id', updated_by).maybeSingle();
+    return { ...link, updated_by_name: person?.full_name || person?.email || null };
+  },
+  async support_link_set({ url } = {}, ctx) {
+    const link = telegramLink(url);
+    if (!link) throw { status: 400, code: 'invalid_link', message: 'لینکێکی دروستی تیلیگرام بنووسە، وەک https://t.me/username' };
+    // the database keeps who changed it and what it was
+    const { error } = await db.rpc('ex_admin_support_link_set', { p_key: 'telegram', p_url: link, p_admin: ctx.user.id });
+    if (error) throw error.code === '23514'
+      ? { status: 400, code: 'invalid_link', message: 'ئەم لینکەی تیلیگرام قبوڵ نەکرا' }
+      : { status: 500, code: 'db_error', message: 'لینکەکە پاشەکەوت نەکرا؛ دووبارە هەوڵ بدەرەوە' };
+    return actions.support_link_get({}, ctx);
   },
 
   // ── banners: dashboard slides and screen banners (ex_banners, bucket "banners") ──

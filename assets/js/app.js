@@ -1321,7 +1321,7 @@ function showBannedScreen(profile){
     +((reason||date)?'<dl class="svc-site-info">'
       +(reason?'<div><dt>هۆکار</dt><dd>'+escHtml(reason)+'</dd></div>':'')
       +(date?'<div><dt>بەروار</dt><dd dir="ltr" style="text-align:right">'+date+'</dd></div>':'')+'</dl>':'')
-    +'<div class="svc-site-actions"><a class="svc-site-btn" href="https://t.me/proxo_exchange" target="_blank" rel="noopener">پەیوەندی بە پشتگیری</a>'
+    +'<div class="svc-site-actions"><a class="svc-site-btn" href="https://t.me/proxo_exchange" data-support-link target="_blank" rel="noopener">پەیوەندی بە پشتگیری</a>'
     +'<button type="button" class="svc-site-btn is-ghost" id="pxBannedOut">دەرچوون</button></div></div>';
   el.querySelector('#pxBannedOut').addEventListener('click',async function(){
     this.disabled=true;

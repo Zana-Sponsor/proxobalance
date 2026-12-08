@@ -1,0 +1,41 @@
+/* The Telegram support button (#tgSupport, assets/js/support-link.js).
+   Phones and tablets: a tab on the left edge, above the bottom bar and a form's last button. 40px wide, it stays
+   within the page's margin and the cards' padding, so it hardly covers what is read; a finger has 48px.
+   Computers: a button in the corner, with its name.
+   Under the sidebar, sheets and windows; over the sign-in screen. */
+#tgSupport.tg-support {
+  position: fixed; left: 0; bottom: calc(64px + 96px + env(safe-area-inset-bottom, 0px)); z-index: 25;
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: calc(40px + env(safe-area-inset-left, 0px)); height: 52px; margin: 0; padding: 0 0 0 env(safe-area-inset-left, 0px);
+  border: 1px solid var(--c-line); border-left: 0; border-radius: 0 16px 16px 0;
+  background: var(--c-surface); color: var(--c-fg);
+  box-shadow: 0 1px 2px rgb(16 24 40 / .06), 0 8px 20px -6px rgb(16 24 40 / .16);
+  font-family: var(--wb-font); font-size: 14px; font-weight: 500; line-height: 22px; text-decoration: none; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background-color 150ms var(--ease-soft), box-shadow 150ms var(--ease-soft), transform 150ms var(--ease-soft);
+}
+#tgSupport.tg-support::after { content: ""; position: absolute; inset: -4px -8px -4px 0; }
+#tgSupport .tg-support-ico { display: block; flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 50%; }
+#tgSupport .tg-support-lbl { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+#tgSupport.tg-support:active { background: var(--c-subtle); }
+#tgSupport.tg-support:active .tg-support-ico { transform: scale(.94); }
+#tgSupport.tg-support:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+@media (hover: hover) {
+  #tgSupport.tg-support:hover { background: var(--c-subtle); box-shadow: 0 1px 2px rgb(16 24 40 / .06), 0 12px 28px -8px rgb(16 24 40 / .22); }
+}
+
+/* the sign-in screen: above it, and lower, for there is no bottom bar */
+body:not(.has-nav) #tgSupport.tg-support { z-index: 1001; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+@media (max-width: 1023.98px) {
+  /* it steps aside while you type, as the bottom bar does */
+  body:has(:is(#mainApp, #authWrap) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea):focus) #tgSupport.tg-support { display: none; }
+}
+@media (min-width: 1024px) {
+  #tgSupport.tg-support, body:not(.has-nav) #tgSupport.tg-support {
+    left: 24px; bottom: 24px; gap: 10px; width: auto; height: 48px; padding: 0 12px 0 16px; border-left: 1px solid var(--c-line); border-radius: var(--r-card);
+  }
+  #tgSupport .tg-support-lbl { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+}
+@media (prefers-reduced-motion: reduce) { #tgSupport.tg-support, #tgSupport .tg-support-ico { transition: none; } }
+@media print { #tgSupport.tg-support { display: none; } }

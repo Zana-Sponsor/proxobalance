@@ -150,7 +150,7 @@
         + '<div class="svc-site-box"><div class="svc-site-mark" aria-hidden="true"><i></i><i></i></div>'
         + '<h1 id="svcSiteTitle"></h1><p id="svcSiteText"></p>'
         + '<div class="svc-site-actions"><button type="button" class="svc-site-btn" id="svcSiteBtn">دووبارە هەوڵبدەرەوە</button>'
-        + '<a class="svc-site-btn is-ghost" href="https://t.me/proxo_exchange" target="_blank" rel="noopener">پەیوەندی بە پشتگیری</a></div></div>';
+        + '<a class="svc-site-btn is-ghost" href="https://t.me/proxo_exchange" data-support-link target="_blank" rel="noopener">پەیوەندی بە پشتگیری</a></div></div>';
       document.body.appendChild(el);
       el.querySelector('#svcSiteBtn').addEventListener('click', function () {
         var btn = this;

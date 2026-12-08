@@ -68,7 +68,7 @@ test('Production smoke waits for the changed customer version and verifies its d
   assert(workflow.includes('/assets/js/exchange-pricing.js?v=1'));
   assert(html.includes('/assets/js/app.js?v=129'));
   assert(html.includes('/assets/js/site-pause.js?v=6'));
-  assert(html.includes('/assets/js/banners.js?v=4'));
+  assert(html.includes('/assets/js/banners.js?v=5'));
   assert(html.includes('/assets/css/proxo-ui-v2.css?v=18'));
   assert(html.includes('/assets/js/proxo-ui-v2.js?v=7'));
   assert(html.includes('/assets/js/proxo-toast.js?v=3'));

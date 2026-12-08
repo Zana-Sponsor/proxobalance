@@ -1,0 +1,28 @@
+/* The Telegram support link at the top of the support cases (#slCard, assets/js/exchange-support-link.js) */
+.sl-card { margin: 0 0 16px; padding: 18px; border: 1px solid #e8edf3; border-radius: 18px; background: #fff; box-shadow: 0 5px 22px rgba(20, 39, 69, .035); }
+.sl-card[hidden], .sl-card [hidden] { display: none; }
+.sl-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.sl-head img { flex: 0 0 auto; display: block; width: 44px; height: 44px; border-radius: 50%; }
+.sl-head > div { min-width: 0; }
+.sl-head h4 { margin: 0; color: #171d28; font-size: 16px; font-weight: 600; line-height: 1.6; }
+.sl-head p { margin: 0; color: #66768c; font-size: 13.5px; line-height: 1.7; }
+.sl-label { display: block; margin: 0 0 6px; color: #334155; font-size: 13.5px; font-weight: 500; line-height: 1.6; }
+.sl-row { display: flex; gap: 10px; }
+html body .sl-card .minp { flex: 1 1 auto; min-width: 0; width: auto; height: 48px; margin: 0; padding: 0 14px; border-radius: 12px; font-size: 15px; text-align: left; }
+html body .sl-card .minp[aria-invalid="true"] { border-color: #dc2626; }
+.sl-save {
+  flex: 0 0 auto; min-width: 132px; height: 48px; padding: 0 20px; border: 0; border-radius: 12px;
+  background: #1685fa; color: #fff; font: 500 14.5px/1 'R', sans-serif; cursor: pointer; transition: background-color .15s;
+}
+.sl-save:hover { background: #0b73e0; }
+.sl-save:disabled { background: #e8edf3; color: #66768c; cursor: default; }
+.sl-save:focus-visible, .sl-foot a:focus-visible { outline: 2px solid #1685fa; outline-offset: 2px; border-radius: 12px; }
+.sl-err { margin: 8px 0 0; color: #b42318; font-size: 13.5px; line-height: 1.7; }
+.sl-err:empty { display: none; }
+.sl-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; margin-top: 8px; color: #66768c; font-size: 13px; line-height: 1.7; }
+.sl-foot a { display: inline-flex; align-items: center; min-height: 40px; margin-inline-start: auto; color: #1469c7; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  .sl-row { flex-direction: column; }
+  html body .sl-card .minp { flex: 0 0 auto; width: 100%; }
+  .sl-save { width: 100%; }
+}
