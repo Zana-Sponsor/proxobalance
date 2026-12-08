@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="assets/css/exchange-balance.css?v=7">
 <link rel="stylesheet" href="assets/css/app-ui-polish.css?v=2">
 <link rel="stylesheet" href="assets/css/admin-lists.css?v=1">
-<link rel="stylesheet" href="assets/css/admin-details.css?v=4">
+<link rel="stylesheet" href="assets/css/admin-details.css?v=5">
 <script src="assets/js/exchange-access.js?v=1"></script>
 </head>
 <body>
@@ -542,6 +542,10 @@
         <div id="psHours"></div>
       </section>
       <section class="ps-card">
+        <h3>گەڕاندنەوە</h3>
+        <div id="psRefund"></div>
+      </section>
+      <section class="ps-card">
         <h3>بەشەکان</h3>
         <div id="psSections"></div>
       </section>
@@ -899,17 +903,31 @@
   </div>
 </div>
 
-<!-- ══ REJECT REASON MODAL ══ -->
-<div class="overlay" id="moRejectReason">
+<!-- ══ REJECT / REFUND MODAL (assets/js/exchange-order-refund.js) ══ -->
+<div class="overlay" id="moOrderRefund" role="dialog" aria-modal="true" aria-labelledby="orTitle">
   <div class="modal">
     <div class="modal-hdr">
-      <h3>هۆکاری ڕەتکردنەوە</h3>
-      <div class="modal-close" onclick="closeMo('moRejectReason')"><i class="fas fa-xmark"></i></div>
+      <h3 id="orTitle">ڕەتکردنەوەی مامەڵە</h3>
+      <div class="modal-close" onclick="closeMo('moOrderRefund')"><i class="fas fa-xmark"></i></div>
     </div>
-    <input type="hidden" id="rejectTargetId">
-    <label class="modal-lbl">تێبینی بۆ ئۆردەرەکە (بۆ کڕیار دەردەکەوێت)</label>
-    <textarea class="minp mta" id="rejectReasonTxt" placeholder="هۆکار بنووسە..."></textarea>
-    <button class="modal-btn rd" id="rejectSubmitBtn" onclick="confirmRejectOrder()"><i class="fas fa-times"></i> ڕەتکردنەوە</button>
+    <div class="or-facts" id="orFacts"></div>
+    <div class="or-modes" id="orModes" role="radiogroup" aria-label="بڕیار" hidden>
+      <button type="button" role="radio" data-or-mode="reject" aria-checked="true">تەنها ڕەتکردنەوە</button>
+      <button type="button" role="radio" data-or-mode="refund" aria-checked="false">ڕەتکردنەوە و گەڕاندنەوە</button>
+    </div>
+    <div id="orAmountBox" hidden>
+      <label class="modal-lbl" for="orAmount">بڕی گەڕاندنەوە بۆ باڵانسی کڕیار (دینار)</label>
+      <div class="or-amount">
+        <input class="minp" id="orAmount" type="text" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="14" placeholder="0" aria-describedby="orPreview">
+        <button type="button" class="act-btn" id="orFull">هەموو بڕەکە</button>
+      </div>
+      <p class="or-preview" id="orPreview" role="status"></p>
+    </div>
+    <label class="modal-lbl" for="orReason" id="orReasonLabel">هۆکار (بۆ کڕیار دەردەکەوێت)</label>
+    <textarea class="minp mta" id="orReason" maxlength="500" rows="3" placeholder="هۆکار بنووسە..."></textarea>
+    <label class="om-check" id="orConfirmBox" hidden><input type="checkbox" id="orConfirm"> <span>پشکنیم: پارەکە گەیشتووە، و ئەم بڕە دەخرێتە سەر باڵانسی کڕیار.</span></label>
+    <div id="orError" class="balance-credit-error" role="alert"></div>
+    <button type="button" class="modal-btn rd" id="orSubmit">ڕەتکردنەوە</button>
   </div>
 </div>
 
@@ -1407,19 +1425,20 @@
       <div id="staffDirectoryList"></div>
     </div>
   </div>
-  <script src="assets/js/exchange-payout-rounding.js?v=2"></script>
+  <script src="assets/js/exchange-payout-rounding.js?v=3"></script>
   <script src="assets/js/exchange-live.js?v=1"></script>
 <script src="assets/js/kyc-name.js?v=1"></script>
-<script src="assets/js/admin.js?v=46"></script>
+<script src="assets/js/admin.js?v=47"></script>
 <script src="assets/js/receipt-access.js?v=1"></script>
 <script src="assets/js/admin-contracts.js?v=2"></script>
-  <script src="assets/js/exchange-staff.js?v=12"></script>
+  <script src="assets/js/exchange-staff.js?v=13"></script>
   <script src="assets/js/exchange-balance-admin.js?v=9"></script>
   <script src="assets/js/exchange-balance-manual.js?v=2"></script>
-  <script src="assets/js/exchange-order-manual.js?v=3"></script>
+  <script src="assets/js/exchange-order-manual.js?v=4"></script>
+  <script src="assets/js/exchange-order-refund.js?v=1"></script>
   <script src="assets/js/exchange-refund-report.js?v=3"></script>
   <script src="assets/js/exchange-insights.js?v=7"></script>
   <script src="assets/js/exchange-profit.js?v=5"></script><script src="assets/js/exchange-whatsapp-admin.js?v=5"></script><script src="assets/js/exchange-activity-admin.js?v=1"></script>
-<script src="assets/js/exchange-admin-workspace.js?v=3"></script><script src="assets/js/exchange-fee-tiers.js?v=1"></script><script src="assets/js/exchange-site-pause-admin.js?v=4"></script><script src="assets/js/exchange-banners-admin.js?v=1"></script><script src="assets/js/track.js?v=3"></script>
+<script src="assets/js/exchange-admin-workspace.js?v=3"></script><script src="assets/js/exchange-fee-tiers.js?v=1"></script><script src="assets/js/exchange-site-pause-admin.js?v=5"></script><script src="assets/js/exchange-banners-admin.js?v=1"></script><script src="assets/js/track.js?v=3"></script>
 </body>
 </html>

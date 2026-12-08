@@ -119,7 +119,7 @@ test('panel pause page: the whole-site card says the state, the message and what
   assert.match(js, /if \(site\) \{ site\.innerHTML = siteHTML\(\); site\.classList\.toggle\('is-off', !!row\('site'\)\.paused\); \}/);
   assert.match(js, /'<span class="ps-mark" aria-hidden="true"><i><\/i><i><\/i><\/span>'/);
   assert.match(js, /onchange="toggleSitePause\(\\'site\\', this\)"/);
-  assert.match(read('exchange-admin.html'), /exchange-site-pause-admin\.js\?v=4/);
+  assert.match(read('exchange-admin.html'), /exchange-site-pause-admin\.js\?v=5/);
 });
 
 test('paused section: one card in light and dark, filling the screen, with "check again" and the way home', () => {
@@ -139,7 +139,7 @@ test('paused section: one card in light and dark, filling the screen, with "chec
   assert.doesNotMatch(css, /#3c2b07|#674c16|--sv-tone-ring/);
   const index = read('index.html');
   assert.match(index, /\/assets\/css\/site-pause\.css\?v=5/);
-  assert.match(index, /\/assets\/js\/site-pause\.js\?v=6/);
+  assert.match(index, /\/assets\/js\/site-pause\.js\?v=7/);
 });
 
 test('dark mode: one palette in every stylesheet; filled buttons one blue; light mode rules untouched', () => {

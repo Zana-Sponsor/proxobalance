@@ -28,9 +28,10 @@ function application(isAdmin=true,options={}){
   const source=readFileSync(new URL('../api-handlers/admin.js',import.meta.url),'utf8')
     .replace("import { createClient } from '@supabase/supabase-js';",'const createClient=globalThis.createClient;')
     .replace("import { payoutPlan } from './_lib/payout-rounding.js';",'const payoutPlan=globalThis.payoutPlan;')
+    .replace("import { extractExpectedReference } from './_lib/receipt-verification.js';",'const extractExpectedReference=()=>null;')
     .replace('export default async function handler','async function handler')
     .replace('export function assertStaffAction','function assertStaffAction');
-  const c=vm.createContext({createClient:()=>db,payoutPlan,process:{env:{SUPABASE_SERVICE_ROLE_KEY:'test-only-placeholder'}},console,URL,Date});
+  const c=vm.createContext({Buffer,createClient:()=>db,payoutPlan,process:{env:{SUPABASE_SERVICE_ROLE_KEY:'test-only-placeholder'}},console,URL,Date});
   vm.runInContext(source+'\nglobalThis.handler=handler;',c);
   return {calls,async request(action,payload,authorized=true){
     let data,status;

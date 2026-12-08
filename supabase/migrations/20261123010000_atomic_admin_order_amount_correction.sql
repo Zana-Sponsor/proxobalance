@@ -1,3 +1,4 @@
+-- SUPERSEDED by 20261208114430_order_refunds_amount_edit_refund_switch.sql. Never applied; do not apply.
 -- Repository-only migration. Do not apply to production without separate approval.
 -- This extends the live AccountBalance guard only for a transaction-local correction
 -- performed by an active super_admin through the server-only RPC below.

@@ -1766,7 +1766,9 @@ function calc(){
   }
   totalEl.innerText=sumMoney(expected, to);
   feeEl.innerText='';
-  const payout=typeof ProxoPayoutRounding==='object'?ProxoPayoutRounding.plan(expected,to):null;
+  // how the total is paid out: as the database answered, otherwise by the panel's «بڕی گەڕێندراو» switch
+  const payout=typeof ProxoPayoutRounding==='object'?ProxoPayoutRounding.plan(expected,to,
+    db&&db.state==='ok'&&db.data.remainder_iqd!=null?(Number(db.data.remainder_iqd)>0?'iqd_1000_v1':'iqd_exact_v1'):ProxoPayoutRounding.newOrderPolicy?.()):null;
   const resultBox=document.getElementById('xcSumResult');
   if(amt>0&&payout?.applies){
     const payoutRow=document.getElementById('bdPayoutRow'),creditRow=document.getElementById('bdRoundingRow');
@@ -1809,7 +1811,7 @@ function xcQ(){
 }
 function xcQuoteAvailable(){ return typeof sb==='object'&&!!sb&&typeof sb.rpc==='function'&&typeof setTimeout==='function'; }
 // a new route, amount or rate asks again (an admin's rate change arrives as a new RATES entry)
-function xcQuoteKey(from,to,amt){ return from+'|'+to+'|'+amt+'|'+JSON.stringify(RATES[from+'>'+to]||null); }
+function xcQuoteKey(from,to,amt){ return from+'|'+to+'|'+amt+'|'+JSON.stringify(RATES[from+'>'+to]||null)+(typeof ProxoPayoutRounding==='object'&&ProxoPayoutRounding.newOrderPolicy?.()==='iqd_exact_v1'?'|exact':''); }
 // the database's answer for these inputs: {state:'loading'|'ok'|'closed'|'error', data}; null without a database
 function xcQuoteFor(from,to,amt){
   if(!xcQuoteAvailable()) return null;
@@ -1823,6 +1825,19 @@ function xcQuoteFor(from,to,amt){
     q.timer=setTimeout(()=>{ xcQuoteFetch(seq,from,to,amt); },q.WAIT_MS);
   }
   return {state:q.state,data:q.data};
+}
+// «بڕی گەڕێندراو» can be switched off in the admin panel (ex_site_controls.refund_amount, read by site-pause.js).
+// Off: the app shows no refunded amount, and a new order is paid out in full.
+// the switch moved: the open screens follow at once
+function onRefundAmountSwitch(){
+  try{ calc(); }catch(_){}
+  try{
+    if(_summaryOrder&&!document.getElementById('summaryContent')?.hidden) renderTransactionSummary(_summaryOrder);
+    if(!_ordersLoaded) return;
+    if(_route==='summary') renderTxScreen();
+    renderHomePreview();
+    renderTxPage();
+  }catch(_){}
 }
 // nothing to price (no amount, a closed route, a too-small amount…): forget the question
 function xcQuoteReset(){
@@ -2356,6 +2371,9 @@ function txLabelOf(o){
   const s=o?.status||'';
   return TX_LABEL[s]||s;
 }
+// what a rejected or cancelled order returned to the balance (an admin can return a part of it)
+function txRefundedIqd(o){ return o.refund_case_amount_iqd??o.balance_refund_iqd??o.amount; }
+function txRefundShown(){ return typeof ProxoPayoutRounding!=='object'||typeof ProxoPayoutRounding.refundsShown!=='function'||ProxoPayoutRounding.refundsShown(); }
 function txAmount(value, method){
   if(value===null||value===undefined||value===''||!['number','string'].includes(typeof value)||
     (typeof value==='string'&&!/^\d+(?:\.\d+)?$/.test(value))||!Number.isFinite(Number(value))||Number(value)<0)return '—';
@@ -2421,16 +2439,19 @@ function tfCodeHTML(o){
 function tfRouteHTML(o,to){ return '<span class="tf-route" dir="ltr">'+txRouteInner(o.from_method,to||o.to_method)+'</span>'; }
 // How the total after the fee is split: whole thousands go to the recipient, the rest
 // (under 1,000 IQD) goes back to the customer's account balance.
-//   settled order  → the saved settlement (payout_iqd / payout_rounding_iqd)
+//   settled order  → the saved settlement, less anything refunded after it (ProxoPayoutRounding.forOrder)
 //   pending order  → the planned split, shown as «will be …»
 //   older order    → the total went to the recipient as it was
 function tfSplitOf(o){
   const n=v=>{const x=Number(v);return Number.isFinite(x)&&x>=0?x:0;};
   const p=typeof ProxoPayoutRounding==='object'?ProxoPayoutRounding.forOrder(o):null;
-  if(o?.balance_refunded_at||o?.balance_refund_case_id) return {recipient:0,returned:n(o.refund_case_amount_iqd??o.amount),pending:false,refunded:true};
-  if(p&&p.has_settlement&&p.settled) return {recipient:n(p.payout_iqd),returned:n(p.remainder_iqd),pending:false};
+  if(o?.balance_refunded_at||o?.balance_refund_case_id) return {recipient:0,returned:n(txRefundedIqd(o)),pending:false,refunded:true};
+  if(p&&p.has_settlement&&p.settled) return {recipient:n(p.display_amount??p.payout_iqd),returned:n(p.returned_iqd??p.remainder_iqd),pending:false};
   if(p&&p.planned&&p.valid) return {recipient:n(p.payout_iqd),returned:n(p.remainder_iqd),pending:true};
-  if(o?.status==='پەسەندکرا') return {recipient:n(o.total),returned:n(o.shortfall_refunded_iqd)||n(o.payout_rounding_iqd),pending:false};
+  if(o?.status==='پەسەندکرا'){
+    const back=n(o.shortfall_refunded_iqd)||n(o.payout_rounding_iqd);
+    return {recipient:o.to_method==='USDT'?n(o.total):Math.max(0,n(o.total)-back),returned:back,pending:false};
+  }
   if(o?.status===TX_CANCELLED) return {recipient:0,returned:n(o.amount),pending:true,cancelled:true};
   return {recipient:0,returned:0,pending:o?.status!=='ڕەتکرا',rejected:o?.status==='ڕەتکرا'};
 }
@@ -2460,7 +2481,8 @@ function tfPriceHTML(o){
       + row('بڕی پارەی ناردراو',money(p.sent,o.from_method))
       + (rate?row('نرخی ئاڵوگۆڕ','<span class="tf-price-v" dir="ltr">'+escHtml('1 $ = '+formatNum(Math.round(rate))+' د.ع')+'</span>'):'')
       + (p.fee!==null?row('کرێی خزمەتگوزاری',money(p.fee,'IQD')):'')
-      + (p.returned>0?row('بڕی گەڕێندراو'+(p.whole?'':TF_PRICE_INFO),money(p.returned,'IQD')):'')
+      // the «!» explains the part under a whole thousand, not an admin's refund
+      + (p.returned>0&&txRefundShown()?row('بڕی گەڕێندراو'+(p.whole||p.returned>=1000?'':TF_PRICE_INFO),money(p.returned,'IQD')):'')
     + '</div>'
     + '<div class="tf-price-total">'+row('کۆی گشتی نرخ',money(p.total,p.whole?'IQD':o.to_method))+'</div>'
     + '</section>';
@@ -2508,12 +2530,12 @@ function txCardNote(o){
   const back=v=>{ const t=formatNum(v)+' د.ع'; return {text:'بڕی گەڕێندراو '+t,html:'بڕی گەڕێندراو <bdi dir="rtl">'+escHtml(t)+'</bdi>'}; };
   if(!split.refunded&&o.status==='پێویستی بە ڕاستکردنەوەیە') return {tone:'warn',text:'زانیارییەکان ڕاست بکەرەوە',html:'زانیارییەکان ڕاست بکەرەوە'+TX_NOTE_GO};
   if(split.refunded) return null;
-  if(split.cancelled&&o.from_method!=='AccountBalance') return {tone:'info',...back(split.returned)};
+  if(split.cancelled&&o.from_method!=='AccountBalance'&&txRefundShown()) return {tone:'info',...back(split.returned)};
   if(split.rejected&&o.admin_note){
     const why=String(o.admin_note).replace(/\s+/g,' ').trim();
     return {tone:'bad',text:'هۆکار: '+why,html:'هۆکار: '+escHtml(why)};
   }
-  if(split.returned>0&&!split.cancelled) return {tone:split.pending?'':'ok',...back(split.returned)};
+  if(split.returned>0&&!split.cancelled&&txRefundShown()) return {tone:split.pending?'':'ok',...back(split.returned)};
   return null;
 }
 // the inside of a transaction card; the list's card and the support form's chooser share it
@@ -2522,7 +2544,7 @@ function txCardInner(o){
   const to=refunded?'AccountBalance':o.to_method;
   const payout=typeof ProxoPayoutRounding==='object'?ProxoPayoutRounding.forOrder(o):null;
   const received=payout?payout.display_amount:o.total;
-  const amount=refunded?txAmount(o.amount,'AccountBalance'):txAmount(received,o.to_method);
+  const amount=refunded?txAmount(txRefundedIqd(o),'AccountBalance'):txAmount(received,o.to_method);
   const note=txCardNote(o);
   return '<span class="tx-item-pair" aria-hidden="true">'+txWalletMark(o.from_method)+txWalletMark(to)+'</span>'
     + '<span class="tx-item-main">'
@@ -2543,7 +2565,7 @@ function txCardInner(o){
 function txCardLabel(o){
   const refunded=!!o.balance_refunded_at;
   const payout=typeof ProxoPayoutRounding==='object'?ProxoPayoutRounding.forOrder(o):null;
-  const amount=refunded?txAmount(o.amount,'AccountBalance'):txAmount(payout?payout.display_amount:o.total,o.to_method);
+  const amount=refunded?txAmount(txRefundedIqd(o),'AccountBalance'):txAmount(payout?payout.display_amount:o.total,o.to_method);
   const note=txCardNote(o);
   return methodLabel(o.from_method)+' بۆ '+methodLabel(refunded?'AccountBalance':o.to_method)+'، '+amount+'، '+txLabelOf(o)+(note?'، '+note.text:'');
 }
@@ -2747,7 +2769,7 @@ function openSummaryInfo(){
   const o=_route==='summary'?_orders.find(r=>String(r.id)===String(_txSheetId)):_summaryOrder;
   const sp=o?tfSplitOf(o):null;
   // the figures as the screen shows them; the title is the line's own name in «پوختەی نرخ»
-  const n=sp&&!sp.refunded&&!sp.cancelled&&!sp.rejected&&sp.returned>0?{payout:sp.recipient,remainder:sp.returned}:null;
+  const n=sp&&!sp.refunded&&!sp.cancelled&&!sp.rejected&&sp.returned>0&&sp.returned<1000?{payout:sp.recipient,remainder:sp.returned}:null;
   const title=document.getElementById('summaryInfoTitle');
   if(title) title.textContent='بڕی گەڕێندراو';
   fillRoundingExplain('summaryInfoText',n);
@@ -2978,7 +3000,7 @@ function txDetailHTML(o){
   const refundedSheet=!!o.balance_refunded_at;
   const split=tfSplitOf(o);
   const hero=refundedSheet
-    ? {label:'بڕی گەڕاوە بۆ باڵانس',amount:txAmount(o.amount,'AccountBalance'),to:'AccountBalance'}
+    ? {label:'بڕی گەڕاوە بۆ باڵانس',amount:txAmount(txRefundedIqd(o),'AccountBalance'),to:'AccountBalance'}
     : (split.rejected||split.cancelled)
       ? {label:'بڕی داواکراو',amount:txAmount(o.total,o.to_method)}
       : {label:split.pending?'بڕی دەنێردرێت بۆ وەرگر':'بڕی گەیشتوو بە وەرگر',amount:txAmount(split.recipient,o.to_method)};
@@ -3437,7 +3459,7 @@ function dbRowHTML(o){
   const to=refunded?'AccountBalance':o.to_method;
   const payout=typeof ProxoPayoutRounding==='object'?ProxoPayoutRounding.forOrder(o):null;
   const received=payout?payout.display_amount:o.total;
-  const amount=refunded?txAmount(o.amount,'AccountBalance'):txAmount(received,o.to_method);
+  const amount=refunded?txAmount(txRefundedIqd(o),'AccountBalance'):txAmount(received,o.to_method);
   const tone=tfToneOf(o), id=escHtml(String(o.id));
   return '<button type="button" class="dbr is-'+tone+'" onclick="openTxDetail(\''+id+'\')"'
     + ' aria-label="'+escHtml(methodLabel(o.from_method)+' بۆ '+methodLabel(to)+'، '+amount+'، '+txShortLabelOf(o))+'">'

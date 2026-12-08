@@ -57,7 +57,7 @@ test('panel: hours read the same as the customer message', () => {
   assert.match(html, /<div id="psHours"><\/div>/);
   assert.match(html, /<div class="overlay" id="moSiteHours">/);
   assert.match(html, /<input class="minp" type="time" id="phOpen" dir="ltr" step="60" oninput="previewSiteHours\(\)">/);
-  assert.match(html, /exchange-site-pause-admin\.js\?v=4/);
+  assert.match(html, /exchange-site-pause-admin\.js\?v=5/);
   const js = read('assets/js/exchange-site-pause-admin.js');
   assert.match(js, /if \(r\.paused_source === 'schedule'\) return '<span class="ps-state off">داخراوە بەپێی کاتژمێری کار<\/span>';/);
   assert.match(js, /await adminApiRequest\('site_schedule_save', body\);/);

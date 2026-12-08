@@ -46,11 +46,12 @@ function pbBuildReceipt(order){
     pbReceiptLabel('بڕی نێردراو',pbReceiptAmount(order.amount,order.from_method),true),
     pbReceiptLabel(rounded?'بڕی سەرەکی دوای لێبڕین':'بڕی وەرگیراو',pbReceiptAmount(order.total,order.to_method),true));
   if(rounded){
-    payments.append(
-      pbReceiptLabel('بڕی ناردنی دیاریکراو بۆ وەرگر',pbReceiptAmount(payout.payout_iqd,'IQD'),true),
-      pbReceiptLabel(payout.settled?'گەڕاندنەوەی خۆکار بۆ باڵانسی هەژمار':'گەڕاندنەوە بۆ باڵانس دوای پەسەندکردن',pbReceiptAmount(payout.remainder_iqd,'IQD'),true));
+    payments.append(pbReceiptLabel('بڕی ناردنی دیاریکراو بۆ وەرگر',pbReceiptAmount(payout.payout_iqd,'IQD'),true));
+    // «بڕی گەڕێندراو» switched off in the panel, or an order paid out in full: no refunded amount on the receipt
+    const shown=order.payout_policy!=='iqd_exact_v1'&&ProxoPayoutRounding.refundsShown?.()!==false;
+    if(shown)payments.append(pbReceiptLabel(payout.settled?'گەڕاندنەوەی خۆکار بۆ باڵانسی هەژمار':'گەڕاندنەوە بۆ باڵانس دوای پەسەندکردن',pbReceiptAmount(payout.remainder_iqd,'IQD'),true));
     if(payout.valid&&payout.payout_iqd===0)payments.append(pbReceiptLabel('ناردنی دەرەکی','هیچ ناردنێکی دەرەکی ئەنجام نادرێت'));
-    if(payout.planned&&payout.valid&&payout.remainder_iqd>0)payments.append(pbReceiptLabel('دۆخی گەڕاندنەوە','چاوەڕوانی پەسەندکردنی مامەڵەیە؛ هێشتا بۆ باڵانس تۆمار نەکراوە'));
+    if(shown&&payout.planned&&payout.valid&&payout.remainder_iqd>0)payments.append(pbReceiptLabel('دۆخی گەڕاندنەوە','چاوەڕوانی پەسەندکردنی مامەڵەیە؛ هێشتا بۆ باڵانس تۆمار نەکراوە'));
   }
   if(order.from_method!=='USDT'&&order.to_method!=='USDT'&&Number(order.amount)>Number(order.total)){
     payments.append(pbReceiptLabel('بڕی لێبڕین',

@@ -3,7 +3,9 @@ const UNIT_IQD = 1000;
 
 // Wallet routes are configured in the database. Every nonempty external
 // destination other than USDT pays IQD; AccountBalance is a source only.
-export function payoutPlan(total, toMethod) {
+// policy is the order's own rule (ex_orders.payout_policy): iqd_exact_v1 sends the whole total,
+// anything else sends whole thousands and returns the rest to the balance.
+export function payoutPlan(total, toMethod, policy) {
   const applies = typeof toMethod === 'string' && toMethod !== '' && toMethod.trim() === toMethod &&
     !/[\u0000-\u001f\u007f]/.test(toMethod) &&
     !['USDT', 'AccountBalance'].includes(toMethod);
@@ -12,7 +14,8 @@ export function payoutPlan(total, toMethod) {
   const value = numeric ? Number(total) : NaN;
   const expected = applies && Number.isSafeInteger(value) && value >= 0 && value <= MAX_IQD
     ? value : null;
-  const payout = expected === null ? null : Math.floor(expected / UNIT_IQD) * UNIT_IQD;
+  const payout = expected === null ? null
+    : policy === 'iqd_exact_v1' ? expected : Math.floor(expected / UNIT_IQD) * UNIT_IQD;
   return Object.freeze({
     applies,
     valid: applies && expected !== null,

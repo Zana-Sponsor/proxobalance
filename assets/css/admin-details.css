@@ -401,3 +401,32 @@ html body #moApproveOrder #apSmartReceiptReviewBtn { width: 100%; margin-top: 8p
   html body #moApproveOrder .smart-receipt-head { flex-direction: column; }
   html body #moApproveOrder .smart-receipt-body { gap: 6px; }
 }
+
+/* ── reject / refund (#moOrderRefund, exchange-order-refund.js) and the amount preview (#moOrderManual) ── */
+html body #moOrderRefund .modal { max-width: 480px; }
+html body #moOrderRefund .or-facts { margin: 0 0 14px; padding: 0 16px; border: 1px solid #e8edf3; border-radius: 14px; background: #f8fafc; }
+html body #moOrderRefund .or-facts .detail-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin: 0; padding: 10px 0; border: 0; border-top: 1px solid #eef2f6; }
+html body #moOrderRefund .or-facts .detail-row:first-child { border-top: 0; }
+html body #moOrderRefund .or-facts .lbl { flex: 0 0 auto; color: #66768c; font-size: 13px; font-weight: 400; }
+html body #moOrderRefund .or-facts .val { min-width: 0; color: #202c3c; font-size: 14px; font-weight: 500; text-align: left; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+html body #moOrderRefund .or-facts .val[dir="rtl"] { direction: rtl; unicode-bidi: isolate; }
+html body #moOrderRefund .or-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 14px; padding: 4px; border-radius: 14px; background: #f2f4f7; }
+html body #moOrderRefund .or-modes button { min-height: 44px; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; color: #66768c; font: inherit; font-size: 13.5px; font-weight: 500; line-height: 1.4; cursor: pointer; }
+html body #moOrderRefund .or-modes button.on { background: #fff; color: #b42318; box-shadow: 0 1px 3px rgba(16, 29, 49, .12); }
+html body #moOrderRefund .or-modes button:focus-visible { outline: 2px solid #1685fa; outline-offset: 1px; }
+html body #moOrderRefund :is(.or-modes, #orAmountBox, #orConfirmBox)[hidden] { display: none; }
+html body #moOrderRefund .or-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+html body #moOrderRefund .or-amount .minp { min-height: 48px; margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html body #moOrderRefund .or-amount .act-btn { min-height: 48px; padding: 0 14px; }
+html body #moOrderRefund .or-preview { min-height: 22px; margin: 6px 2px 0; color: #66768c; font-size: 12.5px; line-height: 1.75; }
+html body #moOrderRefund .or-preview.is-bad { color: #b42318; }
+html body #moOrderRefund .modal-lbl { margin-top: 14px; }
+html body #moApproveOrder #apRefundWrap[hidden] { display: none; }
+html body #moOrderManual .om-preview { margin: 14px 0 0; padding: 2px 16px; border: 1px solid #e8edf3; border-radius: 14px; background: #f8fafc; }
+html body #moOrderManual .om-preview + .modal-lbl { margin-top: 14px; }
+html body #moOrderManual .om-preview > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-top: 1px solid #eef2f6; }
+html body #moOrderManual .om-preview > div:first-child { border-top: 0; }
+html body #moOrderManual .om-preview span { color: #66768c; font-size: 13px; }
+html body #moOrderManual .om-preview b { color: #202c3c; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+html body #moOrderManual .om-preview s { margin-left: 6px; color: #98a4b5; font-weight: 400; }
+html body #moOrderManual .om-preview p { margin: 0; padding: 10px 0; color: #b42318; font-size: 13px; }

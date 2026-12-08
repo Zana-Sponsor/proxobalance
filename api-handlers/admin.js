@@ -57,6 +57,8 @@ const isUuid = value => typeof value === 'string' && UUID.test(value);
 const SITE_KEYS = ['site', 'home', 'exchange', 'transactions', 'correction', 'rating', 'balance', 'balance_history',
   'support', 'verify', 'whatsapp', 'changes', 'rules', 'profile', 'signup', 'login',
   'name', 'phone', 'email', 'password', 'delete'];
+// «بڕی گەڕێندراو»: a display switch in the same table. It has no pause message and no working hours.
+const REFUND_AMOUNT_KEY = 'refund_amount';
 
 // ── banners ─────────────────────────────────────────────────────
 const BANNER_KINDS = ['slide', 'popup'];
@@ -324,7 +326,7 @@ export function assertStaffAction(profile,action){
     balance_credit_refund:'refunds',balance_credit_shortfall:'refunds',balance_refund_report:'refunds',
     balance_manual_find:'refunds',balance_manual_overview:'refunds',balance_manual_adjust:'refunds',
     order_set_status:'approve_orders',order_delete:'approve_orders',order_actions_list:'view',
-    order_review:'approve_orders',order_cancel_refund:'refunds',
+    order_review:'approve_orders',order_cancel_refund:'refunds',order_refund:'refunds',
     balance_cancel_payout:'refunds',balance_abort_processing:'refunds',
     balance_claim_payout:'approve_orders',balance_mark_payout_paid:'approve_orders'
   };
@@ -353,7 +355,7 @@ function manualBalanceError(error){
 }
 
 const ORDER_ADMIN_STATUSES=['چاوەڕوانە','لەژێر پێداچوونەوەدایە','پێویستی بە ڕاستکردنەوەیە','ڕاستکراوەتەوە','پەسەندکرا','ڕەتکرا','هەڵوەشێنرایەوە'];
-const ORDER_EDIT_FIELDS=['amount','phone','sender_name','sender_phone','receipt_url','receipt_hash',
+const ORDER_EDIT_FIELDS=['amount','total','phone','sender_name','sender_phone','receipt_url','receipt_hash',
   'payout_receipt_url','transaction_reference','extra_info','admin_note','order_code','created_at','decided_at'];
 const ORDER_FIELD_LABELS={from_method:'ڕێگای ناردن',to_method:'ڕێگای وەرگرتن',amount:'بڕ',total:'کۆی وەرگیراو',phone:'ژمارەی وەرگر',
   sender_name:'ناوی نێرەر',sender_phone:'ژمارەی نێرەر',receipt_url:'وێنەی وەسڵ',receipt_hash:'هاشی وەسڵ',payout_receipt_url:'وەسڵی پارەدان',
@@ -393,6 +395,14 @@ const ORDER_ADMIN_ERRORS=[
   ['INSUFFICIENT_BALANCE',409,'insufficient_balance','باڵانسی بەردەست بۆ ئەم کەمکردنەوەیە بەشی ناکات؛ هیچ گۆڕانکارییەک تۆمار نەکرا'],
   ['BALANCE_ORDER_CORRECTION_SCOPE_VIOLATION',409,'balance_order_correction_scope_violation','گۆڕینی دارایی لە سنووری ڕێگەپێدراو دەرچوو'],
   ['INVALID_AMOUNT',400,'invalid_amount','بڕ دەبێت ژمارەی تەواو و لانیکەم ١٠,٠٠٠ دینار بێت'],
+  ['INVALID_TOTAL',400,'invalid_total','بڕی وەرگیراو دەبێت ژمارەی تەواو بێت و لە بڕی نێردراو زیاتر نەبێت'],
+  ['EXCHANGE_RATE_NOT_AVAILABLE',409,'rate_not_available','نرخی ئەم ڕێگایە داخراوە؛ بڕی وەرگیراو بە دەست بنووسە'],
+  ['USDT_AMOUNT_EDIT_DENIED',409,'usdt_amount_locked','بڕی مامەڵەی USDT لێرە ناگۆڕدرێت'],
+  ['INVALID_REFUND_REQUEST',400,'invalid_refund','بڕ و هۆکاری گەڕاندنەوە (١٠ بۆ ٥٠٠ پیت) بە دروستی بنووسە'],
+  ['REFUND_EXCEEDS_AMOUNT',400,'refund_exceeds_amount','بڕی گەڕاندنەوە لە بڕی نێردراو زیاترە'],
+  ['ORDER_NOT_REFUNDABLE',409,'order_not_refundable','ئەم مامەڵەیە ناتوانرێت ڕەت بکرێتەوە و بگەڕێنرێتەوە؛ دۆخ و پسووڵەکەی بپشکنە'],
+  ['RECEIPT_HAS_MULTIPLE_ORDERS',409,'receipt_used','ئەم پسوولەیە لە داواکارییەکی تریشدا بەکارهاتووە؛ بە دەست بیپشکنە'],
+  ['BALANCE_DEBIT_PROOF_REQUIRED',409,'balance_debit_missing','تۆماری کەمکردنەوەی باڵانسی ئەم مامەڵەیە نەدۆزرایەوە'],
   ['ALREADY_HIDDEN',409,'already_hidden','ئەم مامەڵەیە پێشتر لای بەکارھێنەر شاردراوەتەوە'],
   ['NOT_HIDDEN',409,'not_hidden','ئەم مامەڵەیە لای بەکارھێنەر شاردراوە نییە'],
   ['MODE_INVALID',400,'invalid_mode','جۆری کردارەکە دروست نییە'],
@@ -524,6 +534,29 @@ const actions = {
     await audit(ctx.user.id,'order_cancel_refund',order.user_id||null,id);
     return {ok:true,refund:data};
   },
+  // Reject an order and return a custom amount to the customer's balance; a rejected or cancelled order
+  // keeps its state and only gets its refund. Approved orders use balance_credit_shortfall instead.
+  async order_refund({order_id,refund_iqd,reason,request_key,expected_updated_at,confirmed_received},ctx){
+    if(!isUuid(order_id))throw {status:400,code:'bad_input',message:'مامەڵەکە دروست نییە'};
+    if(!isUuid(request_key)||!validApprovalTimestamp(expected_updated_at))
+      throw {status:400,code:'bad_input',message:'پەڕەکە نوێ بکەرەوە و دووبارە هەوڵ بدەرەوە'};
+    if(typeof refund_iqd!=='number'||!Number.isSafeInteger(refund_iqd)||refund_iqd<1||refund_iqd>1000000000)
+      throw {status:400,code:'invalid_amount',message:'بڕی گەڕاندنەوە دەبێت ژمارەیەکی تەواو بێت'};
+    const text=typeof reason==='string'?reason.trim():'';
+    if(text.length<10||text.length>500)
+      throw {status:400,code:'invalid_reason',message:'هۆکار لە ١٠ بۆ ٥٠٠ پیت بنووسە'};
+    if(confirmed_received!==true)
+      throw {status:400,code:'confirmation_required',message:'پشتڕاستی بکەرەوە کە پارەکە گەیشتووە'};
+    const {data,error}=await db.rpc('ex_admin_order_refund',{
+      p_order_id:order_id.toLowerCase(),p_admin_id:ctx.user.id,p_amount_iqd:refund_iqd,p_reason:text,
+      // Postgres microseconds are kept: a JS Date round-trip would lose them.
+      p_request_key:request_key.toLowerCase(),p_expected_updated_at:expected_updated_at
+    });
+    if(error)throw orderAdminError(error);
+    if(!data?.order?.id||!data?.refund?.id)
+      throw {status:500,code:'refund_result_missing',message:'ئەنجامی گەڕاندنەوەکە نەگەڕایەوە؛ بە هەمان زانیاری دووبارە هەوڵ بدەرەوە'};
+    return data;
+  },
   // Numbers that get a WhatsApp message when an order waits 15 minutes (super admin)
   async admin_alert_phones(_payload,_ctx){
     const [phones,tpl]=await Promise.all([
@@ -582,6 +615,7 @@ const actions = {
       if(v!==null&&!['string','number'].includes(typeof v))throw {status:400,code:'invalid_field',message:'بەهای خانەیەک دروست نییە'};
       if(typeof v==='number'&&!Number.isFinite(v))throw {status:400,code:'invalid_field',message:'بەهای خانەیەک دروست نییە'};
       if(k==='amount'&&(!Number.isSafeInteger(Number(v))||Number(v)<10000))throw {status:400,code:'invalid_amount',message:'بڕ دەبێت ژمارەی تەواو و لانیکەم ١٠,٠٠٠ دینار بێت'};
+      if(k==='total'&&(v===null||v===''||!Number.isSafeInteger(Number(v))||Number(v)<0||Number(v)>1000000000))throw {status:400,code:'invalid_total',message:'بڕی وەرگیراو دەبێت ژمارەی تەواو بێت و لە بڕی نێردراو زیاتر نەبێت'};
       clean[k]=v;
     }
     const text=typeof reason==='string'?reason.trim():'';
@@ -620,12 +654,12 @@ const actions = {
       throw {status:400,code:'bad_input',message:'زانیاریی پشکنینی پسووڵە دروست نییە'};
     order_id=order_id.toLowerCase();
     const {data:order,error:readError}=await db.from('ex_orders')
-      .select('id,user_id,order_code,status,total,to_method,admin_note,balance_refunded_at,payout_settlement_id')
+      .select('id,user_id,order_code,status,total,to_method,payout_policy,admin_note,balance_refunded_at,payout_settlement_id')
       .eq('id',order_id).maybeSingle();
     if(readError||!order)throw {status:404,code:'not_found',message:'Order not found'};
     if(!REVIEWABLE_ORDER_STATUSES.has(order.status)||order.balance_refunded_at||order.payout_settlement_id)
       throw {status:409,code:'receipt_not_eligible',message:'ئەم مامەڵەیە بۆ پشکنینی پسووڵە ئامادە نییە'};
-    const plan=payoutPlan(order.total,order.to_method);
+    const plan=payoutPlan(order.total,order.to_method,order.payout_policy);
     if(!plan.valid||!plan.requires_payout||approval_refund_iqd>plan.payout_iqd)
       throw {status:400,code:'receipt_amount_mismatch',message:'بڕی ناردنی دەرەکی بۆ ئەم مامەڵەیە دروست نییە'};
     if(!validSettlementReceipt(order,payout_receipt_url.trim()))
@@ -1056,7 +1090,7 @@ const actions = {
     const { data: order, error: e1 } = await db
       .from('ex_orders').select('*').eq('id', order_id).single();
     if (e1 || !order) throw { status: 404, code: 'not_found', message: 'Order not found' };
-    const plan = payoutPlan(expected_total, order.to_method);
+    const plan = payoutPlan(expected_total, order.to_method, order.payout_policy);
     if (plan.applies) {
       if (typeof request_key !== 'string' || !UUID.test(request_key) ||
           !validApprovalTimestamp(expected_updated_at) || !plan.valid || confirmed_payout_iqd == null)
@@ -1427,8 +1461,8 @@ const actions = {
     return { ok: true };
   },
   async site_control_set({ key, paused, message } = {}, ctx) {
-    if (!SITE_KEYS.includes(key) || typeof paused !== 'boolean') throw { status: 400, code: 'bad_input', message: 'key and paused are required' };
-    const text = message == null ? null : String(message).trim().slice(0, 300) || null;
+    if (!(SITE_KEYS.includes(key) || key === REFUND_AMOUNT_KEY) || typeof paused !== 'boolean') throw { status: 400, code: 'bad_input', message: 'key and paused are required' };
+    const text = message == null || key === REFUND_AMOUNT_KEY ? null : String(message).trim().slice(0, 300) || null;
     const { data, error } = await db.rpc('ex_admin_site_control_set', { p_key: key, p_paused: paused, p_message: text, p_admin: ctx.user.id });
     if (error) throw { status: 500, code: 'db_error', message: error.message };
     await audit(ctx.user.id, paused ? 'site_pause' : 'site_resume', null, { key, message: text });

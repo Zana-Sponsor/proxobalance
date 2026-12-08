@@ -1353,19 +1353,19 @@ function renderOrders(q=''){
     + listMoreHTML(page.length,list.length,'showMoreOrders');
 }
 function adminOrderPayoutHTML(order){
-  if(order.balance_refunded_at)return '<span>'+formatNum(order.amount)+' IQD</span><small class="order-payout-credit">گەڕاوە بۆ باڵانس</small>';
+  if(order.balance_refunded_at)return '<span>'+formatNum(order.balance_refund_iqd??order.amount)+' IQD</span><small class="order-payout-credit">گەڕاوە بۆ باڵانس</small>';
   const p=typeof ProxoPayoutRounding==='object'?ProxoPayoutRounding.forOrder(order):null;
   const rounded=p&&(p.planned||p.has_settlement),value=p?p.display_amount:order.total;
   const display=value===null||value===undefined?'—':formatNum(value)+(order.to_method==='USDT'?' $':' IQD');
-  return '<span dir="ltr">'+display+'</span>'+(rounded&&p.valid&&p.remainder_iqd>0?
-    '<small class="order-payout-credit">'+(p.settled?'گەڕاوە بۆ باڵانس: ':'بۆ باڵانس دوای پەسەندکردن: ')+formatNum(p.remainder_iqd)+' IQD</small>':'');
+  return '<span dir="ltr">'+display+'</span>'+(rounded&&p.valid&&p.returned_iqd>0?
+    '<small class="order-payout-credit">'+(p.settled?'گەڕاوە بۆ باڵانس: ':'بۆ باڵانس دوای پەسەندکردن: ')+formatNum(p.returned_iqd)+' IQD</small>':'');
 }
 function adminOrderRoundingRows(order){
   const p=typeof ProxoPayoutRounding==='object'?ProxoPayoutRounding.forOrder(order):null;
   if(!p||(!p.planned&&!p.has_settlement)||order.balance_refunded_at)return '';
   const money=n=>n===null?'—':formatNum(n)+' IQD';
   return '<div class="detail-row"><span class="lbl">بڕی ناردنی دیاریکراو بۆ وەرگر</span><span class="val" dir="ltr">'+money(p.payout_iqd)+'</span></div>'+
-    '<div class="detail-row"><span class="lbl">'+(p.settled?'گەڕاندنەوەی خۆکار بۆ باڵانس':'گەڕاندنەوەی خۆکار دوای پەسەندکردن')+'</span><span class="val" dir="ltr">'+money(p.remainder_iqd)+'</span></div>'+
+    (adminRefundRowShown(order,p)?'<div class="detail-row"><span class="lbl">'+(p.settled?'گەڕاندنەوەی خۆکار بۆ باڵانس':'گەڕاندنەوەی خۆکار دوای پەسەندکردن')+'</span><span class="val" dir="ltr">'+money(p.remainder_iqd)+'</span></div>':'')+
     (p.valid&&p.payout_iqd===0?'<p class="payout-rounding-note">هیچ ناردنێکی دەرەکی ئەنجام نادرێت.'+(p.remainder_iqd>0?' بڕی ماوە بۆ باڵانسی خاوەنی داواکاری دەگەڕێتەوە.':'')+'</p>':'');
 }
 // ── one order per row: code and time · customer · route · amount · status · actions.
@@ -1419,19 +1419,10 @@ async function setOrderReview(id,on){
     loadDashboardStats();
   }catch(e){ showToast(e&&e.message?e.message:'نەگۆڕدرا','rd'); }
 }
-// A wallet order the customer cancelled: after the receipt is checked, one click returns the amount to the balance.
+// A wallet order the customer cancelled: after the receipt is checked, its amount (or a part) goes to the balance.
 function refundCancelledOrder(id){
   const o=allOrders.find(x=>String(x.id)===String(id));
-  if(!cancelWaitsRefund(o)) return;
-  confirm2('گەڕاندنەوە بۆ باڵانس','بڕی '+formatNum(o.amount)+' IQD دەخرێتە سەر باڵانسی کڕیار. تەنها دوای ئەوەی پسوولەکەت پشکنی و پارەکە گەیشتووە.','fas fa-wallet','var(--gr)',async()=>{
-    try{
-      await adminApiRequest('order_cancel_refund',{order_id:id});
-      o.balance_refunded_at=new Date().toISOString();
-      showToast('بڕەکە گەڕێندرایەوە بۆ باڵانسی کڕیار','gr');
-      closeMo('moOrderDetail');
-      loadOrders();
-    }catch(e){ showToast(e&&e.message?e.message:'گەڕاندنەوەکە ئەنجام نەدرا','rd'); }
-  });
+  if(cancelWaitsRefund(o)) openOrderRefundModal(id,'refund');
 }
 // ?order=PXXXXXXXXXXX (the button in the admin WhatsApp message) opens that order
 function openOrderFromLink(){
@@ -1471,6 +1462,8 @@ function showOrderDetail(id){
   const money=row('بڕی نێردراو',esc(displayAmt),' dir="ltr"')+
     row('بڕی سەرەکی دوای لێبڕین',esc(formatNum(order.total)+' '+toUnit),' dir="ltr"')+
     adminOrderRoundingRows(order)+
+    (refunded?row('گەڕاوە بۆ باڵانسی کڕیار',esc(formatNum(order.balance_refund_iqd??order.amount)+' IQD'),' dir="ltr" data-tone="ok"')+
+      (order.balance_refund_iqd!=null&&Number(order.balance_refund_iqd)<Number(order.amount)?row('نەگەڕاوەتەوە',esc(formatNum(Number(order.amount)-Number(order.balance_refund_iqd))+' IQD'),' dir="ltr"'):''):'')+
     (Number(order.shortfall_refunded_iqd||0)>0?
       row('کۆی گەڕاوەکان بۆ باڵانس',esc(formatNum(order.shortfall_refunded_iqd)+' IQD'),' dir="ltr" data-tone="ok"')+
       row('نێردراو بە حسابی کۆی گەڕاوەکان',esc(formatNum(Number(order.total)-Number(order.shortfall_refunded_iqd))+' IQD'),' dir="ltr"'):'');
@@ -1506,9 +1499,10 @@ function showOrderDetail(id){
   if(!refunded && CORRECTABLE_ORDER_STATUSES.has(order.status)) acts.push(`<button type="button" class="act-btn" onclick="openOrderCorrectionRequest('${oid}')">داوای ڕاستکردنەوە</button>`);
   if(!refunded && REVIEW_START_STATUSES.has(order.status)) acts.push(`<button type="button" class="act-btn" onclick="setOrderReview('${oid}',true)">لەژێر پێداچوونەوە</button>`);
   if(order.status===STATUS_REVIEW) acts.push(`<button type="button" class="act-btn" onclick="setOrderReview('${oid}',false)">گەڕاندنەوە بۆ چاوەڕوان</button>`);
-  if(cancelWaitsRefund(order)) acts.push(`<button type="button" class="act-btn gr" onclick="refundCancelledOrder('${oid}')">گەڕاندنەوە بۆ باڵانس</button>`);
-  if(!refunded && order.status===STATUS_APPROVED && order.from_method!=='USDT' && order.to_method!=='USDT') acts.push(`<button type="button" class="act-btn" onclick="openOrderShortfall('${oid}')">گەڕاندنەوەی بڕی کەم نێردراو بۆ باڵانس</button>`);
-  if(!refunded && order.status!==STATUS_APPROVED && order.status!==STATUS_CANCELLED && !order.payout_receipt_url && order.from_method!=='USDT' && order.to_method!=='USDT') acts.push(`<button type="button" class="act-btn rd" onclick="openOrderRefund('${oid}')">ڕەتکردنەوە و گەڕاندنەوە بۆ باڵانس</button>`);
+  // the order's amounts (super admin, before any money has moved) and a refund of any amount (exchange-order-refund.js)
+  if(typeof ProxoOrderManual==='object' && isSuperAdmin() && ProxoOrderManual._amountEligible(order)) acts.push(`<button type="button" class="act-btn" onclick="ProxoOrderManual.open('amount','${oid}')">ڕاستکردنەوەی بڕ</button>`);
+  const refund=typeof ProxoOrderRefund==='object'?ProxoOrderRefund.plan(order):null;
+  if(refund) acts.push(`<button type="button" class="act-btn${refund.kind==='open'?' rd':' gr'}" onclick="openOrderRefundModal('${oid}','refund')">${refund.kind==='open'?'ڕەتکردنەوە و گەڕاندنەوە':'گەڕاندنەوەی پارە بۆ باڵانس'}</button>`);
   const decide=!refunded && REVIEWABLE_ORDER_STATUSES.has(order.status)?
     `<div class="dx-decide"><button type="button" class="act-btn gr" onclick="approveOrder('${oid}');closeMo('moOrderDetail')">پەسەندکردن</button><button type="button" class="act-btn rd" onclick="showRejectReason('${oid}');closeMo('moOrderDetail')">ڕەتکردنەوە</button></div>`:'';
 
@@ -1793,6 +1787,10 @@ async function recordPayoutReceiptManualReview(){
   }catch(error){_apSmartReceiptError=error.message||'پشکنینی دەستی تۆمار نەکرا.';}
   finally{_apSmartReceiptBusy=false;renderApSmartReceipt();approvalSetControls();}
 }
+// «بڕی گەڕێندراو» of an order in the panel: always when there is one, and as 0 only while the section is switched on
+function adminRefundRowShown(order,plan){
+  return plan.remainder_iqd>0||(order.payout_policy!=='iqd_exact_v1'&&ProxoPayoutRounding.refundsShown());
+}
 function approvalRefundChanged(){_apSmartReceipt=null;_apSmartReceiptError='';renderApSmartReceipt();approvalSetControls();}
 function approvalStorageKey(orderId,owner=adminUser?.id){
   if(!owner||!orderId)throw Error('تکایە بە هەژماری ئادمین بچۆ ژوورەوە.');
@@ -1803,7 +1801,7 @@ function approvalRestore(orderId){
   const raw=sessionStorage.getItem(approvalStorageKey(orderId));
   if(!raw)return null;
   const saved=JSON.parse(raw),payload=saved?.payload,order=saved?.order;
-  const plan=ProxoPayoutRounding.plan(order?.total,order?.to_method);
+  const plan=ProxoPayoutRounding.plan(order?.total,order?.to_method,order?.payout_policy);
   if(saved?.version!==1||saved.admin_id!==adminUser.id||order?.id!==orderId||payload?.order_id!==orderId||
     !plan.valid||!order.user_id||typeof order.updated_at!=='string'||!Number.isFinite(Date.parse(order.updated_at))||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.request_key)||
@@ -1859,6 +1857,10 @@ function approvalSetControls(){
   btn.disabled=disabled;btn.textContent=approvalButtonText();
   document.getElementById('apReceiptFile').disabled=disabled||!!_apPending||
     (_apDraft?.plan.applies&&!_apDraft.plan.requires_payout);
+  // the refund section follows the panel's switch; a saved attempt that already carries a refund still shows it
+  const refundOpen=Number(_apPending?.payload.approval_refund_iqd||0)>0||typeof ProxoPayoutRounding!=='object'||ProxoPayoutRounding.refundsShown();
+  document.getElementById('apRefundWrap').hidden=!refundOpen;
+  if(!refundOpen){document.getElementById('apRefundAmount').value='';document.getElementById('apRefundNote').value='';}
   document.getElementById('apRefundAmount').disabled=!!_apPending||!_apDraft?.plan.requires_payout;
   document.getElementById('apRefundNote').disabled=!!_apPending||!_apDraft?.plan.requires_payout;
   document.getElementById('moApproveOrder').setAttribute('aria-busy',String(_apBusy));
@@ -1876,7 +1878,7 @@ function renderApprovalReview(){
     row('ژمارەی وەرگر','<bdi>'+esc(o.phone||'—')+'</bdi>')+
     row('بڕی سەرەکی دوای لێبڕین',p.applies?money(p.expected_iqd):esc(formatNum(o.total)+(o.to_method==='USDT'?' $':' IQD')))+
     (p.applies?row('بڕی ناردنی دەرەکی',money(p.payout_iqd))+
-      row('گەڕاندنەوەی خۆکار بۆ باڵانسی خاوەنی داواکاری',money(p.remainder_iqd)):'')+
+      (adminRefundRowShown(o,p)?row('گەڕاندنەوەی خۆکار بۆ باڵانسی خاوەنی داواکاری',money(p.remainder_iqd)):''):'')+
     (o.balance_debit_journal_id?row('پارەدان لە باڵانس','کەمکراوەتەوە لە باڵانسی هەژمار'):
       o.receipt_url?'<button type="button" class="act-btn cy" data-url="'+esc(o.receipt_url)+'" onclick="showImg(this.dataset.url)">بینینی پسووڵەی پارەی هاتوو</button>':'');
   document.getElementById('apActionNote').textContent=_apPending?
@@ -1907,7 +1909,7 @@ function approveOrder(id){
     _apPending=approvalRestore(id);
     const frozen=_apPending?.order||(order?approvalCloneOrder(order):null);
     if(!frozen||(!_apPending&&(frozen.balance_refunded_at||!REVIEWABLE_ORDER_STATUSES.has(frozen.status))))throw Error('ئەم مامەڵەیە ئێستا ناتوانرێت پەسەند بکرێت؛ لیستەکە نوێ بکەرەوە.');
-    const plan=ProxoPayoutRounding.plan(frozen.total,frozen.to_method);
+    const plan=ProxoPayoutRounding.plan(frozen.total,frozen.to_method,frozen.payout_policy);
     if(!plan.applies&&!['USDT','AccountBalance'].includes(frozen.to_method))throw Error('ڕێگای وەرگر دروست نییە؛ سەرەتا مامەڵەکە بپشکنە.');
     if(plan.applies&&(!plan.valid||typeof frozen.updated_at!=='string'||!Number.isFinite(Date.parse(frozen.updated_at))))throw Error('زانیاری بڕ یان بەرواری مامەڵە تەواو نییە؛ لیستەکە نوێ بکەرەوە.');
     if(plan.applies&&!plan.requires_payout&&frozen.payout_receipt_url)throw Error('بڕی ناردن سفرە بەڵام پسووڵەی ناردن هەیە؛ مامەڵەکە پێویستی بە پشکنین هەیە.');
@@ -1926,6 +1928,7 @@ function approveOrder(id){
   }
   renderApprovalReview();
   openMo('moApproveOrder');
+  if(typeof ProxoOrderRefund==='object') ProxoOrderRefund.syncSwitch();
 }
 function onApReceiptFile(input){
   if(_apBusy||_apPending||!_apDraft||(_apDraft.plan.applies&&!_apDraft.plan.requires_payout)){input.value='';return;}
@@ -2054,23 +2057,8 @@ async function uploadPayoutReceiptDirect(input, id){
     }
   }finally{attempt.busy=false;if(input)input.value='';}
 }
-function showRejectReason(id){
-  document.getElementById('rejectTargetId').value=id;
-  document.getElementById('rejectReasonTxt').value='';
-  openMo('moRejectReason');
-}
-async function confirmRejectOrder(){
-  const id=document.getElementById('rejectTargetId').value;
-  const reason=document.getElementById('rejectReasonTxt').value.trim();
-  const btn=document.getElementById('rejectSubmitBtn'); btn.disabled=true;
-  try{
-    await adminApiRequest('reject_order',{order_id:id,reason:reason||null});
-    showToast('ئۆردەرەکە ڕەتکرایەوە','rd');
-    closeMo('moRejectReason'); closeMo('moOrderDetail');
-    refreshOrdersEverywhere();
-  }catch(error){ showToast('هەڵە: '+error.message,'rd'); }
-  finally{ btn.disabled=false; }
-}
+// reject, with or without a refund: exchange-order-refund.js
+function showRejectReason(id){ openOrderRefundModal(id,'reject'); }
 
 function openOrderCorrectionRequest(id){
   const order=allOrders.find(row=>String(row.id)===String(id));

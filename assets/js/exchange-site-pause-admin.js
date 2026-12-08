@@ -3,6 +3,7 @@
 // site_schedule_delete), super admin only.
 // The switch is on while the section works for customers.
 // Working hours open and close a switch by themselves (Asia/Baghdad, checked every minute).
+// «بڕی گەڕێندراو» (refund_amount) is a display switch in the same table: no message, no hours.
 (function(){
   'use strict';
   // every section of the customer site, in the order a customer meets them
@@ -37,7 +38,8 @@
     ]]
   ];
   const SECTIONS = GROUPS.flatMap(g => g[1]);
-  const NAMES = Object.fromEntries([['site', 'هەموو ماڵپەڕەکە'], ...SECTIONS.map(s => [s[0], s[1]])]);
+  const REFUND = 'refund_amount';
+  const NAMES = Object.fromEntries([['site', 'هەموو ماڵپەڕەکە'], [REFUND, 'بڕی گەڕێندراو'], ...SECTIONS.map(s => [s[0], s[1]])]);
   let data = null, pending = null, busy = false, hoursKey = null;
   // days as extract(dow): 0 = Sunday; shown from Saturday
   const DAYS = [[6, 'شەممە'], [0, 'یەکشەممە'], [1, 'دووشەممە'], [2, 'سێشەممە'], [3, 'چوارشەممە'], [4, 'پێنجشەممە'], [5, 'هەینی']];
@@ -48,6 +50,7 @@
   const row = (key) => (data && data.controls || []).find(r => r.key === key) || { key, paused: false };
   const hours = () => (data && data.schedules) || [];
   const hm = (t) => String(t || '').slice(0, 5);
+  const stateWord = (key, paused) => key === REFUND ? (paused ? 'کوژێنرایەوە' : 'پێکرا') : (paused ? 'ڕاگیرا' : 'کارپێکرایەوە');
   function daysText(days){
     const set = new Set((days || []).map(Number));
     if (set.size === 7) return 'هەموو ڕۆژێک';
@@ -64,6 +67,7 @@
     try {
       data = await adminApiRequest('site_controls', {});
       render();
+      if (typeof ProxoOrderRefund === 'object') ProxoOrderRefund.applySwitch(!row(REFUND).paused);
     } catch (err) {
       const wrap = document.getElementById('psSections');
       if (wrap) wrap.innerHTML = '<div class="empty"><p>' + e(err && err.message) + '</p></div>';
@@ -84,6 +88,24 @@
       + '<label class="mswitch" title="' + (r.paused ? 'ڕاگیراوە' : 'کارایە') + '"><input type="checkbox" aria-label="' + e(name) + '"' + (r.paused ? '' : ' checked') + (busy ? ' disabled' : '') + ' onchange="toggleSitePause(\'' + key + '\', this)"><span class="track"></span></label>'
       + '</div>';
   }
+  // «بڕی گەڕێندراو»: shown in the app and the approval window, or not at all
+  function refundHTML(){
+    const r = row(REFUND), on = !r.paused;
+    return '<div class="ps-row' + (on ? '' : ' is-off') + '">'
+      + '<div class="ps-main"><b>' + e(NAMES[REFUND]) + '</b>'
+      + '<small>' + (on ? 'هەزارە تەواوەکان بۆ وەرگر دەنێردرێن و ئەوەی دەمێنێتەوە دەگەڕێتەوە بۆ باڵانس' : 'لە ئەپدا دەرناکەوێت؛ داواکاریی نوێ بە تەواوی بۆ وەرگر دەنێردرێت و بڕی گەڕێندراوی 0ـە') + '</small>'
+      + '<div class="ps-status"><span class="ps-state ' + (on ? 'on">کارایە' : 'off">کوژاوەتەوە' + (r.updated_at ? ' · ' + e(when(r.updated_at)) : '')) + '</span></div></div>'
+      + '<label class="mswitch"><input type="checkbox" aria-label="' + e(NAMES[REFUND]) + '"' + (on ? ' checked' : '') + (busy ? ' disabled' : '') + ' onchange="toggleRefundAmount(this)"><span class="track"></span></label>'
+      + '</div>';
+  }
+  window.toggleRefundAmount = function(input){
+    const on = input.checked;
+    input.checked = !row(REFUND).paused;   // the switch shows the saved state until the change is saved
+    confirm2(on ? 'پیشاندانی بڕی گەڕێندراو' : 'کوژاندنەوەی بڕی گەڕێندراو',
+      on ? 'بڕی گەڕێندراو دووبارە لە ئەپدا دەردەکەوێت. داواکاریی نوێ: هەزارە تەواوەکان دەنێردرێن و پاشماوە دەگەڕێتەوە بۆ باڵانس.'
+         : 'بڕی گەڕێندراو لە ئەپدا دەرناکەوێت. داواکاریی نوێ: هەموو بڕەکە (وەک 245,490) بۆ وەرگر دەنێردرێت و بڕی گەڕێندراو 0 دەبێت. داواکارییە چاوەڕوانەکان وەک خۆیان دەمێننەوە.',
+      on ? 'fas fa-eye' : 'fas fa-eye-slash', on ? 'var(--gr)' : '#b45309', () => send(REFUND, !on, null));
+  };
   // The whole-site card: the state in words, the customer's message, which sections are off.
   function siteHTML(){
     const r = row('site');
@@ -125,14 +147,16 @@
       hoursWrap.innerHTML = items.length ? items.map(hoursHTML).join('') : '<div class="ps-empty">هیچ کاتژمێرێک دانەنراوە</div>';
     }
     if (site) { site.innerHTML = siteHTML(); site.classList.toggle('is-off', !!row('site').paused); }
+    const refund = document.getElementById('psRefund');
+    if (refund) refund.innerHTML = refundHTML();
     if (list) list.innerHTML = GROUPS.map(g => '<div class="ps-group"><h4>' + e(g[0]) + '</h4>' + g[1].map(s => rowHTML(s[0], s[1], s[2])).join('') + '</div>').join('');
     if (log) {
       const items = (data && data.log) || [];
       log.innerHTML = items.length
-        ? items.map(x => '<div class="ps-log-row"><span><b>' + e(NAMES[x.key] || x.key) + '</b> ' + (x.paused ? 'ڕاگیرا' : 'کارپێکرایەوە') + (x.message ? ' · ' + e(x.message) : '') + '</span><small>' + e([x.source === 'schedule' ? 'کاتژمێری کار' : x.changed_by_name, when(x.changed_at)].filter(Boolean).join(' · ')) + '</small></div>').join('')
+        ? items.map(x => '<div class="ps-log-row"><span><b>' + e(NAMES[x.key] || x.key) + '</b> ' + stateWord(x.key, x.paused) + (x.message ? ' · ' + e(x.message) : '') + '</span><small>' + e([x.source === 'schedule' ? 'کاتژمێری کار' : x.changed_by_name, when(x.changed_at)].filter(Boolean).join(' · ')) + '</small></div>').join('')
         : '<div class="ps-empty">هێشتا هیچ گۆڕانکارییەک نییە</div>';
     }
-    const paused = (data && data.controls || []).filter(r => r.paused).length;
+    const paused = (data && data.controls || []).filter(r => r.paused && r.key !== REFUND).length;
     const badge = document.getElementById('sbPaused');
     if (badge) { badge.textContent = paused; badge.style.display = paused ? '' : 'none'; }
   }
@@ -141,7 +165,7 @@
     busy = true; render();
     try {
       await adminApiRequest('site_control_set', { key, paused, message: message || null });
-      toast(NAMES[key] + (paused ? ' ڕاگیرا' : ' کارپێکرایەوە'), 'gr');
+      toast(NAMES[key] + ' ' + stateWord(key, paused), 'gr');
       if (typeof closeMo === 'function') closeMo('moSitePause');
     } catch (err) {
       toast(err && err.message ? err.message : 'نەگۆڕدرا', 'rd');

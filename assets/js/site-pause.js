@@ -74,9 +74,20 @@
       body: '{}'
     }).then(function (res) { return res.ok ? res.json() : null; })
       .then(function (data) {
-        if (data && typeof data === 'object' && !Array.isArray(data)) { state = data; apply(); }
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          refundAmount(!data.refund_amount);
+          delete data.refund_amount;          // a display switch, not a paused section
+          state = data; apply();
+        }
       })
       .catch(function () {});
+  }
+
+  // «بڕی گەڕێندراو» (the refunded amount): the same table, shown or not shown in the app
+  function refundAmount(on) {
+    var rules = window.ProxoPayoutRounding;
+    if (!rules || typeof rules.setRefundsShown !== 'function' || !rules.setRefundsShown(on)) return;
+    if (typeof window.onRefundAmountSwitch === 'function') window.onRefundAmountSwitch();
   }
 
   // one card: a tile with two bars, the title and the admin's message; on a paused

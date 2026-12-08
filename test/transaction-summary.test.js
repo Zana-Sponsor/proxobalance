@@ -54,7 +54,7 @@ test('the summary is one in-app screen, not a separate page or a bottom sheet', 
   assert.doesNotMatch(html, /id="txSheet"/);
   assert.doesNotMatch(html, /transaction-summary-route\.js/);
   assert.match(html, /id="summaryInfoBackdrop"/);
-  assert.match(html, /src="\/assets\/js\/transaction-summary-financials\.js\?v=2"/);
+  assert.match(html, /src="\/assets\/js\/transaction-summary-financials\.js\?v=3"/);
   assert.doesNotMatch(css, /transaction-summary-active/);
   assert.match(css, /#pageSummary/);
   assert.match(app, /summary:'pageSummary'/);

@@ -106,9 +106,10 @@ function application(options = {}) {
   const source = readFileSync(new URL('../api-handlers/admin.js', import.meta.url), 'utf8')
     .replace("import { createClient } from '@supabase/supabase-js';", 'const createClient=globalThis.createClient;')
     .replace("import { payoutPlan } from './_lib/payout-rounding.js';", 'const payoutPlan=globalThis.payoutPlan;')
+    .replace("import { extractExpectedReference } from './_lib/receipt-verification.js';",'const extractExpectedReference=()=>null;')
     .replace('export default async function handler', 'async function handler')
     .replace('export function assertStaffAction', 'function assertStaffAction');
-  const context = vm.createContext({ createClient: () => db, payoutPlan, Date: FixtureDate, URL,
+  const context = vm.createContext({ Buffer, createClient: () => db, payoutPlan, Date: FixtureDate, URL,
     process: { env: { SUPABASE_SERVICE_ROLE_KEY: 'fixture-only-service-key' } }, console: { error() {} } });
   vm.runInContext(source + '\nglobalThis.handler=handler;', context);
   return { calls, profile, tables, async request(payload = {}, authorized = true) {

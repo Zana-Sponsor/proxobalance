@@ -29,7 +29,7 @@ function applyStaffUI(){
  const actions={
   approveOrder:'approve_orders',showRejectReason:'approve_orders',confirmRejectOrder:'approve_orders',
   openOrderCorrectionRequest:'approve_orders',confirmOrderCorrectionRequest:'approve_orders',
-  openOrderRefund:'refunds',creditVerifiedRefund:'refunds',cancelBalancePayout:'refunds',
+  openOrderRefund:'refunds',openOrderRefundModal:'refunds',refundCancelledOrder:'refunds',creditVerifiedRefund:'refunds',cancelBalancePayout:'refunds',
   openOrderShortfall:'refunds',creditOrderShortfall:'refunds',exportBalanceRefundPdf:'refunds',
   abortProcessingPayout:'refunds',claimBalancePayout:'approve_orders',reviewBalancePayout:'approve_orders',
   startBalancePayout:'approve_orders',completeBalancePayout:'approve_orders',

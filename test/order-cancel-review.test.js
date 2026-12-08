@@ -86,11 +86,11 @@ test('customer app: who may cancel, and how the new statuses read', () => {
   assert.match(read('index.html'), /data-status="cancelled" onclick="setTxStatus\('cancelled', this\)">هەڵوەشاوە/);
 });
 
-test('panel: under review button, one-click return of a cancelled order, the admin numbers, the order link', () => {
+test('panel: under review button, the return of a cancelled order, the admin numbers, the order link', () => {
   const admin = read('assets/js/admin.js'), html = read('exchange-admin.html'), wa = read('assets/js/exchange-whatsapp-admin.js');
   assert.match(admin, /const REVIEW_START_STATUSES=new Set\(\[STATUS_PENDING,STATUS_CORRECTED\]\);/);
   assert.match(admin, /await adminApiRequest\('order_review',\{order_id:id,on:on!==false\}\)/);
-  assert.match(admin, /await adminApiRequest\('order_cancel_refund',\{order_id:id\}\)/);
+  assert.match(admin, /if\(cancelWaitsRefund\(o\)\) openOrderRefundModal\(id,'refund'\);/);
   assert.match(admin, /if\(!\/\^P\[A-Z0-9\]\{11\}\$\/\.test\(code\)\) return;/);
   assert.match(admin, /goPage\('dashboard'\);\n  openOrderFromLink\(\);/);
   assert.match(html, /data-of="لەژێر پێداچوونەوەدایە"/);
