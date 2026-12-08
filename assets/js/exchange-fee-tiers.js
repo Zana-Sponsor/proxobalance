@@ -65,6 +65,41 @@
       .sort((a, b) => byWallet(a[0], b[0]))
       .map(([from, list]) => [from, list.sort((a, b) => byWallet(a.to_method, b.to_method))]);
   };
+  // ── the wallet whose fees are shown: its two directions, in the card and in the list ──
+  let shown = null;                    // null: not chosen yet, the first wallet; '': all of them
+  function routeWallets() {
+    const keys = new Set();
+    (typeof allRates !== 'undefined' && Array.isArray(allRates) ? allRates : []).forEach((r) => { keys.add(r.from_method); if (r.to_method) keys.add(r.to_method); });
+    return [...keys].sort((a, b) => walletRank(a) - walletRank(b) || label(a).localeCompare(label(b)));
+  }
+  window.feeWallet = function () {
+    if (shown === '') return '';
+    const keys = routeWallets();
+    return keys.includes(shown) ? shown : keys[0] || '';
+  };
+  window.setFeeWallet = function (key) {
+    shown = String(key || '');
+    if (typeof filterAdminRates === 'function') filterAdminRates(); else renderRates();
+  };
+  function drawWalletPick() {
+    const sel = $('feeWallet');
+    if (!sel) return;
+    const html = routeWallets().map((k) => '<option value="' + e(k) + '">' + e(label(k)) + '</option>').join('') + '<option value="">هەموو جزدانەکان</option>';
+    if (sel.dataset.options !== html) { sel.innerHTML = html; sel.dataset.options = html; }   // an open list stays open
+    sel.value = feeWallet();
+  }
+  // routes as {dir, key, rows}: out, the customer sends from wallet key to the others; in, from the others to it.
+  // One wallet has both; with all of them every route is once, under the wallet it leaves from.
+  window.feeGroups = function (rows) {
+    const key = feeWallet();
+    if (!key) return groupRatesByWallet(rows).map(([from, list]) => ({ dir: 'out', key: from, rows: list }));
+    const side = (dir, mine, other) => ({
+      dir, key,
+      rows: rows.filter((r) => r[mine] === key).sort((a, b) => walletRank(a[other]) - walletRank(b[other]) || label(a[other]).localeCompare(label(b[other])))
+    });
+    return [side('out', 'from_method', 'to_method'), side('in', 'to_method', 'from_method')].filter((g) => g.rows.length);
+  };
+  const otherOf = (g, r) => label(g.dir === 'out' ? r.to_method : r.from_method);
   // "2%", "15%" for a ×0.85 multiplier, "×1,450", "500 د.ع"
   function feeLabel(r) {
     const v = Number(r.rate_value);
@@ -110,8 +145,9 @@
   }
   function drawRows(ctx) {
     const wrap = $('ftRows-' + ctx);
-    if (wrap) wrap.innerHTML = rowsHTML(ctx);
+    if (wrap) { wrap.innerHTML = rowsHTML(ctx); icons(wrap); }
   }
+  const icons = (el) => { if (typeof drawFeeIcons === 'function') drawFeeIcons(el); };
   // after typing: the "above" label, the examples, the error line — inputs stay as they are
   function touch(ctx) {
     const above = $('ftAbove-' + ctx); if (above) above.textContent = aboveText(ctx);
@@ -164,26 +200,33 @@
   });
 
   // ── the card on the rates page ─────────────────────────────────────
-  function cardRoutes() { return (typeof allRates !== 'undefined' && Array.isArray(allRates) ? allRates : []).filter(eligible); }
-  function chipHTML(r) {
+  // only what is on the screen can be picked and saved
+  function cardRoutes() {
+    const key = feeWallet();
+    return (typeof allRates !== 'undefined' && Array.isArray(allRates) ? allRates : [])
+      .filter((r) => eligible(r) && (!key || r.from_method === key || r.to_method === key));
+  }
+  function chipHTML(g, r) {
     const steps = typeof pairBracketsOfRow === 'function' && pairBracketsOfRow(r);
     return '<label class="ft-chip' + (r.is_active ? '' : ' off') + (steps ? ' has' : '') + '"' + (steps ? ' title="' + e(stepsText(steps)) + '"' : '') + '>'
       + '<input type="checkbox" data-ft-route="' + e(r.id) + '"' + (picked.has(String(r.id)) ? ' checked' : '') + '>'
-      + '<span>' + e(label(r.to_method)) + '</span><small dir="ltr">' + e(currentFee(r)) + '</small></label>';
+      + '<span>' + feeOtherHTML(g.dir, otherOf(g, r)) + '</span><small dir="ltr">' + e(currentFee(r)) + '</small></label>';
   }
   window.renderFeeTierCard = function () {
     const box = $('ftGroups');
     if (!box) return;
+    drawWalletPick();
     const rowsBox = $('ftRows-card');
     if (rowsBox && !rowsBox.innerHTML) drawRows('card');
     const routes = cardRoutes();
     const ids = new Set(routes.map((r) => String(r.id)));
     [...picked].forEach((id) => { if (!ids.has(id)) picked.delete(id); });
     if (!routes.length) { box.innerHTML = '<div class="ft-none">هیچ ڕێگایەکی گونجاو نییە</div>'; syncPicks(); return; }
-    box.innerHTML = groupRatesByWallet(routes).map(([from, list]) =>
-      '<div class="ft-grp" data-ft-from="' + e(from) + '">'
-      + '<label class="ft-grp-h"><input type="checkbox" data-ft-grp="' + e(from) + '"><b>' + e(label(from)) + '</b><small data-ft-grp-count></small></label>'
-      + '<div class="ft-chips">' + list.map(chipHTML).join('') + '</div></div>').join('');
+    box.innerHTML = feeGroups(routes).map((g) =>
+      '<div class="ft-grp">'
+      + '<label class="ft-grp-h fd-h ' + g.dir + '"><input type="checkbox" data-ft-grp><i class="fas ' + feeDirIcon(g.dir) + '"></i><b>' + feeDirHTML(g.dir, label(g.key)) + '</b><small data-ft-grp-count></small></label>'
+      + '<div class="ft-chips">' + g.rows.map((r) => chipHTML(g, r)).join('') + '</div></div>').join('');
+    icons(box);
     syncPicks();
   };
   function syncPicks() {
@@ -244,19 +287,28 @@
       showToast(typeof adminDbMessage === 'function' ? adminDbMessage(err) : String(err && err.message), 'rd');
     } finally { busy = false; syncPicks(); }
   }
+  // the picked routes in words, for the question before saving
+  function whereText(ids) {
+    const set = new Set(ids.map(String));
+    const parts = feeGroups(cardRoutes().filter((r) => set.has(String(r.id)))).map((g) => {
+      const names = g.rows.map((r) => otherOf(g, r)), list = names.length > 4 ? names.length + ' جزدان' : names.join('، ');
+      return g.dir === 'out' ? 'لە ' + label(g.key) + ' بۆ ' + list : 'لە ' + list + ' بۆ ' + label(g.key);
+    });
+    return parts.length > 3 ? ids.length + ' ڕێگا' : 'کڕیار دەینێرێت ' + parts.join('؛ ');
+  }
   window.saveFeeTiers = function () {
     const err = $('ftErr-card');
     let b;
     try { b = brackets('card'); } catch (x) { if (err) err.textContent = x.message; return; }
     const ids = cardRoutes().filter((r) => picked.has(String(r.id))).map((r) => r.id);
     if (!ids.length) { if (err) err.textContent = 'لانیکەم یەک ڕێگا هەڵبژێرە'; return; }
-    confirm2('لێبڕین بەپێی بڕ', ids.length + ' ڕێگا: ' + stepsText(b), 'fas fa-percent', 'var(--bl)',
+    confirm2('لێبڕین بەپێی بڕ', whereText(ids) + ' — ' + stepsText(b), 'fas fa-percent', 'var(--bl)',
       () => write(ids, { fee_brackets: b, fee_tier_enabled: false }, 'لێبڕین بۆ ' + ids.length + ' ڕێگا پاشەکەوتکرا'));
   };
   window.clearFeeTiers = function () {
     const ids = cardRoutes().filter((r) => picked.has(String(r.id)) && pairBracketsOfRow(r)).map((r) => r.id);
     if (!ids.length) return;
-    confirm2('لابردنی لێبڕینی بەپێی بڕ', ids.length + ' ڕێگا دەگەڕێنەوە سەر نرخی ئاسایی خۆیان', 'fas fa-rotate-left', 'var(--rd)',
+    confirm2('لابردنی لێبڕینی بەپێی بڕ', whereText(ids) + ' — دەگەڕێتەوە سەر لێبڕینی ئاسایی خۆی', 'fas fa-rotate-left', 'var(--rd)',
       () => write(ids, { fee_brackets: null, fee_tier_enabled: false }, 'لێبڕینی بەپێی بڕ لە ' + ids.length + ' ڕێگا لابرا'));
   };
 
@@ -274,7 +326,9 @@
     wrap.hidden = false;
     wrap.innerHTML = '<div class="mswitch-row ft-switch"><span>لێبڕین بەپێی بڕ</span><label class="mswitch"><input type="checkbox" id="rateTierOn"' + (c.on ? ' checked' : '') + '><span class="track"></span></label></div>'
       + (c.on ? '<div class="ft-box" id="ftRows-modal">' + rowsHTML('modal') + '</div>' : '');
+    icons(wrap);
   }
+  window.ftModalOn = () => ctxs.modal.allowed && ctxs.modal.on;
   window.ftModalOpen = function (rate) {
     const c = ctxs.modal, b = rate && typeof pairBracketsOfRow === 'function' ? pairBracketsOfRow(rate) : null;
     c.initial = b ? JSON.stringify(b) : null;

@@ -171,7 +171,7 @@ test('panel: the rates page leads with the steps card and lists routes by wallet
   const html = read('exchange-admin.html');
   assert.match(html, /<section class="ft-card" id="feeTierCard" aria-labelledby="ftTitle">\s*<h3 id="ftTitle">لێبڕین بەپێی بڕ<\/h3>/);
   assert.match(html, /<div class="ft-modal" id="rateTierWrap" hidden><\/div>/);
-  assert.match(html, /<script src="assets\/js\/exchange-fee-tiers\.js\?v=1"><\/script><script src="assets\/js\/exchange-site-pause-admin\.js\?v=\d+"><\/script>/);
+  assert.match(html, /<script src="assets\/js\/exchange-fee-tiers\.js\?v=2"><\/script><script src="assets\/js\/exchange-site-pause-admin\.js\?v=\d+"><\/script>/);
   assert.match(html, /onclick="goPage\('pause'\)"/);
   const adminJs = read('assets/js/admin.js');
   assert.match(adminJs, /if\(typeof ftModalPatch==='function'\) Object\.assign\(row,ftModalPatch\(prevRate\)\);/);

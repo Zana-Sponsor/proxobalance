@@ -263,7 +263,7 @@ const pageConfig = {
   balancePayouts:{title:'داواکاری ناردنی باڵانس',sub:'خوێندنەوە و پێداچوونەوەی داواکارییەکانی ناردن',load:()=>loadBalanceAdmin()},
   balanceManual:{title:'دەستکاریی دەستیی باڵانس',sub:'زیادکردن، گەڕاندنەوە و کەمکردنەوە لەگەڵ تۆمار',load:()=>loadBalanceAdmin()},
   balanceRisk:{title:'ئاگاداریی مەترسی',sub:'پشکنین و چارەسەرکردنی ئاگادارییە دارایییەکان',load:()=>loadBalanceAdmin()},
-  rates:{ title:'نرخ و کرێ', sub:'ڕێکخستنی نرخی گۆڕینەوە و کرێی هەر ڕێگایەک', load: ()=>loadRates() },
+  rates:{ title:'نرخ و کرێ', sub:'لێبڕینی ناردن لە هەر جزدانێک و بۆ هەر جزدانێک', load: ()=>loadRates() },
   contracts:{ title:'گرێبەست', sub:'گرێبەستی بەکرێدان و واژووی هەردوو لایەن', load: ()=>loadContracts() },
   notifications:{ title:'ئاگادارییەکان', sub:'ناردنی ئاگاداری و بینینی مێژوو', load: ()=>loadNotifPage() },
   cases:{ title:'کەیسەکانی کڕیار', sub:'وێنە، وردەکاری و چارەسەرکردنی کێشەکانی کڕیار', load: ()=>loadSupportCasesAdmin() },
@@ -2732,12 +2732,15 @@ function buildFromMethodKeys(){
 function buildToMethodKeys(){
   return allWallets.filter(w=>w.key && w.allow_receive===true).map(w=>w.key);
 }
-function rateTypeLabel(t){ return t==='fee_percent' ? 'حمولە %' : t==='fee_fixed' ? 'حمولەی جێگیر' : 'مەزراپ'; }
-// Routes grouped by the wallet they leave from: destination, fee (or the
-// amount steps), on/off, edit, delete.
-function rateFeeText(r){
-  const b=pairBracketsOfRow(r);
-  return b ? feeStepsTextOf(b) : (typeof rateFeeLabel==='function' ? rateFeeLabel(r) : fmtPairValue(r.rate_type,r.rate_value));
+function rateTypeLabel(t){ return (PAIR_TYPES.find(x=>x[0]===t)||PAIR_TYPES[2])[1]; }
+// The routes of a wallet in its two directions (feeGroups): the other wallet,
+// the fee (or the amount steps), on/off, edit, delete.
+function rateFeeHTML(r){
+  const b=pairBracketsOfRow(r), v=Number(r.rate_value);
+  if(b) return 'لێبڕین: '+esc(feeStepsTextOf(b));
+  if(r.rate_type==='multiplier' ? v===1 : v===0) return 'بێ لێبڕین';
+  const text=typeof rateFeeLabel==='function' ? rateFeeLabel(r) : fmtPairValue(r.rate_type,r.rate_value);
+  return (r.rate_type==='multiplier'&&v>1?'ڕێژەی گۆڕین: ':'لێبڕین: ')+`<bdi${/[%×]/.test(text)?' dir="ltr"':''}>${esc(text)}</bdi>`;
 }
 function feeStepsTextOf(b){
   return typeof feeStepsText==='function' ? feeStepsText(b) : pairTierText({brackets:b});
@@ -2749,19 +2752,21 @@ function renderRates(){
   if(!allRates.length){ wrap.innerHTML='<div class="empty"><i class="fas fa-percent"></i><p>هیچ ڕێگایەک زیاد نەکراوە</p></div>'; return; }
   const list=typeof filteredAdminRates==='function'?filteredAdminRates():allRates;
   if(!list.length){ wrap.innerHTML='<div class="empty"><p>هیچ ڕێگایەک نەدۆزرایەوە</p></div>'; return; }
-  const groups=typeof groupRatesByWallet==='function'?groupRatesByWallet(list):[[null,list]];
-  wrap.innerHTML='<div class="rl-groups">'+groups.map(([from,rows])=>`<section class="rl-grp">
-    ${from!==null?`<header class="rl-h"><b>${esc(walletLabelFor(from)||'—')}</b><small>${rows.length} ڕێگا</small></header>`:''}
-    ${rows.map(r=>{const steps=pairBracketsOfRow(r);return `<div class="rl-row${r.is_active?'':' off'}">
-      <div class="rl-main"><b>${esc(walletLabelFor(r.to_method)||'—')}</b><span class="rl-fee${steps?' steps':''}">${esc(rateFeeText(r))}</span></div>
-      <label class="mswitch" title="${r.is_active?'چالاکە':'ناچالاکە'}"><input type="checkbox" aria-label="چالاک" ${r.is_active?'checked':''} onchange="toggleRateActive('${r.id}',this.checked)"><span class="track"></span></label>
+  wrap.innerHTML='<div class="rl-groups">'+feeGroups(list).map(g=>`<section class="rl-grp">
+    <header class="rl-h fd-h ${g.dir}"><i class="fas ${feeDirIcon(g.dir)}"></i><b>${feeDirHTML(g.dir,feeName(g.key))}</b><small>${g.rows.length} ڕێگا</small></header>
+    ${g.rows.map(r=>{const steps=pairBracketsOfRow(r),route=esc(feeRouteText(r.from_method,r.to_method));return `<div class="rl-row${r.is_active?'':' off'}">
+      <div class="rl-main"><b>${feeOtherHTML(g.dir,feeName(g.dir==='out'?r.to_method:r.from_method))}</b><span class="rl-fee${steps?' steps':''}">${rateFeeHTML(r)}</span></div>
+      <label class="mswitch" title="${r.is_active?'چالاکە':'ناچالاکە'}"><input type="checkbox" aria-label="چالاک: ${route}" ${r.is_active?'checked':''} onchange="toggleRateActive('${r.id}',this.checked)"><span class="track"></span></label>
       <div class="rl-act">
-        <button type="button" class="act-btn dark" aria-label="دەستکاری" title="دەستکاری" onclick='openRateModal(${safeAttr(r)})'><i class="fas fa-pen"></i></button>
-        <button type="button" class="act-btn rd" aria-label="سڕینەوە" title="سڕینەوە" onclick="deleteRate('${r.id}')"><i class="fas fa-trash"></i></button>
+        <button type="button" class="act-btn dark" aria-label="دەستکاری لێبڕین: ${route}" title="دەستکاری لێبڕین" onclick='openRateModal(${safeAttr(r)})'><i class="fas fa-pen"></i></button>
+        <button type="button" class="act-btn rd" aria-label="سڕینەوە: ${route}" title="سڕینەوە" onclick="deleteRate('${r.id}')"><i class="fas fa-trash"></i></button>
       </div>
     </div>`;}).join('')}
   </section>`).join('')+'</div>';
+  drawFeeIcons(wrap);
 }
+// the icon script misses what is drawn while it is busy: here the icons are on the buttons, so they are drawn at once
+function drawFeeIcons(el){ if(el&&window.PXIcons) window.PXIcons.scan(el); }
 async function toggleRateActive(id, val){
   const {error} = await sb.from('ex_rates').update({is_active:val}).eq('id',id);
   if(error){ await handleDbWriteError(error); loadRates(); return; }
@@ -2769,7 +2774,8 @@ async function toggleRateActive(id, val){
   const r=allRates.find(x=>x.id===id); if(r) r.is_active=val;
 }
 function deleteRate(id){
-  confirm2('سڕینەوەی ڕێگا','ئایا دڵنیایت لە سڕینەوەی ئەم ڕێگا گۆڕینەوەیە؟','fas fa-trash','var(--rd)', async()=>{
+  const route=allRates.find(x=>String(x.id)===String(id));
+  confirm2('سڕینەوەی ڕێگا',route?'ئایا دڵنیایت لە سڕینەوەی ڕێگای «'+feeRouteText(route.from_method,route.to_method)+'»؟':'ئایا دڵنیایت لە سڕینەوەی ئەم ڕێگا گۆڕینەوەیە؟','fas fa-trash','var(--rd)', async()=>{
     const {error} = await sb.from('ex_rates').delete().eq('id',id);
     if(error){ await handleDbWriteError(error); return; }
     showToast('ڕێگاکە سڕایەوە','gr');
@@ -2784,7 +2790,7 @@ async function openRateModal(rate){
   fromSel.innerHTML = fromKeys.map(k=>`<option value="${esc(k)}">${esc(labelMap.get(k)||k)}</option>`).join('');
   toSel.innerHTML = toKeys.map(k=>`<option value="${esc(k)}">${esc(labelMap.get(k)||k)}</option>`).join('');
   if(rate){
-    document.getElementById('rateModalTitle').textContent='دەستکاریکردنی ڕێگا';
+    document.getElementById('rateModalTitle').textContent='دەستکاریکردنی لێبڕین';
     document.getElementById('rateId').value=rate.id;
     fromSel.value=rate.from_method; toSel.value=rate.to_method;
     document.getElementById('rateType').value=rate.rate_type;
@@ -2804,11 +2810,13 @@ async function openRateModal(rate){
 }
 function updateRateValueHint(){
   const t=document.getElementById('rateType').value;
-  document.getElementById('rateValueHint').textContent = t==='fee_percent'
-    ? 'بڕی وەرگیراو = بڕی نێردراو − (بڕی نێردراو × ڕێژە ÷ 100)'
-    : t==='fee_fixed'
-    ? 'بڕی وەرگیراو = بڕی نێردراو − حمولەی جێگیر'
-    : 'بڕی وەرگیراو = بڕی نێردراو × ژمارەی مەزراپ';
+  document.getElementById('rateValueLbl').textContent = feeValueLabel(t);
+  // the amount steps, when on, take the place of this number
+  document.getElementById('rateValueHint').textContent = typeof ftModalOn==='function' && ftModalOn()
+    ? '«لێبڕین بەپێی بڕ» چالاکە؛ تا چالاک بێت، ئەم ژمارەیە بەکارناهێنرێت.'
+    : t==='fee_percent' ? 'ئەم ڕێژەیە لەو بڕە دەبڕدرێت کە کڕیار دەینێرێت.'
+    : t==='fee_fixed' ? 'لە هەر مامەڵەیەک ئەم بڕە دینارە دەبڕدرێت.'
+    : 'بڕی نێردراو جارانی ئەم ژمارەیە دەکرێت. بۆ نموونە 0.85 واتە لێبڕینی 15%.';
 }
 async function saveRate(){
  const id=document.getElementById('rateId').value;
@@ -2875,7 +2883,7 @@ function renderWalletsGrid(){
         ${w.price!=null?`<span class="wallet-card-badge">نرخ: ${esc(w.price)}</span>`:''}
         ${w.fee!=null?`<span class="wallet-card-badge">کرێ: ${esc(w.fee)}${w.fee_type==='percent'?'%':' د.ع'}</span>`:''}
       </div>
-      <button type="button" class="act-btn cy" onclick="openWalletRoutes('${w.id}')"><i class="fas fa-percent"></i> حمولە و ڕێگاکان</button>
+      <button type="button" class="act-btn cy" onclick="openWalletRoutes('${w.id}')"><i class="fas fa-percent"></i> لێبڕین و ڕێگاکان</button>
       <div class="act-grp">
         <button type="button" class="act-btn cy" onclick="openWalletBadge('${w.id}')"><i class="fas fa-tag"></i> نیشانی جزدان</button>
         <div class="act-btn dark" onclick='openWalletModal(${safeAttr(w)})'><i class="fas fa-pen"></i> دەستکاری</div>
@@ -2896,7 +2904,7 @@ async function toggleWalletLock(id, locked){
   renderWalletsGrid();
 }
 function deleteWallet(id, key){
-  confirm2('سڕینەوەی واڵێت','ئایا دڵنیایت لە سڕینەوەی ئەم واڵێتە؟ هەموو ڕێگا و حمولەکانیشی دەسڕێنەوە. ئۆردەرە کۆنەکان کاریگەر نابن.','fas fa-trash','var(--rd)', async()=>{
+  confirm2('سڕینەوەی واڵێت','ئایا دڵنیایت لە سڕینەوەی ئەم واڵێتە؟ هەموو ڕێگا و لێبڕینەکانیشی دەسڕێنەوە. ئۆردەرە کۆنەکان کاریگەر نابن.','fas fa-trash','var(--rd)', async()=>{
     const {error} = await sb.from('ex_wallets').delete().eq('id',id);
     if(error){ await handleDbWriteError(error); return; }
     if(key){ await sb.from('ex_rates').delete().or(`from_method.eq.${key},to_method.eq.${key}`); }
@@ -2997,7 +3005,7 @@ async function saveWallet(){
   const sender_phone_required=document.getElementById('walletSenderPhone').checked;
   const payload={name,key,wallet_number:wallet_number||null,image_url,price,fee,fee_type,allow_from,allow_receive,is_locked,badge,recipient_format,sender_phone_required};
   try{
-    if((price!==null&&!Number.isFinite(price))||(fee!==null&&!Number.isFinite(fee)))throw new Error('نرخ و حمولەی دروست بنووسە');
+    if((price!==null&&!Number.isFinite(price))||(fee!==null&&!Number.isFinite(fee)))throw new Error('نرخ و لێبڕینی دروست بنووسە');
     const routes=walletPairRows(key,id?_walletOldKey:'');
     const {data:saved,error}=await sb.rpc('ex_staff_save_wallet',{p_wallet_id:id||null,p_wallet:payload,p_routes:routes});
     if(error)throw error;
@@ -3021,16 +3029,16 @@ let _pairDraft={out:{},in:{}};         // unsaved state of the matrix in the mod
 let _pairTab='out';
 let _pairSelfKey='';
 let _walletOldKey='';
-const PAIR_TYPES=[['fee_percent','حمولە بە ڕێژە (%)'],['fee_fixed','حمولەی جێگیر (د.ع)'],['multiplier','مەزراپ (×)']];
+const PAIR_TYPES=[['fee_percent','لێبڕین بە ڕێژە (%)'],['fee_fixed','لێبڕینی جێگیر (د.ع)'],['multiplier','ڕێژەی گۆڕین (×)']];
 // 0.85 → "15" (no trailing zeros)
 function fmtPct(n){ return String(Math.round(n*100)/100); }
 // A multiplier under 1 is a straight cut off the amount, so it's shown to both
-// admin and user as a rate — "کرێ 15%" — rather than a raw ×0.85.
+// admin and user as a rate — "لێبڕین 15%" — rather than a raw ×0.85.
 function fmtPairValue(t,v){
   const n=Number(v);
   if(t==='fee_percent') return v+'%';
   if(t==='fee_fixed') return v+' د.ع';
-  return n<1 ? 'کرێ '+fmtPct(100-n*100)+'%' : '×'+v;
+  return n<1 ? 'لێبڕین '+fmtPct(100-n*100)+'%' : '×'+v;
 }
 // Amount brackets of a stored route as [{up_to,percent}] (last one has up_to:null), or null.
 // Old two-step tiers are read as two brackets so every route is handled the same way.
@@ -3045,7 +3053,7 @@ function pairBracketsOfRow(r){
 function pairTierOf(r){ const b=pairBracketsOfRow(r); return b?{brackets:b}:null; }
 function pairTierText(t){
   const b=t.brackets;
-  return b.map((x,i)=>i<b.length-1?('تا '+Number(x.up_to).toLocaleString('en-US')+' د.ع: '+fmtPct(x.percent)+'%'):('لە سەروو: '+fmtPct(x.percent)+'%')).join(' · ');
+  return b.map((x,i)=>i<b.length-1?('تا '+Number(x.up_to).toLocaleString('en-US')+' د.ع: '+fmtPct(x.percent)+'%'):('زیاتر: '+fmtPct(x.percent)+'%')).join(' · ');
 }
 function fmtPairRow(r){
   const t=pairTierOf(r);
@@ -3055,6 +3063,17 @@ function walletLabelFor(key){
   const w=allWallets.find(x=>x.key===key);
   return w ? (w.name||key) : walletName(key);
 }
+// ── The two directions of a wallet, in the same words wherever a fee is set ──
+// out: the customer sends from this wallet to the others (ex_rates.from_method is the wallet).
+// in:  the customer sends from the others to this wallet (ex_rates.to_method is the wallet).
+function feeName(key){ const w=allWallets.find(x=>x.key===key); return (w&&w.name)||(typeof METHOD_META!=='undefined'&&METHOD_META[key]&&METHOD_META[key].label)||key||'—'; }
+function feeDirText(dir,name){ return dir==='out' ? 'کڕیار دەینێرێت لە '+name+' بۆ ئەم جزدانانە' : 'کڕیار لە جزدانەکان دەینێرێت بۆ '+name; }
+function feeDirHTML(dir,name){ return feeDirText(dir,`<bdi>${esc(name)}</bdi>`); }
+function feeDirIcon(dir){ return dir==='out' ? 'fa-arrow-up' : 'fa-arrow-down'; }
+function feeOtherHTML(dir,name){ return `<span class="fd-w">${dir==='out'?'بۆ':'لە'}</span> <bdi>${esc(name)}</bdi>`; }
+function feeRouteText(from,to){ return 'کڕیار دەینێرێت لە '+feeName(from)+' بۆ '+feeName(to); }
+function feeRouteHTML(fromName,toName){ return `کڕیار دەینێرێت لە <bdi>${esc(fromName)}</bdi> بۆ <bdi>${esc(toName)}</bdi>`; }
+function feeValueLabel(type){ return type==='fee_percent' ? 'ڕێژەی لێبڕین (%)' : type==='fee_fixed' ? 'بڕی لێبڕین (د.ع)' : 'ڕێژەی گۆڕین (×)'; }
 async function loadPairs(){
   try{
     const {data,error} = await sb.from('ex_rates').select('*');
@@ -3119,7 +3138,7 @@ function pairBracketsFromRows(rows,label){
   rows.forEach((r,i)=>{
     const last=i===rows.length-1;
     const pct=Number(r.percent);
-    if(String(r.percent).trim()===''||!Number.isFinite(pct)||pct<0||pct>100)throw new Error(label+': ڕێژەی حمولەی بڕی '+(i+1)+' دەبێت 0 تا 100 بێت');
+    if(String(r.percent).trim()===''||!Number.isFinite(pct)||pct<0||pct>100)throw new Error(label+': ڕێژەی لێبڕینی بڕی '+(i+1)+' دەبێت 0 تا 100 بێت');
     if(last){out.push({up_to:null,percent:pct});return;}
     const up=Number(r.upTo);
     if(String(r.upTo).trim()===''||!Number.isInteger(up)||up<1000||up>1000000000)throw new Error(label+': سنووری بڕی '+(i+1)+' دەبێت ژمارەیەکی تەواو لە 1,000 تا 1,000,000,000 بێت');
@@ -3137,10 +3156,10 @@ function pairRowsHTML(ctx,tr){
   const rows=tr.rows.map((r,i)=>{
     const last=i===n-1;
     const lim=last
-      ?`<span class="pair-br-lbl">لە سەروو ئەو بڕەی پێشوو</span>`
-      :`<label class="pair-br-lim"><small>تا بڕی (IQD)</small><input class="minp" type="number" dir="ltr" inputmode="numeric" min="1000" step="1" placeholder="بڕی سنوور" value="${esc(r.upTo)}" oninput="setPairBracket('${k}',${i},'upTo',this.value)"></label>`;
+      ?`<span class="pair-br-lbl">زیاتر لەو بڕەی سەرەوە</span>`
+      :`<label class="pair-br-lim"><small>تا بڕی (د.ع)</small><input class="minp" type="number" dir="ltr" inputmode="numeric" min="1000" step="1" placeholder="بڕی سنوور" value="${esc(r.upTo)}" oninput="setPairBracket('${k}',${i},'upTo',this.value)"></label>`;
     const del=n>2?`<button type="button" class="pair-br-del" title="لابردنی ئەم بڕە" onclick="removePairBracket('${k}',${i})"><i class="fas fa-xmark"></i></button>`:'<span class="pair-br-del ph"></span>';
-    return `<div class="pair-br${last?' last':''}">${lim}<label class="pair-br-pct"><small>حمولە %</small><input class="minp" type="number" dir="ltr" inputmode="decimal" min="0" max="100" step="0.0001" placeholder="%" value="${esc(r.percent)}" oninput="setPairBracket('${k}',${i},'percent',this.value)"></label>${del}</div>`;
+    return `<div class="pair-br${last?' last':''}">${lim}<label class="pair-br-pct"><small>ڕێژەی لێبڕین (%)</small><input class="minp" type="number" dir="ltr" inputmode="decimal" min="0" max="100" step="0.0001" placeholder="%" value="${esc(r.percent)}" oninput="setPairBracket('${k}',${i},'percent',this.value)"></label>${del}</div>`;
   }).join('');
   return `<div class="pair-brs">${rows}</div>
     <div class="pair-br-actions"><button type="button" class="act-btn dark" ${n>=10?'disabled':''} onclick="addPairBracket('${k}')"><i class="fas fa-plus"></i> زیادکردنی بڕێک</button>${ctx==='__bulk'?'':`<button type="button" class="act-btn" onclick="copyPairTierToAll('${k}')"><i class="fas fa-copy"></i> ئەمە بۆ هەموو ڕێگاکانی تر</button>`}</div>
@@ -3150,17 +3169,18 @@ function pairTierHTML(key,st){
   const [f,t]=pairEnds(key), tr=st.tier||(st.tier=pairTierDraft(null));
   const ok=pairTierAllowed(f,t,st);
   const k=esc(key);
-  const head=`<label class="pair-tier-top"><span><i class="fas fa-layer-group"></i> حمولەی جیاواز بەپێی بڕ (چەند بڕێک)</span><span class="mswitch"><input type="checkbox" ${tr.on&&ok?'checked':''} ${ok?'':'disabled'} onchange="togglePairTier('${k}',this.checked)"><span class="track"></span></span></label>`;
-  if(!ok)return `<div class="pair-tier off">${head}<small class="pair-tier-note">تەنها بۆ «حمولە بە ڕێژە (%)» یان مەزراپی 0 تا 1 کاردەکات (نەک بۆ USDT یان باڵانسی هەژمار).</small></div>`;
+  const head=`<label class="pair-tier-top"><span><i class="fas fa-layer-group"></i> لێبڕین بەپێی بڕ</span><span class="mswitch"><input type="checkbox" ${tr.on&&ok?'checked':''} ${ok?'':'disabled'} onchange="togglePairTier('${k}',this.checked)"><span class="track"></span></span></label>`;
+  if(!ok)return `<div class="pair-tier off">${head}<small class="pair-tier-note">تەنها بۆ «لێبڕین بە ڕێژە (%)» یان ڕێژەی گۆڕینی 0 تا 1 کاردەکات (نەک بۆ USDT یان باڵانسی هەژمار).</small></div>`;
   if(!tr.on)return `<div class="pair-tier">${head}</div>`;
   return `<div class="pair-tier on">${head}${pairRowsHTML(key,tr)}</div>`;
 }
 function refreshPairTier(key){
   const st=_pairDraft[_pairTab][key],el=document.getElementById('pairTierWrap-'+key);
-  if(st&&el)el.innerHTML=pairTierHTML(key,st);
+  if(st&&el){el.innerHTML=pairTierHTML(key,st);drawFeeIcons(el);}
+  refreshPairHint(key);
 }
 function refreshPairBulkTier(){
-  const el=document.getElementById('pairTierBulkRows');if(el)el.innerHTML=pairRowsHTML('__bulk',_pairBulk);
+  const el=document.getElementById('pairTierBulkRows');if(el){el.innerHTML=pairRowsHTML('__bulk',_pairBulk);drawFeeIcons(el);}
 }
 function togglePairTier(key,on){
   const st=_pairDraft[_pairTab][key];if(!st)return;
@@ -3191,7 +3211,7 @@ function copyPairTierToAll(key){
     if(k!==key&&st.on&&pairTierAllowed(f,t,st)){ st.tier={on:true,rows:rows.map((x,i)=>({upTo:i<rows.length-1?String(x.up_to):'',percent:String(x.percent)}))}; n++; }
   });
   renderPairList();
-  showToast(n?('بڕەکان بۆ '+n+' ڕێگای تر دانرا — دواتر واڵێتەکە هەڵبگرە'):'هیچ ڕێگایەکی تری کراوە و گونجاو نییە',n?'gr':'rd');
+  showToast(n?('بڕەکان بۆ '+n+' ڕێگای تر دانرا — دواتر پاشەکەوتی بکە'):'هیچ ڕێگایەکی تری کراوە و گونجاو نییە',n?'gr':'rd');
 }
 function applyPairTierBulk(){
   let rows;
@@ -3202,9 +3222,9 @@ function applyPairTierBulk(){
     if(st.on&&pairTierAllowed(f,t,st)){ st.tier={on:true,rows:rows.map((x,i)=>({upTo:i<rows.length-1?String(x.up_to):'',percent:String(x.percent)}))}; n++; }
     else if(st.on)skipped++;
   });
-  if(!n){ showToast('هیچ ڕێگایەکی کراوە و گونجاو نییە (دەبێت حمولە بە % بێت)','rd'); return; }
+  if(!n){ showToast('هیچ ڕێگایەکی کراوە و گونجاو نییە (دەبێت لێبڕین بە % بێت)','rd'); return; }
   renderPairList();
-  showToast('بڕەکان بۆ '+n+' ڕێگا دانران'+(skipped?' و '+skipped+' ڕێگای نەگونجاو بێ گۆڕان مایەوە':'')+' — دواتر واڵێتەکە هەڵبگرە','gr');
+  showToast('بڕەکان بۆ '+n+' ڕێگا دانران'+(skipped?' و '+skipped+' ڕێگای نەگونجاو بێ گۆڕان مایەوە':'')+' — دواتر پاشەکەوتی بکە','gr');
 }
 function clearPairTierBulk(){
   let n=0;
@@ -3213,8 +3233,17 @@ function clearPairTierBulk(){
 }
 function switchPairTab(tab){
   _pairTab=tab;
-  document.querySelectorAll('[data-ptab]').forEach(t=>t.classList.toggle('on', t.dataset.ptab===tab));
+  document.querySelectorAll('[data-ptab]').forEach(t=>{ t.classList.toggle('on', t.dataset.ptab===tab); t.setAttribute('aria-selected', String(t.dataset.ptab===tab)); });
   renderPairList();
+}
+// the wallet being edited, by the name in its form
+function pairSelfName(){ return document.getElementById('walletName').value.trim() || (_pairSelfKey&&feeName(_pairSelfKey)) || 'جزدانی نوێ'; }
+function renderPairDirections(){
+  const name=pairSelfName();
+  document.getElementById('pairTitle').innerHTML=`لێبڕین و ڕێگاکانی <bdi>${esc(name)}</bdi>`;
+  document.getElementById('pairDirOut').innerHTML=feeDirHTML('out',name);
+  document.getElementById('pairDirIn').innerHTML=feeDirHTML('in',name);
+  document.querySelectorAll('[data-pair-dir]').forEach(el=>{ el.innerHTML=feeDirHTML(_pairTab,name); });
 }
 function renderPairCounts(){
   const cnt=d=>Object.values(_pairDraft[d]).filter(s=>s.on).length;
@@ -3224,46 +3253,52 @@ function renderPairCounts(){
 function renderPairList(){
   const wrap=document.getElementById('pairListWrap');
   renderPairCounts();
+  renderPairDirections();
   refreshPairBulkTier();
   const others=pairOtherWallets();
   if(!others.length){
-    wrap.innerHTML='<div class="pair-empty">هێشتا واڵێتێکی تر نییە.<br>دوای زیادکردنی واڵێتی دووەم، ڕێگا و حمولەکان لێرە دەردەکەون.</div>';
+    wrap.innerHTML='<div class="pair-empty">هێشتا جزدانێکی تر نییە.<br>دوای زیادکردنی جزدانی دووەم، ڕێگا و لێبڕینەکان لێرە دەردەکەون.</div>';
     return;
   }
   const outMode=_pairTab==='out';
   const canSend=document.getElementById('walletCanSend').checked;
   const canRecv=document.getElementById('walletCanReceive').checked;
+  const self=pairSelfName();
   let note='';
-  if(outMode && !canSend) note='<div class="pair-note"><i class="fas fa-triangle-exclamation"></i> «ناردن» بۆ ئەم واڵێتە ناچالاکە، بۆیە ئەم ڕێگایانە کار ناکەن تا چالاکی نەکەیت.</div>';
-  if(!outMode && !canRecv) note='<div class="pair-note"><i class="fas fa-triangle-exclamation"></i> «وەرگرتن» بۆ ئەم واڵێتە ناچالاکە، بۆیە ئەم ڕێگایانە کار ناکەن تا چالاکی نەکەیت.</div>';
+  if(outMode && !canSend) note='<div class="pair-note"><i class="fas fa-triangle-exclamation"></i> «کڕیار دەتوانێت لەم جزدانەوە بنێرێت» ناچالاکە، بۆیە ئەم ڕێگایانە کار ناکەن. لە «زانیاری جزدان» چالاکی بکە.</div>';
+  if(!outMode && !canRecv) note='<div class="pair-note"><i class="fas fa-triangle-exclamation"></i> «کڕیار دەتوانێت بۆ ئەم جزدانە بنێرێت» ناچالاکە، بۆیە ئەم ڕێگایانە کار ناکەن. لە «زانیاری جزدان» چالاکی بکە.</div>';
   wrap.innerHTML = note + others.map(o=>{
     const st=_pairDraft[_pairTab][o.key] || (_pairDraft[_pairTab][o.key]={on:false,type:'fee_percent',value:''});
     const av = o.image_url ? `<img src="${esc(o.image_url)}" alt="">` : '<i class="fas fa-wallet"></i>';
     const bg = o.image_url ? '' : `background:${esc(o.color||'#1c2333')}`;
     const dead = outMode ? (o.allow_receive!==true) : (o.allow_from===false);
-    const deadTxt = outMode ? 'ئەم واڵێتە وەرگرتنی ناچالاکە' : 'ئەم واڵێتە ناردنی ناچالاکە';
-    const dir = outMode ? `لەم واڵێتەوە ← ${esc(o.name||o.key)}` : `${esc(o.name||o.key)} ← بۆ ئەم واڵێتە`;
+    const other = o.name||o.key;
+    const deadTxt = outMode ? `ناردن بۆ <bdi>${esc(other)}</bdi> ناچالاکە` : `ناردن لە <bdi>${esc(other)}</bdi> ناچالاکە`;
+    const dir = outMode ? feeRouteHTML(self,other) : feeRouteHTML(other,self);
     return `<div class="pair-item ${st.on?'on':''}">
       <div class="pair-item-top">
         <div class="pair-av" style="${bg}">${av}</div>
         <div class="pair-nm">
-          <b>${esc(o.name||o.key)}</b>
+          <b>${feeOtherHTML(_pairTab,other)}</b>
           <small class="${dead?'warn':''}">${dir}${dead?' — '+deadTxt:''}</small>
         </div>
         <span class="pair-state ${st.on?'op':'cl'}">${st.on?'کراوە':'داخراوە'}</span>
-        <label class="mswitch"><input type="checkbox" ${st.on?'checked':''} onchange="togglePair('${esc(o.key)}',this.checked)"><span class="track"></span></label>
+        <label class="mswitch"><input type="checkbox" aria-label="کراوە: ${esc(outMode?'لە '+self+' بۆ '+other:'لە '+other+' بۆ '+self)}" ${st.on?'checked':''} onchange="togglePair('${esc(o.key)}',this.checked)"><span class="track"></span></label>
       </div>
       ${st.on?`<div class="pair-ctl">
-        <select class="msel" onchange="setPairType('${esc(o.key)}',this.value)">${PAIR_TYPES.map(t=>`<option value="${t[0]}" ${st.type===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select>
-        <input class="minp" type="number" step="0.0001" dir="ltr" placeholder="بەهای حمولە" value="${esc(st.value)}" oninput="setPairValue('${esc(o.key)}',this.value)">
-      </div><small class="pair-hint" id="pairHint-${esc(o.key)}" style="display:block;font-size:10.5px;color:var(--mt);margin-top:5px">${pairHintText(st)}</small>
+        <label class="pair-f"><small>جۆری لێبڕین</small><select class="msel" onchange="setPairType('${esc(o.key)}',this.value)">${PAIR_TYPES.map(t=>`<option value="${t[0]}" ${st.type===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select></label>
+        <label class="pair-f"><small id="pairValLbl-${esc(o.key)}">${feeValueLabel(st.type)}</small><input class="minp" type="number" step="0.0001" dir="ltr" value="${esc(st.value)}" oninput="setPairValue('${esc(o.key)}',this.value)"></label>
+      </div><small class="pair-hint" id="pairHint-${esc(o.key)}" style="display:block;font-size:10.5px;color:var(--mt);margin-top:5px">${pairHintText(st,o.key)}</small>
       <div class="pair-tier-wrap" id="pairTierWrap-${esc(o.key)}">${pairTierHTML(o.key,st)}</div>`:''}
     </div>`;
   }).join('');
+  drawFeeIcons(wrap);
 }
-function pairHintText(st){
+function pairHintText(st,key){
+  // the amount steps, when on, take the place of this number
+  if(st.tier&&st.tier.on&&pairTierAllowed(...pairEnds(key),st)) return '«لێبڕین بەپێی بڕ» چالاکە؛ تا چالاک بێت، ئەم ژمارەیە بەکارناهێنرێت.';
   if(st.type==='multiplier' && st.value!=='' && !isNaN(Number(st.value)) && Number(st.value)<1)
-    return 'یەکسانە بە کرێی '+fmtPct(100-Number(st.value)*100)+'% — بەکارهێنەر بەم شێوەیە دەیبینێت';
+    return 'یەکسانە بە لێبڕینی '+fmtPct(100-Number(st.value)*100)+'% — کڕیار بەم شێوەیە دەیبینێت';
   return '';
 }
 function togglePair(key,on){
@@ -3271,21 +3306,21 @@ function togglePair(key,on){
   st.on=on;
   renderPairList();
 }
-function setPairType(key,t){ if(_pairDraft[_pairTab][key]){ _pairDraft[_pairTab][key].type=t; refreshPairHint(key); refreshPairTier(key); } }
+function setPairType(key,t){ if(_pairDraft[_pairTab][key]){ _pairDraft[_pairTab][key].type=t; const lbl=document.getElementById('pairValLbl-'+key); if(lbl) lbl.textContent=feeValueLabel(t); refreshPairHint(key); refreshPairTier(key); } }
 function setPairValue(key,v){ if(_pairDraft[_pairTab][key]){ _pairDraft[_pairTab][key].value=v; refreshPairHint(key); } renderPairCounts(); }
 function refreshPairHint(key){
   const el=document.getElementById('pairHint-'+key);
-  if(el) el.textContent = pairHintText(_pairDraft[_pairTab][key]);
+  if(el) el.textContent = pairHintText(_pairDraft[_pairTab][key],key);
 }
 function applyPairBulk(){
   const t=document.getElementById('pairBulkType').value;
   const v=document.getElementById('pairBulkValue').value;
-  if(v===''){ showToast('سەرەتا بەهای حمولە بنووسە','rd'); return; }
+  if(v===''){ showToast('سەرەتا لێبڕینەکە بنووسە','rd'); return; }
   const keys=Object.keys(_pairDraft[_pairTab]);
-  if(!keys.length){ showToast('واڵێتی تر نییە','rd'); return; }
+  if(!keys.length){ showToast('جزدانی تر نییە','rd'); return; }
   keys.forEach(k=>{ const old=_pairDraft[_pairTab][k]||{}; _pairDraft[_pairTab][k]={on:true,type:t,value:v,tier:old.tier||pairTierDraft(null)}; });
   renderPairList();
-  showToast('بۆ هەموو واڵێتەکانی ئەم ئاراستەیە دانرا','gr');
+  showToast('بۆ هەموو ڕێگاکانی ئەم ئاراستەیە دانرا — دواتر پاشەکەوتی بکە','gr');
 }
 // Writes the matrix back to ex_rates. Closed directions keep their row with
 // is_active=false so the fee is still there when they're re-opened later.
@@ -3299,10 +3334,10 @@ function walletPairRows(newKey,oldKey){
     const prev=known.find(r=>r.from_method===f&&r.to_method===t);
     if(st.on){
       const value=Number(st.value);
-      if(String(st.value).trim()===''||!Number.isFinite(value)||value<0)throw new Error('بەهای حمولەی ڕێگای '+f+' ← '+t+' دروست بنووسە');
+      if(String(st.value).trim()===''||!Number.isFinite(value)||value<0)throw new Error('لێبڕینی ڕێگای «لە '+feeName(f)+' بۆ '+feeName(t)+'» دروست بنووسە');
       const tr=st.tier||pairTierDraft(null);
       const tierOn=!!tr.on&&pairTierAllowed(f,t,st);
-      const label='ڕێگای '+f+' ← '+t;
+      const label='ڕێگای «لە '+feeName(f)+' بۆ '+feeName(t)+'»';
       const brackets=tierOn?pairBracketsFromRows(tr.rows,label):null;
       const prevBr=pairBracketsOfRow(prev);
       const tierChanged=JSON.stringify(brackets)!==JSON.stringify(prevBr);

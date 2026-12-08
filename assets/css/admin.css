@@ -880,6 +880,37 @@ body{height:100% !important;min-height:0 !important;max-height:100% !important;
 .rl-fee.steps{font-family:'R',sans-serif;color:#1685fa}
 .rl-act{display:flex;gap:6px}
 .rl-act .act-btn{width:36px;height:36px;justify-content:center;padding:0}
+/* the two directions of a wallet: out (the customer sends from it) blue, in (sends to it) green */
+.fd-pick{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:15px;padding:15px 19px;background:#fff;border:1px solid #e8edf3;border-radius:18px;box-shadow:0 5px 22px rgba(20,39,69,.035)}
+.fd-pick label{font-size:14.5px;font-weight:500;color:#171d28}
+.fd-pick .msel{flex:1 1 200px;max-width:320px;margin:0}
+.fd-h>i,.fd-h>.svg-icon{box-sizing:border-box;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px!important;height:28px!important;padding:6px;border-radius:9px;background:#eef6ff;color:#1685fa}
+.fd-h.in>i,.fd-h.in>.svg-icon{background:#ecfdf3;color:#12915a}
+.rl-h.fd-h{align-items:center;justify-content:flex-start}
+.rl-h.fd-h b{flex:1;min-width:0;line-height:1.7}
+.rl-h.fd-h small{flex:0 0 auto}
+.ft-grp-h.fd-h{display:flex;line-height:1.7}
+.ft-grp-h.fd-h b{min-width:0}
+.fd-w{color:#8994a5;font-weight:400}
+.fd-now{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#eef6ff;color:#0b5ed7;font-size:14.5px;font-weight:500;line-height:1.7}
+.fd-help{margin:4px 0 12px;font-size:12px;color:var(--mt);line-height:1.8}
+.fd-help b{display:block;font-size:13px;font-weight:500;color:#0b5ed7}
+.pair-tabs{flex-direction:column}
+.pair-tab{width:100%;border:0;background:transparent;font-family:inherit;min-height:48px;padding:8px 12px;justify-content:flex-start;text-align:start;font-size:13px;line-height:1.7}
+.pair-tab-t{flex:1;min-width:0}
+.pair-tab>i,.pair-tab>.svg-icon{box-sizing:border-box;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px!important;height:28px!important;padding:6px;margin-inline-end:5px;border-radius:9px;background:#eef6ff;color:#1685fa}
+.pair-tab[data-ptab="in"]>i,.pair-tab[data-ptab="in"]>.svg-icon{background:#ecfdf3;color:#12915a}
+.pair-tab.on{color:#171d28;box-shadow:inset 0 0 0 1.5px #1685fa}
+.pair-tab[data-ptab="in"].on{box-shadow:inset 0 0 0 1.5px #12915a}
+.pair-tab[data-ptab="in"].on .cnt{background:#ecfdf3;color:#12915a}
+.pair-tab:focus-visible{outline:2px solid #1685fa;outline-offset:2px}
+.pair-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pair-f:first-child{flex:1.3}
+.pair-f small{font-size:11px;color:var(--mt)}
+.pair-f .msel,.pair-f .minp{flex:none;width:100%;height:44px;box-sizing:border-box}
+.rate-example bdi{white-space:nowrap}
+/* these buttons are only an icon: exchange-light-panel.css takes the icons off every button */
+#pgRates .rl-act .act-btn.act-btn>.svg-icon{display:inline-flex!important;width:17px;height:17px}
 @media(max-width:700px){
   .ft-card{padding:16px}
   .ft-row{grid-template-columns:34px minmax(0,1fr) 92px 38px;gap:8px}

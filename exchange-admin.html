@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Firebase — announcement banner control only (same project as exchange.html) -->
-<link rel="stylesheet" href="assets/css/admin.css?v=18">
+<link rel="stylesheet" href="assets/css/admin.css?v=19">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/exchange-insights.css?v=2">
 <link rel="stylesheet" href="assets/css/exchange-features.css?v=4">
@@ -512,11 +512,16 @@
 
     <!-- ══ RATES & FEES ══ -->
     <div class="pg" id="pgRates">
+      <!-- the wallet whose two directions are shown below (exchange-fee-tiers.js) -->
+      <div class="fd-pick">
+        <label for="feeWallet">لێبڕینی کام جزدان دەگۆڕیت؟</label>
+        <select class="msel" id="feeWallet" onchange="setFeeWallet(this.value)"></select>
+      </div>
       <section class="ft-card" id="feeTierCard" aria-labelledby="ftTitle">
         <h3 id="ftTitle">لێبڕین بەپێی بڕ</h3>
         <div id="ftRows-card"></div>
         <div class="ft-pick-h">
-          <h4>بۆ ئەم ڕێگایانە</h4>
+          <h4>ئەم لێبڕینە بۆ کام ڕێگایانە بێت؟</h4>
           <label class="ft-all"><input type="checkbox" id="ftAll"><span>هەموو ڕێگاکان</span></label>
         </div>
         <div class="ft-groups" id="ftGroups"><div class="loading"><i class="fas fa-circle-notch fa-spin"></i></div></div>
@@ -526,7 +531,7 @@
         </div>
       </section>
       <div class="sec-hdr rl-hdr">
-        <h3>ڕێگاکان</h3>
+        <h3>لێبڕینی هەر ڕێگایەک</h3>
         <div class="act-btn dark" onclick="openRateModal(null)"><i class="fas fa-plus"></i> زیادکردنی ڕێگا</div>
       </div>
       <div class="admin-rate-toolbar"><input id="adminRateSearch" class="minp" type="search" aria-label="گەڕان بە ناوی جزدان" placeholder="گەڕان بە ناوی جزدان..." oninput="filterAdminRates()"><select id="adminRateState" class="msel" aria-label="دۆخی ڕێگا" onchange="filterAdminRates()"><option value="all">هەموو ڕێگاکان</option><option value="active">چالاکەکان</option><option value="inactive">ناچالاکەکان</option></select></div>
@@ -1017,29 +1022,30 @@
 <div class="overlay" id="moRate">
   <div class="modal">
     <div class="modal-hdr">
-      <h3 id="rateModalTitle">دەستکاریکردنی ڕێگا</h3>
+      <h3 id="rateModalTitle">دەستکاریکردنی لێبڕین</h3>
       <div class="modal-close" onclick="closeMo('moRate')"><i class="fas fa-xmark"></i></div>
     </div>
     <input type="hidden" id="rateId">
+    <p class="fd-now" id="rateDirNow" aria-live="polite"></p>
     <div class="modal-row">
       <div>
-        <label class="modal-lbl">لە</label>
+        <label class="modal-lbl" for="rateFrom">کڕیار دەینێرێت لە</label>
         <select class="msel" id="rateFrom" onchange="updateAdminRatePreview()"></select>
       </div>
       <div>
-        <label class="modal-lbl">بۆ</label>
+        <label class="modal-lbl" for="rateTo">بۆ</label>
         <select class="msel" id="rateTo" onchange="updateAdminRatePreview()"></select>
       </div>
     </div>
-    <label class="modal-lbl">جۆری نرخ</label>
+    <label class="modal-lbl" for="rateType">جۆری لێبڕین</label>
     <select class="msel" id="rateType" onchange="updateRateValueHint();updateAdminRatePreview()">
-      <option value="multiplier">مەزراپ (Multiplier)</option>
-      <option value="fee_percent">حمولە بە ڕێژە (Fee %)</option>
-      <option value="fee_fixed">حمولەی جێگیر (د.ع)</option>
+      <option value="fee_percent">لێبڕین بە ڕێژە (%)</option>
+      <option value="fee_fixed">لێبڕینی جێگیر (د.ع)</option>
+      <option value="multiplier">ڕێژەی گۆڕین (×)</option>
     </select>
-    <label class="modal-lbl">بەها</label>
+    <label class="modal-lbl" for="rateValue" id="rateValueLbl">ڕێژەی لێبڕین (%)</label>
     <input class="minp" type="number" step="0.0001" id="rateValue" dir="ltr" placeholder="0.00" oninput="updateAdminRatePreview()">
-    <div class="fee-toggle-note" id="rateValueHint"></div><div class="ft-modal" id="rateTierWrap" hidden></div><section class="rate-example"><label class="modal-lbl" for="adminRateExample">نموونەی بڕی ناردن</label><input class="minp" type="number" id="adminRateExample" value="100000" min="1" dir="ltr" oninput="updateAdminRatePreview()"><output id="adminRatePreview" dir="ltr"></output><p>ئەمە نموونەی ئەم ڕێگایەیە؛ حمولەی جزدانەکانی تر ناگۆڕێت.</p></section>
+    <div class="fee-toggle-note" id="rateValueHint"></div><div class="ft-modal" id="rateTierWrap" hidden></div><section class="rate-example"><label class="modal-lbl" for="adminRateExample">نموونە: ئەگەر کڕیار ئەم بڕە بنێرێت (د.ع)</label><input class="minp" type="number" id="adminRateExample" value="100000" min="1" dir="ltr" oninput="updateAdminRatePreview()"><output id="adminRatePreview"></output><p id="rateOnlyNote"></p></section>
     <div class="mswitch-row">
       <span>چالاکە (بەکاردەهێنرێت لە ئەپدا)</span>
       <label class="mswitch"><input type="checkbox" id="rateActive" checked><span class="track"></span></label>
@@ -1055,7 +1061,7 @@
       <h3 id="walletModalTitle">زیادکردنی واڵێتی نوێ</h3>
       <div class="modal-close" onclick="closeMo('moWallet')"><i class="fas fa-xmark"></i></div>
     </div>
-    <div class="wallet-editor-tabs" role="tablist"><button type="button" role="tab" data-wallet-tab="info" onclick="switchWalletSection('info')">زانیاری جزدان</button><button type="button" role="tab" data-wallet-tab="routes" onclick="switchWalletSection('routes')">حمولە و ڕێگاکان</button></div><input type="hidden" id="walletId"><section data-wallet-section="info">
+    <div class="wallet-editor-tabs" role="tablist"><button type="button" role="tab" data-wallet-tab="info" onclick="switchWalletSection('info')">زانیاری جزدان</button><button type="button" role="tab" data-wallet-tab="routes" onclick="switchWalletSection('routes')">لێبڕین و ڕێگاکان</button></div><input type="hidden" id="walletId"><section data-wallet-section="info">
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px">
       <div id="walletImgPreview" style="width:58px;height:58px;border-radius:16px;background:var(--bg);border:1.5px dashed var(--b2);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;color:var(--mt);font-size:20px"><i class="fas fa-image"></i></div>
       <div style="flex:1;min-width:0">
@@ -1086,24 +1092,24 @@
         <input class="minp" type="number" step="0.0001" id="walletPrice" dir="ltr" placeholder="ئارەزوومەندانە">
       </div>
       <div>
-        <label class="modal-lbl">کرێ (Fee) — تەنها پیشاندان</label>
+        <label class="modal-lbl">لێبڕین (Fee) — تەنها پیشاندان</label>
         <input class="minp" type="number" step="0.0001" id="walletFee" dir="ltr" placeholder="ئارەزوومەندانە">
       </div>
     </div>
-    <label class="modal-lbl">جۆری کرێ</label>
+    <label class="modal-lbl">جۆری لێبڕین</label>
     <select class="msel" id="walletFeeType">
       <option value="percent">ڕێژەی سەدی (%)</option>
       <option value="flat">بڕی جێگیر (بە دینار)</option>
     </select>
-    <div class="fee-toggle-note"><i class="fas fa-circle-info" style="margin-left:4px"></i>ئەم دوو خانەیە تەنها بۆ پیشاندانن. حمولەی ڕاستەقینەی هەر گۆڕینەوەیەک لە بەشی خوارەوە («گۆڕینەوە و حمولە بەرامبەر هەر واڵێتێکی تر») دیاری دەکرێت.</div>
+    <div class="fee-toggle-note"><i class="fas fa-circle-info" style="margin-left:4px"></i>ئەم دوو خانەیە تەنها بۆ پیشاندانن. لێبڕینی ڕاستەقینە لە بەشی «لێبڕین و ڕێگاکان» دیاری دەکرێت.</div>
 
 </details>
     <div class="mswitch-row">
-      <span>دەتوانرێت لێی بنێردرێت (لە لیستی «لە»ی ناردندا دەردەکەوێت)</span>
+      <span>کڕیار دەتوانێت لەم جزدانەوە بنێرێت</span>
       <label class="mswitch"><input type="checkbox" id="walletCanSend" onchange="renderPairList()"><span class="track"></span></label>
     </div>
     <div class="mswitch-row">
-      <span>دەتوانرێت پارە بۆی وەربگیرێت (لە لیستی «وەرگرتن لە»دا دەردەکەوێت)</span>
+      <span>کڕیار دەتوانێت بۆ ئەم جزدانە بنێرێت</span>
       <label class="mswitch"><input type="checkbox" id="walletCanReceive" onchange="renderPairList()"><span class="track"></span></label>
     </div>
     <div class="mswitch-row">
@@ -1121,24 +1127,24 @@
     </div>
 
     </section><section data-wallet-section="routes" hidden><div class="pair-block">
-      <div class="pair-hdr"><i class="fas fa-right-left" style="color:#2563eb"></i> گۆڕینەوە و حمولە بەرامبەر هەر واڵێتێکی تر</div>
-      <div class="pair-sub">هەر ئاراستەیەک سەربەخۆیە: دەتوانیت «A ← B» بکەیتەوە و «B ← A» دابخەیت. ئەو ئاراستەیەی داخراوە، بەکارهێنەر بە هیچ شێوەیەک ناتوانێت بەکاری بهێنێت و لە لیستەکەیدا دەرناکەوێت.</div>
-      <div class="pair-tabs">
-        <div class="pair-tab on" data-ptab="out" onclick="switchPairTab('out')"><i class="fas fa-arrow-left"></i> ناردن بۆ <span class="cnt" id="pairCntOut">0</span></div>
-        <div class="pair-tab" data-ptab="in" onclick="switchPairTab('in')"><i class="fas fa-arrow-right"></i> وەرگرتن لە <span class="cnt" id="pairCntIn">0</span></div>
+      <div class="pair-hdr"><i class="fas fa-right-left" style="color:#2563eb"></i> <span id="pairTitle">لێبڕین و ڕێگاکان</span></div>
+      <div class="pair-sub">ئاراستەکە هەڵبژێرە؛ هەر ئاراستەیەک لێبڕینی خۆی هەیە. ئەو ڕێگایەی داخراوە، کڕیار نایبینێت و ناتوانێت بەکاری بهێنێت.</div>
+      <div class="pair-tabs" role="tablist" aria-label="ئاراستەی ناردن">
+        <button type="button" role="tab" aria-selected="true" class="pair-tab on" data-ptab="out" onclick="switchPairTab('out')"><i class="fas fa-arrow-up"></i><span class="pair-tab-t" id="pairDirOut"></span><span class="cnt" id="pairCntOut">0</span></button>
+        <button type="button" role="tab" aria-selected="false" class="pair-tab" data-ptab="in" onclick="switchPairTab('in')"><i class="fas fa-arrow-down"></i><span class="pair-tab-t" id="pairDirIn"></span><span class="cnt" id="pairCntIn">0</span></button>
       </div>
-      <details class="wallet-advanced"><summary>دانانی یەک حمولە بۆ هەموو ڕێگاکانی ئەم ئاراستەیە</summary><div class="pair-bulk">
-        <select class="msel" id="pairBulkType">
-          <option value="fee_percent">حمولە بە ڕێژە (%)</option>
-          <option value="fee_fixed">حمولەی جێگیر (د.ع)</option>
-          <option value="multiplier">مەزراپ (×)</option>
+      <details class="wallet-advanced"><summary>دانانی یەک لێبڕین بۆ هەمووی</summary><div class="fd-help"><b data-pair-dir></b>هەموو ڕێگاکانی ئەم ئاراستەیە هەمان لێبڕین وەردەگرن؛ ڕێگا داخراوەکانیش دەکرێنەوە.</div><div class="pair-bulk">
+        <select class="msel" id="pairBulkType" aria-label="جۆری لێبڕین">
+          <option value="fee_percent">لێبڕین بە ڕێژە (%)</option>
+          <option value="fee_fixed">لێبڕینی جێگیر (د.ع)</option>
+          <option value="multiplier">ڕێژەی گۆڕین (×)</option>
         </select>
-        <input class="minp" id="pairBulkValue" type="number" step="0.0001" dir="ltr" placeholder="بەها">
+        <input class="minp" id="pairBulkValue" type="number" step="0.0001" dir="ltr" aria-label="بڕی لێبڕین" placeholder="لێبڕین">
         <button type="button" class="act-btn dark" onclick="applyPairBulk()"><i class="fas fa-bolt"></i> بۆ هەمووی</button>
       </div>
       </details>
-      <details class="wallet-advanced"><summary>چەند بڕێک بۆ حمولە — بۆ هەموو ڕێگا کراوەکانی ئەم ئاراستەیە</summary><div class="pair-tier-bulk">
-        <small>هەر چەند بڕێک بە دوگمەی «زیادکردنی بڕێک» دابنێ: بۆ هەر بڕێک سنووری (تا چەند دینار) و ڕێژەی حمولەکەی دیاری بکە، بڕی کۆتایی «لە سەروو» هەموو بڕەکانی پێشووە. سنوورەکان و ڕێژەکان خۆت دەینووسیت. ئاراستەکە لە تابەکانی سەرەوە هەڵبژێرە («ناردن بۆ» یان «وەرگرتن لە»). حمولەی تاکی ڕێگاکان وەک خۆی دەمێنێتەوە و تەنها کاتێک بەکاردێت کە بڕەکان چالاک نەبن.</small>
+      <details class="wallet-advanced"><summary>دانانی لێبڕین بەپێی بڕ بۆ هەمووی</summary><div class="pair-tier-bulk">
+        <div class="fd-help"><b data-pair-dir></b>تەنها بۆ ڕێگا کراوەکانی ئەم ئاراستەیە. تا لێبڕین بەپێی بڕ چالاک بێت، لێبڕینە ئاساییەکەی ڕێگاکە بەکارناهێنرێت.</div>
         <div id="pairTierBulkRows"></div>
         <div class="pair-tier-actions">
           <button type="button" class="act-btn dark" onclick="applyPairTierBulk()"><i class="fas fa-layer-group"></i> جێبەجێکردن بۆ هەمووی</button>
@@ -1495,7 +1501,7 @@
   <script src="assets/js/exchange-payout-rounding.js?v=3"></script>
   <script src="assets/js/exchange-live.js?v=1"></script>
 <script src="assets/js/kyc-name.js?v=1"></script>
-<script src="assets/js/admin.js?v=48"></script>
+<script src="assets/js/admin.js?v=49"></script>
 <script src="assets/js/receipt-access.js?v=1"></script>
 <script src="assets/js/admin-contracts.js?v=2"></script>
   <script src="assets/js/exchange-staff.js?v=13"></script>
@@ -1508,6 +1514,6 @@
   <script src="assets/js/exchange-refund-report.js?v=3"></script>
   <script src="assets/js/exchange-insights.js?v=7"></script>
   <script src="assets/js/exchange-profit.js?v=5"></script><script src="assets/js/exchange-whatsapp-admin.js?v=5"></script><script src="assets/js/exchange-activity-admin.js?v=1"></script>
-<script src="assets/js/exchange-admin-workspace.js?v=3"></script><script src="assets/js/exchange-fee-tiers.js?v=1"></script><script src="assets/js/exchange-site-pause-admin.js?v=5"></script><script src="assets/js/exchange-banners-admin.js?v=1"></script><script src="assets/js/track.js?v=3"></script>
+<script src="assets/js/exchange-admin-workspace.js?v=4"></script><script src="assets/js/exchange-fee-tiers.js?v=2"></script><script src="assets/js/exchange-site-pause-admin.js?v=5"></script><script src="assets/js/exchange-banners-admin.js?v=1"></script><script src="assets/js/track.js?v=3"></script>
 </body>
 </html>
