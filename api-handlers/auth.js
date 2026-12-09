@@ -188,23 +188,9 @@ async function logAuthFailure(error, body, ctx) {
   } catch { /* logging must never change the answer the customer gets */ }
 }
 
-// One time only: the Wevlix key (and the code template, when this server has its own) move from
-// this server's environment into Supabase Vault, where the whatsapp function reads them. Server to
-// server, so the key passes through no person; the database never overwrites a saved one.
-let providerSeed = null;
-function seedWhatsAppProvider() {
-  if (!process.env.WEVLIX_API_KEY) return Promise.resolve(null);
-  providerSeed ||= rpc('ex_whatsapp_provider_seed', {
-    p_api_key: process.env.WEVLIX_API_KEY,
-    p_otp_template: process.env.WEVLIX_OTP_TEMPLATE_ID || null
-  }).catch(() => { providerSeed = null; return null; });
-  return providerSeed;
-}
-
 // Supabase issues the code (hashed, 5 minutes, send limits), sends it with Wevlix and records
 // what Wevlix answered; a code that could not be sent is cancelled there.
 async function sendWhatsAppCode(phone, purpose, ip) {
-  await seedWhatsAppProvider();
   const response = await fetch(WHATSAPP_CODE_URL, {
     method: 'POST',
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
@@ -576,7 +562,6 @@ const ACTION_SECTION = {
 };
 
 export default withSecurity(async (req, res, ctx) => {
-  await seedWhatsAppProvider();
   const body = await readJson(req, 8 * 1024);
   const action = Object.hasOwn(actions, body?.action) ? actions[body.action] : null;
   if (!action) return json(res, 400, { error: 'Unknown action', code: 'UNKNOWN_ACTION' });

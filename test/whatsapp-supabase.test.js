@@ -220,34 +220,6 @@ test('the queue: only with the worker key, and nothing claimed without the Wevli
   assert.equal(empty.errors[0].p_key, 'wa-provider-missing'); assert.equal(empty.errors[0].p_severity, 'critical');
 });
 
-test('templates: Meta status from Wevlix, and only a list that can be trusted is saved', async () => {
-  const list = [
-    { id: '85a354fb-07e4-4f83-a91b-8ceeb5740045', name: 'proxo_order_approved_v2', status: 'APPROVED', readiness: { canSend: true }, updatedAt: '2026-11-13' },
-    { id: 'eeb58bf2-02a9-4516-ab9b-a93af9659d74', name: 'proxo_order_rejected', status: 'APPROVED', readiness: { canSend: true } }
-  ];
-  const api = items => wevlix(call => call.url.endsWith('/v1/project') ? reply(200, { data: { id: 'proj-1', name: 'Proxo' } })
-    : call.url.endsWith('/v1/projects/proj-1/whatsapp-account/templates') ? reply(200, { data: items }) : reply(404, {}));
-  // a dry run says what came back, and saves nothing
-  const dry = database();
-  const [, d1] = await handleQueue({ body: { sync: true, dry: true }, key: 'worker-key', db: dry.db, fetchFn: api(list).fetchFn });
-  assert.deepEqual(d1.templates, { ok: true, dry: true, status: 200, keys: ['data'], data_keys: [], count: 2, item_keys: ['id', 'name', 'status', 'readiness', 'updatedAt'], readiness_keys: ['canSend'],
-    sample: [{ name: 'proxo_order_approved_v2', status: 'APPROVED', can_send: true }, { name: 'proxo_order_rejected', status: 'APPROVED', can_send: true }] });
-  assert.equal(dry.synced.length, 0); assert.equal(dry.log.includes('ex_wa_claim'), false);
-  // a real one saves the list, then sends what waits
-  const real = database({ queue: [order(1)] });
-  const [, r1] = await handleQueue({ body: { sync: true }, key: 'worker-key', db: real.db, fetchFn: api(list).fetchFn });
-  assert.deepEqual(real.synced, [list]); assert.deepEqual(r1.templates, { ok: true, count: 2, updated: 2 });
-  // an item without its id could switch templates off: nothing is saved, the admin log says so
-  const bad = database();
-  const [, b1] = await handleQueue({ body: { sync: true }, key: 'worker-key', db: bad.db, fetchFn: api([...list, { name: 'x' }]).fetchFn });
-  assert.equal(b1.templates.ok, false); assert.equal(bad.synced.length, 0);
-  assert.equal(bad.errors[0].p_key, 'wa-template-sync'); assert.equal(bad.errors[0].p_severity, 'warning');
-  // Wevlix refuses the project
-  const no = database();
-  const [, n1] = await handleQueue({ body: { sync: true }, key: 'worker-key', db: no.db, fetchFn: wevlix(() => reply(401, { message: 'Invalid API key' })).fetchFn });
-  assert.match(n1.templates.error, /Invalid API key/); assert.equal(no.synced.length, 0);
-});
-
 test('the migration: Vault, least privilege, n8n switched off, the worker every minute', () => {
   const sql = read('supabase/migrations/20261209190000_whatsapp_delivery_in_supabase.sql');
   for (const fn of ['ex_whatsapp_provider()', 'ex_whatsapp_provider_seed(text, text)', 'ex_auth_code_delivery(uuid, boolean, text, text)', 'ex_wa_key_ok(text)',
@@ -266,26 +238,10 @@ test('the migration: Vault, least privilege, n8n switched off, the worker every 
   assert.match(config, /\[functions\.whatsapp\]\nverify_jwt = false/);
 });
 
-test('the server copies the Wevlix key into Supabase once, server to server, and never sends it to the function', async () => {
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-test-key';
-  process.env.WEVLIX_API_KEY = 'wevlix-env-key';
-  process.env.WEVLIX_OTP_TEMPLATE_ID = TPL;
-  const { default: handler } = await import('../api-handlers/auth.js');
-  const seeds = [], other = [];
-  globalThis.fetch = async (url, options = {}) => {
-    const u = String(url), body = options.body ? JSON.parse(options.body) : {};
-    if (u.endsWith('/rpc/ex_whatsapp_provider_seed')) { seeds.push(body); return reply(200, { api_key_saved: seeds.length === 1 }); }
-    other.push(u + ' ' + (options.body || ''));
-    if (u.includes('/rpc/ex_ip_check')) return reply(200, [{ banned: false }]);
-    return reply(200, null);
-  };
-  const call = async payload => {
-    const res = { statusCode: 0, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(text) { this.body = text ? JSON.parse(text) : null; } };
-    await handler({ method: 'POST', url: '/api/auth', headers: { 'user-agent': 'test' }, body: payload, socket: { remoteAddress: '9.9.9.9' } }, res);
-    return res.statusCode;
-  };
-  assert.equal(await call({ action: 'nothing' }), 400);
-  assert.equal(await call({ action: 'nothing' }), 400);
-  assert.deepEqual(seeds, [{ p_api_key: 'wevlix-env-key', p_otp_template: TPL }], 'once per server instance');
-  assert.ok(other.every(line => !line.includes('wevlix-env-key')), 'the key goes nowhere else');
+test('the server keeps no Wevlix key: it only asks Supabase', () => {
+  const auth = read('api-handlers/auth.js');
+  assert.doesNotMatch(auth, /WEVLIX|wevlix\.com|x-api-key|ex_whatsapp_provider/);
+  assert.match(auth, /const WHATSAPP_CODE_URL = `\$\{SUPABASE_URL\}\/functions\/v1\/whatsapp\/code`;/);
+  const cleanup = read('supabase/migrations/20261209200000_whatsapp_key_copied.sql');
+  assert.match(cleanup, /drop function if exists public\.ex_whatsapp_provider_seed\(text, text\);/);
 });

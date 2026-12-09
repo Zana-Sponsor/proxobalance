@@ -142,9 +142,10 @@ export async function handleCode({ body, db, fetchFn }) {
 // it (ex_wa_report: sent, or back in the queue until its 5th try). A message that fails waits for
 // the next call, a minute later, so its tries are spread out. The same clientMessageId is used
 // until Wevlix answers no, so a message whose outcome was unknown is never sent twice.
-// { sync: true } also brings the templates' Meta status from Wevlix (ex_wa_sync_templates);
-// { sync: true, dry: true } only says what Wevlix returned, and changes nothing.
-export async function handleQueue({ body, key, db, fetchFn, clock = Date.now, budgetMs = 40000, batch = 5 }) {
+// The templates' Meta status (ex_whatsapp_templates) is not refreshed from here: Wevlix lists
+// templates only to a dashboard login, not to the project API key. A template Meta stops shows up
+// as failed messages in the panel's WhatsApp log, with Wevlix's reason.
+export async function handleQueue({ key, db, fetchFn, clock = Date.now, budgetMs = 40000, batch = 5 }) {
   const started = clock();
   const ok = await db.rpc('ex_wa_key_ok', { p_key: key });
   if (ok.error || ok.data !== true) return [401, { ok: false, code: 'FORBIDDEN' }];
@@ -163,10 +164,6 @@ export async function handleQueue({ body, key, db, fetchFn, clock = Date.now, bu
   }
 
   const out = { ok: true, claimed: 0, sent: 0, failed: 0 };
-  if (body?.sync) {
-    out.templates = await syncTemplates({ db, key, apiKey, fetchFn, dry: !!body.dry });
-    if (body.dry) return [200, out];
-  }
   while (clock() - started < budgetMs) {
     const claimed = await db.rpc('ex_wa_claim', { p_key: key, p_limit: batch });
     if (claimed.error) { out.ok = false; out.error = claimed.error.message; break; }
@@ -194,56 +191,4 @@ export async function handleQueue({ body, key, db, fetchFn, clock = Date.now, bu
     if (results.some(r => !r) || rows.length < batch) break;
   }
   return [200, out];
-}
-
-// GET /v1/project → the project id; GET /v1/projects/{id}/whatsapp-account/templates → the list.
-function listOf(result) {
-  for (const list of [result, result?.data, result?.items, result?.templates, result?.data?.items, result?.data?.templates]) {
-    if (Array.isArray(list)) return list;
-  }
-  return null;
-}
-async function wevlixGet(fetchFn, apiKey, path) {
-  try {
-    const response = await fetchFn(`${WEVLIX}${path}`, { headers: { 'x-api-key': apiKey }, signal: AbortSignal.timeout(15000) });
-    const text = await response.text().catch(() => '');
-    let result = null;
-    try { result = text ? JSON.parse(text) : null; } catch { result = text; }
-    return { status: response.status, ok: response.ok, result };
-  } catch (error) {
-    return { status: null, ok: false, result: null, error: String(error?.message || error).slice(0, 200) };
-  }
-}
-const keysOf = value => (value && typeof value === 'object' && !Array.isArray(value) ? Object.keys(value).slice(0, 30) : []);
-export async function syncTemplates({ db, key, apiKey, fetchFn, dry = false }) {
-  const fail = async (message, extra = {}) => {
-    if (!dry) {
-      await db.rpc('ex_error_log_upsert', {
-        p_key: 'wa-template-sync', p_source: 'whatsapp', p_severity: 'warning', p_operation: 'whatsapp_templates',
-        p_code: 'TEMPLATE_SYNC_FAILED', p_message: message, p_user: null, p_metadata: {}
-      });
-    }
-    return { ok: false, error: message, ...extra };
-  };
-  const project = await wevlixGet(fetchFn, apiKey, '/project');
-  const projectId = [project.result?.id, project.result?.data?.id, project.result?.project?.id, project.result?.data?.project?.id]
-    .find(v => typeof v === 'string' && v.trim());
-  if (!project.ok || !projectId) {
-    return fail(`Wevlix project: ${project.error || providerText(project.result) || `HTTP ${project.status}`}`,
-      dry ? { status: project.status, keys: keysOf(project.result), data_keys: keysOf(project.result?.data) } : {});
-  }
-  const listed = await wevlixGet(fetchFn, apiKey, `/projects/${encodeURIComponent(projectId)}/whatsapp-account/templates`);
-  const items = listOf(listed.result);
-  const shape = {
-    status: listed.status, keys: keysOf(listed.result), data_keys: keysOf(listed.result?.data), count: items?.length ?? null,
-    item_keys: keysOf(items?.[0]), readiness_keys: keysOf(items?.[0]?.readiness),
-    sample: (items || []).slice(0, 10).map(t => ({ name: t?.name, status: t?.status, can_send: t?.readiness?.canSend }))
-  };
-  // only a list in which every template has its id and name: anything else could switch templates off
-  const valid = listed.ok && Array.isArray(items) && items.every(t => t && UUID.test(String(t.id || '')) && typeof t.name === 'string' && t.name);
-  if (!valid) return fail(`Wevlix templates: ${listed.error || providerText(listed.result) || `HTTP ${listed.status}, an unexpected list`}`, dry ? shape : {});
-  if (dry) return { ok: true, dry: true, ...shape };
-  const synced = await db.rpc('ex_wa_sync_templates', { p_key: key, p_templates: items });
-  if (synced.error) return fail(`Saving the templates: ${synced.error.message}`);
-  return { ok: true, count: items.length, updated: synced.data?.updated ?? null };
 }

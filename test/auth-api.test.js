@@ -4,7 +4,6 @@ import test from 'node:test';
 // /api/auth against a fake Supabase (REST + Auth + the whatsapp edge function, run from its real
 // code in supabase/functions/whatsapp/core.js) and a fake Wevlix.
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-test-key';
-process.env.WEVLIX_API_KEY = 'wevlix-test-key';
 const { default: handler, normalizeIraqiPhone, phoneEmail } = await import('../api-handlers/auth.js');
 const { handleCode } = await import('../supabase/functions/whatsapp/core.js');
 
@@ -56,7 +55,6 @@ function backend() {
       return { ok: true, grant: null };
     },
     ex_whatsapp_provider: () => ({ api_key: db.noVaultKey ? null : 'wevlix-vault-key', otp_template_id: 'fcb360b0-6bee-499c-990b-8fc181dccfbd' }),
-    ex_whatsapp_provider_seed: args => { (db.seeds = db.seeds || []).push(args); return { api_key_saved: true }; },
     ex_auth_code_delivery: ({ p_id, p_ok, p_message_id, p_error }) => {
       const c = db.codes.find(x => x.id === p_id);
       if (!c || c.delivery) return { ok: false };

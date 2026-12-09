@@ -4,9 +4,9 @@
 //        Called by /api/auth (api-handlers/auth.js) with the service key. Issues a code in the
 //        database, sends it, records the outcome. Answers {ok, expires_at, already_sent} or
 //        {ok:false, code: LOCKED | TOO_MANY_CODES | WHATSAPP_FAILED | WHATSAPP_NOT_CONFIGURED}.
-//   POST /functions/v1/whatsapp/queue  {sync?, dry?}   header x-worker-key
-//        Called by the database (ex_wa_worker_poke): when a message is queued, every minute while
-//        any wait, and every few minutes with sync for the templates' Meta status.
+//   POST /functions/v1/whatsapp/queue  {}   header x-worker-key
+//        Called by the database (ex_wa_worker_poke): when a message is queued, and every minute
+//        while any wait. Sends them and reports each one.
 //
 // Platform JWT verification is off (supabase/config.toml): /code is allowed only to the service
 // role, because its first call (ex_whatsapp_provider) is; /queue only with a key whose sha256 is
@@ -72,7 +72,7 @@ Deno.serve(async (req: Request) => {
   if (path.endsWith('/whatsapp/queue')) {
     const key = (req.headers.get('x-worker-key') || '').trim();
     if (!key || key.length > 200 || !SERVICE_KEY) return json(401, { ok: false, code: 'FORBIDDEN' });
-    const [status, out] = await handleQueue({ body, key, db: database(SERVICE_KEY), fetchFn: fetch });
+    const [status, out] = await handleQueue({ key, db: database(SERVICE_KEY), fetchFn: fetch });
     return json(status, out);
   }
 
