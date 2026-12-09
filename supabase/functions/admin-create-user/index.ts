@@ -1,14 +1,15 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-// User creation remains server-side and is gated by a single-use n8n email OTP.
+// User creation remains server-side and is gated by a single-use e-mail code, issued hashed and
+// sent through Resend by supabase/functions/email.
 // Platform JWT verification stays off for CORS preflight; this function verifies
 // the caller's Supabase session and super-admin role itself on every operation.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const OTP_WEBHOOK = Deno.env.get("N8N_OTP_WEBHOOK") || "https://email.proxopages.com/webhook/otp_exchange";
+const EMAIL_CODE_URL = `${SUPABASE_URL}/functions/v1/email/code`;
 const OTP_PURPOSE = "signup";
 
 const CORS_HEADERS = {
@@ -76,44 +77,28 @@ Deno.serve(async (req: Request) => {
   });
 
   if (action === "request_otp") {
-    const { data: liveUntil, error: expiryErr } = await adminClient.rpc(
-      "ex_auth_email_code_expiry",
-      { p_email: email, p_purpose: OTP_PURPOSE },
-    );
-    if (expiryErr) {
-      console.error("admin_create_user_otp_expiry_lookup_failed");
-      return json({ error: "otp_service_unavailable" }, 503);
-    }
-    if (liveUntil) return json({ success: true, already_sent: true, expires_at: liveUntil });
-
+    // supabase/functions/email issues the hashed code, e-mails it through Resend and records it
     let response: Response;
     try {
-      response = await fetch(OTP_WEBHOOK, {
+      response = await fetch(EMAIL_CODE_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "request_otp", email, purpose: OTP_PURPOSE }),
-        signal: AbortSignal.timeout(15000),
+        headers: { apikey: SERVICE_ROLE_KEY, Authorization: `Bearer ${SERVICE_ROLE_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ email, purpose: OTP_PURPOSE }),
+        signal: AbortSignal.timeout(20000),
       });
     } catch {
-      console.warn("admin_create_user_otp_delivery_failed", { stage: "n8n_request" });
+      console.warn("admin_create_user_otp_delivery_failed", { stage: "email_request" });
       return json({ error: "otp_delivery_failed", message: "هەڵەی ناردنی کۆد" }, 502);
     }
     const result = await response.json().catch(() => ({}));
-    if (/CODE_STILL_VALID/.test(String(result?.message || ""))) {
-      const { data: expiry } = await adminClient.rpc("ex_auth_email_code_expiry", {
-        p_email: email, p_purpose: OTP_PURPOSE,
-      });
-      return json({ success: true, already_sent: true, expires_at: expiry || null });
+    if (response.ok && result?.ok) {
+      return json({ success: true, ...(result.already_sent ? { already_sent: true } : {}), expires_at: result.expires_at || null });
     }
-    if (!response.ok || result?.success === false) {
-      const tooMany = /TOO_MANY_CODES|rate.?limit/i.test(String(result?.message || ""));
-      console.warn("admin_create_user_otp_delivery_failed", { stage: "n8n_response", status: response.status });
-      return json({ error: tooMany ? "otp_rate_limited" : "otp_delivery_failed", message: tooMany ? "کۆدی زۆر داواکراوە؛ دواتر هەوڵ بدەوە" : "هەڵەی ناردنی کۆد" }, tooMany ? 429 : 502);
+    if (result?.code === "TOO_MANY_CODES" || result?.code === "LOCKED") {
+      return json({ error: "otp_rate_limited", message: "کۆدی زۆر داواکراوە؛ دواتر هەوڵ بدەوە" }, 429);
     }
-    const { data: expiresAt } = await adminClient.rpc("ex_auth_email_code_expiry", {
-      p_email: email, p_purpose: OTP_PURPOSE,
-    });
-    return json({ success: true, expires_at: expiresAt || null });
+    console.warn("admin_create_user_otp_delivery_failed", { stage: "email_response", status: response.status, code: result?.code || null });
+    return json({ error: "otp_delivery_failed", message: "هەڵەی ناردنی کۆد" }, 502);
   }
 
   const password = String(body.password || "");

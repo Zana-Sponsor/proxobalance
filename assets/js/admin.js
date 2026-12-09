@@ -526,7 +526,7 @@ const ERROR_TITLES={
   support_cases_load:'بارکردنی کەیسەکانی پشتگیری سەرنەکەوت',
   client_runtime:'هەڵەی JavaScript لە وێبگەڕی کڕیار'
 };
-const ERROR_WHEN_CODE={WHATSAPP_NOT_CONFIGURED:'ناردنی واتسئاپ ڕێکنەخراوە (کلیلی Wevlix لە Supabase نییە)'};
+const ERROR_WHEN_CODE={WHATSAPP_NOT_CONFIGURED:'ناردنی واتسئاپ ڕێکنەخراوە (کلیلی Wevlix لە Supabase نییە)',EMAIL_NOT_CONFIGURED:'ناردنی کۆدی ئیمەیڵ ڕێکنەخراوە (کلیلی Resend لە Supabase نییە)'};
 const ERROR_ACTIONS={signup_start:'خۆتۆمارکردن',login_start:'چوونەژوورەوە',reset_start:'وشەی نهێنیی لەبیرچوو',phone_change_start:'گۆڕینی ژمارە',email_change_start:'گۆڕینی ئیمەیڵ',signup_finish:'خۆتۆمارکردن',login_finish:'چوونەژوورەوە'};
 const ERROR_CATEGORIES={all:'هەموو',codes:'کۆدی دڵنیایی',whatsapp:'واتسئاپ و تێلێگرام',requests:'ناردنی داواکاری',server:'سێرڤەر',client:'وێبگەڕ'};
 function errorCategory(row){

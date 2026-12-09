@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.whatsapp]
 verify_jwt = false
+
+[functions.email]
+verify_jwt = false

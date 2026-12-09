@@ -6,6 +6,7 @@ import test from 'node:test';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-test-key';
 const { default: handler, normalizeIraqiPhone, phoneEmail } = await import('../api-handlers/auth.js');
 const { handleCode } = await import('../supabase/functions/whatsapp/core.js');
+const { handleEmailCode } = await import('../supabase/functions/email/core.js');
 
 function backend() {
   const db = { users: new Map(), passwords: new Map(), codes: [], locks: new Map(), devices: new Map(), sent: [], emailCodes: [], sessions: 0, tokens: new Map(), profiles: new Map(), events: [] };
@@ -77,6 +78,21 @@ function backend() {
       return { ok: true, phone: p_phone, changed_at: new Date().toISOString(), available_at: new Date(Date.now() + 30 * DAY).toISOString() };
     },
     ex_auth_email_code_expiry: () => db.liveEmail || null,
+    ex_email_provider: () => ({ api_key: db.noResendKey ? null : 'resend-vault-key', from: 'Proxo Balance <no-reply@proxobalance.app>' }),
+    ex_auth_email_code_issue: ({ p_email, p_purpose, p_ip }) => {
+      if (lock(`email:${p_email}`)) return { __error: 'LOCKED', details: lock(`email:${p_email}`) };
+      if (db.liveEmail) return { id: null, code: null, active: true, expires_at: db.liveEmail };
+      const c = { id: `e${db.emailCodes.length}`, email: p_email, purpose: p_purpose, ip: p_ip, code: '777777', used: false };
+      db.emailCodes.push(c);
+      return { id: c.id, code: c.code, active: false, expires_at: new Date(Date.now() + 600e3).toISOString() };
+    },
+    ex_auth_email_code_delivery: ({ p_id, p_ok, p_message_id, p_error }) => {
+      const c = db.emailCodes.find(x => x.id === p_id);
+      if (!c || c.delivery) return { ok: false };
+      c.delivery = p_ok ? { messageId: p_message_id } : { error: p_error };
+      if (!p_ok) c.used = true;
+      return { ok: true, cancelled: !p_ok };
+    },
     ex_auth_resolve: ({ p_identifier }) => {
       const id = String(p_identifier).toLowerCase(); let user = null;
       const byProfile = test => { const hit = [...db.profiles.entries()].find(([, p]) => test(p)); return hit ? db.users.get(hit[0]) : null; };
@@ -122,6 +138,23 @@ function backend() {
       const [status, out] = await handleCode({ body, db: edgeDb, fetchFn: globalThis.fetch });
       return reply(status, out);
     }
+    if (u.endsWith('/functions/v1/email/code')) {
+      (db.emailCalls = db.emailCalls || []).push({ headers: options.headers, body });
+      const key = String(options.headers?.Authorization || '').replace(/^Bearer /, '');
+      const edgeDb = { rpc: async (name, args) => {
+        if (key !== 'service-test-key') return { data: null, status: 401, error: { message: 'permission denied for function ' + name } };
+        const out = rpcs[name]?.(args);
+        if (out && out.__error) return { data: null, status: 400, error: { message: out.__error, details: out.details ?? null } };
+        return { data: out ?? null, status: 200, error: null };
+      } };
+      const [status, out] = await handleEmailCode({ body, db: edgeDb, fetchFn: globalThis.fetch });
+      return reply(status, out);
+    }
+    if (u === 'https://api.resend.com/emails') {
+      (db.mails = db.mails || []).push({ headers: options.headers, body });
+      if (db.resendDown) return reply(403, { statusCode: 403, name: 'validation_error', message: 'The proxobalance.app domain is not verified. Please, add and verify your domain on https://resend.com/domains' });
+      return reply(200, { id: 're-' + db.mails.length });
+    }
     if (u.includes('/rest/v1/rpc/')) {
       const name = u.split('/rpc/')[1];
       const out = rpcs[name]?.(body);
@@ -147,8 +180,6 @@ function backend() {
     }
     if (u.startsWith('https://api.wevlix.com/') && db.wevlixDown) return reply(400, { success: false, code: 'RECIPIENT_NOT_ON_WHATSAPP', message: 'The number is not a WhatsApp account' });
     if (u.startsWith('https://api.wevlix.com/')) { db.sent.push(body); (db.wevlixKeys = db.wevlixKeys || []).push(options.headers?.['x-api-key']); return reply(202, { success: true, data: { messageId: 'm1' } }); }
-    if (u.includes('webhook/otp_exchange') && db.n8nDown) return reply(500, { success: false, message: 'SMTP connection refused' });
-    if (u.includes('webhook/otp_exchange')) { db.emailCodes.push({ email: body.email, code: '777777' }); return reply(200, { success: true }); }
     if (u.includes('/auth/v1/admin/users')) {
       const id = 'u' + (db.users.size + 1); db.users.set(id, { id, email: body.email, password: body.password, meta: body.user_metadata });
       return reply(200, { id, email: body.email });
@@ -387,7 +418,7 @@ test('a new code only after the previous one expired (WhatsApp and e-mail)', asy
   db.codes.at(-1).expiresAt = Date.now() - 1;                             // the code expires
   const fresh = await call({ action: 'signup_start', phone: '07501239999', name: 'Test Person', password: 'longpassword' });
   assert.equal(fresh.already_sent, undefined); assert.equal(db.sent.length, sent + 1);
-  // e-mail: the live code's expiry comes from the database, n8n is not called again
+  // e-mail: the live code's expiry comes from the database, nothing is e-mailed again
   db.users.set('e7', { id: 'e7', email: 'seven@gmail.com', password: 'emailpass7' });
   db.liveEmail = new Date(Date.now() + 400e3).toISOString();
   const calls = db.emailCodes.length;
@@ -424,8 +455,8 @@ test('v51: a code that could not be sent is written to the admin error log, with
   assert.equal(again.status, 200); assert.equal(again.already_sent, undefined);
   assert.deepEqual(db.codes.at(-1).delivery, { messageId: 'm1' });
 
-  // the e-mail code: n8n refuses
-  db.n8nDown = true;
+  // the e-mail code: Resend refuses
+  db.resendDown = true;
   const reset = await call({ action: 'reset_start', identifier: 'someone@gmail.com' });
   assert.equal(reset.status, 404);                            // unknown address: not a failure, nothing logged
   const before = db.errorRows.length;
@@ -436,7 +467,10 @@ test('v51: a code that could not be sent is written to the admin error log, with
     assert.equal(db.errorRows.length, before + 1);
     assert.equal(r.operation, 'email_code');
     assert.equal(r.error_code, 'EMAIL_FAILED');
-    assert.match(r.message, /SMTP connection refused/);
+    assert.match(r.message, /validation_error — The proxobalance\.app domain is not verified/);
+    assert.equal(r.metadata.provider_status, '403');
+    assert.match(db.emailCodes.at(-1).delivery.error, /^403: validation_error/);   // cancelled in Supabase
+    assert.equal(db.emailCodes.at(-1).used, true);
     assert.equal(r.metadata.target, 'n•••@gmail.com');
   }
 });
@@ -518,4 +552,31 @@ test('the 24-hour block and the send limits still come from the database', async
   const locked = await call({ action: 'signup_start', phone: '07501110000', name: 'Lock Test', password: 'longpassword' });
   assert.equal(locked.status, 423); assert.equal(locked.code, 'LOCKED');
   assert.equal(db.sent.length, 0);
+});
+
+test('e-mail codes go through Supabase and Resend: this server never sees the code or the Resend key', async () => {
+  const { db, call } = backend();
+  db.users.set('e9', { id: 'e9', email: 'nine@gmail.com', password: 'emailpass9' });
+  const start = await call({ action: 'login_start', identifier: 'nine@gmail.com', password: 'emailpass9' });
+  assert.equal(start.status, 200, JSON.stringify(start)); assert.equal(start.channel, 'email'); assert.equal(start.target, 'n•••@gmail.com');
+  const edge = db.emailCalls.at(-1);
+  assert.deepEqual(edge.body, { email: 'nine@gmail.com', purpose: 'login', ip: '1.2.3.4' });
+  assert.equal(edge.headers.Authorization, 'Bearer service-test-key');
+  assert.doesNotMatch(JSON.stringify(edge), /resend|777777/i);
+  const mail = db.mails.at(-1);
+  assert.equal(mail.headers.Authorization, 'Bearer resend-vault-key');
+  assert.equal(mail.headers['Idempotency-Key'], 'email-code/' + db.emailCodes.at(-1).id);
+  assert.deepEqual(mail.body.to, ['nine@gmail.com']); assert.equal(mail.body.from, 'Proxo Balance <no-reply@proxobalance.app>');
+  assert.equal(mail.body.subject, 'کۆدی چوونەژوورەوە: 777777');
+  assert.deepEqual(db.emailCodes.at(-1).delivery, { messageId: 're-1' });
+  const done = await call({ action: 'login_finish', identifier: 'nine@gmail.com', password: 'emailpass9', code: '777777' });
+  assert.equal(done.status, 200);
+  // no Resend key yet: the customer is told, the admin log says why, no code is issued
+  db.noResendKey = true;
+  const codes = db.emailCodes.length;
+  const off = await call({ action: 'reset_start', identifier: 'nine@gmail.com' });
+  assert.equal(off.status, 503); assert.equal(off.code, 'EMAIL_NOT_CONFIGURED');
+  assert.equal(db.emailCodes.length, codes);
+  assert.equal(db.errorRows.at(-1).error_code, 'EMAIL_NOT_CONFIGURED');
+  assert.match(db.errorRows.at(-1).message, /resend_api_key/);
 });

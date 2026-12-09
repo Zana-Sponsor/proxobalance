@@ -14,14 +14,16 @@
 //   phone_change_finish {phone, code}      (signed in) → number saved and verified
 //   password_change     {current, password} (signed in) → new password, other devices
 //                                                         signed out, this one stays in
-//   email_change_start  {email, password}  (signed in) → code to the NEW Gmail address (n8n)
+//   email_change_start  {email, password}  (signed in) → code to the NEW Gmail address (e-mail)
 //   email_change_finish {email, code}      (signed in) → address saved and verified
 //
 // Every account can keep a verified number AND a verified Gmail address and sign in
 // with either one (ex_auth_resolve), so a lost SIM never locks anyone out.
 //
-// WhatsApp codes are issued, sent and recorded in Supabase (supabase/functions/whatsapp,
-// POST /functions/v1/whatsapp/code): this file never sees the code or the Wevlix key.
+// Codes are issued (hashed), sent and recorded in Supabase: WhatsApp codes by
+// supabase/functions/whatsapp (Wevlix), e-mail codes by supabase/functions/email (Resend).
+// This file never sees a code or a provider key; checking a code stays here (ex_auth_code_check,
+// ex_verify_otp).
 //
 // Number rules (supabase/migrations/20261115010000_account_name_phone_rules.sql):
 // once every 30 days, and a verified number belongs to one account only.
@@ -38,7 +40,7 @@ import { json, readJson, recordAppError, rpc, serviceFetch, withSecurity, config
 const SUPABASE_URL = config.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const WHATSAPP_CODE_URL = `${SUPABASE_URL}/functions/v1/whatsapp/code`;
-const EMAIL_OTP_WEBHOOK = process.env.N8N_OTP_WEBHOOK || 'https://email.proxopages.com/webhook/otp_exchange';
+const EMAIL_CODE_URL = `${SUPABASE_URL}/functions/v1/email/code`;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GMAIL_RE = /^[a-z0-9._%+-]+@gmail\.com$/;              // sign-in by e-mail: Gmail only
 
@@ -215,32 +217,32 @@ async function sendWhatsAppCode(phone, purpose, ip) {
       || (response ? `Supabase whatsapp function: HTTP ${response.status}${out?.code ? ` ${out.code}` : ''}` : 'The Supabase whatsapp function did not answer within 20 seconds')
   });
 }
-// When the live e-mail code for this address expires (null: none, or the database rule is not there yet).
-async function emailCodeExpiry(email, purpose) {
-  try { return (await rpc('ex_auth_email_code_expiry', { p_email: email, p_purpose: purpose })) || null; } catch { return null; }
-}
-async function sendEmailCode(email, purpose) {
-  const live = await emailCodeExpiry(email, purpose);
-  if (live) return { channel: 'email', target: maskEmail(email), expires_at: live, already_sent: true };
-  const response = await fetch(EMAIL_OTP_WEBHOOK, {
+// Supabase issues the e-mail code (hashed, 10 minutes, send limits), sends it with Resend and
+// records what Resend answered; a code that could not be sent is cancelled there.
+async function sendEmailCode(email, purpose, ip) {
+  const response = await fetch(EMAIL_CODE_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'request_otp', email, purpose }),
-    signal: AbortSignal.timeout(15000)
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, purpose, ip: ip || null }),
+    signal: AbortSignal.timeout(20000)
   }).catch(() => null);
-  const result = response ? await response.json().catch(() => ({})) : null;
-  if (!response?.ok || result?.success === false) {
-    // n8n saves the code before sending; the database refuses a second live code (CODE_STILL_VALID)
-    if (/CODE_STILL_VALID/.test(String(result?.message || ''))) {
-      return { channel: 'email', target: maskEmail(email), expires_at: await emailCodeExpiry(email, purpose), already_sent: true };
-    }
-    throw withLog(fail(502, 'EMAIL_FAILED', 'هەڵەی ناردنی کۆد'), {
-      operation: 'email_code', purpose, target: maskEmail(email),
-      provider_status: response ? response.status : 'no_response',
-      provider_message: providerText(result) || (response ? `HTTP ${response.status}` : 'n8n did not answer within 15 seconds')
-    });
+  const out = response ? await response.json().catch(() => null) : null;
+  if (response?.ok && out?.ok) {
+    return { channel: 'email', target: maskEmail(email), expires_at: out.expires_at || null, ...(out.already_sent ? { already_sent: true } : {}) };
   }
-  return { channel: 'email', target: maskEmail(email), expires_at: (await emailCodeExpiry(email, purpose)) || new Date(Date.now() + 600e3).toISOString() };
+  const log = { operation: 'email_code', purpose, target: maskEmail(email) };
+  if (out?.code === 'LOCKED') throw lockedError(out.locked_until || null);
+  if (out?.code === 'TOO_MANY_CODES') throw fail(429, 'TOO_MANY_CODES', 'کۆدی زۆر داواکراوە. تکایە 10 خولەکی تر هەوڵ بدەرەوە');
+  if (out?.code === 'EMAIL_NOT_CONFIGURED') {
+    throw withLog(fail(503, 'EMAIL_NOT_CONFIGURED', 'ناردنی کۆد بە ئیمەیڵ هێشتا ڕێکنەخراوە'),
+      { ...log, provider_message: out.provider_message || 'The Resend API key is not in Supabase' });
+  }
+  throw withLog(fail(502, 'EMAIL_FAILED', 'هەڵەی ناردنی کۆد'), {
+    ...log,
+    provider_status: out?.provider_status ?? (response ? response.status : 'no_response'),
+    provider_message: out?.provider_message
+      || (response ? `Supabase email function: HTTP ${response.status}${out?.code ? ` ${out.code}` : ''}` : 'The Supabase email function did not answer within 20 seconds')
+  });
 }
 
 async function checkPhoneCode(phone, purpose, code) {
@@ -329,7 +331,7 @@ async function assertPhoneChangeAllowed(userId, phone) {
 }
 const phoneTaken = phone => rpc('ex_account_phone_taken', { p_phone: localPhone(phone) });
 
-// The n8n e-mail workflow already proves new addresses with its "signup" code.
+// E-mail codes for a new address use the "signup" purpose (supabase/functions/email).
 const EMAIL_VERIFY_PURPOSE = 'signup';
 function requireGmail(value) {
   const email = String(value ?? '').trim().toLowerCase();
@@ -399,7 +401,7 @@ const actions = {
     }
     await dropSession(acct.session);
     // the code goes to what they typed: WhatsApp for a number, e-mail for an address
-    const sent = who.kind === 'phone' ? await sendWhatsAppCode(who.phone, 'login', context?.ip) : await sendEmailCode(who.email, 'login');
+    const sent = who.kind === 'phone' ? await sendWhatsAppCode(who.phone, 'login', context?.ip) : await sendEmailCode(who.email, 'login', context?.ip);
     return { ok: true, otp_required: true, ...sent };
   },
 
@@ -414,7 +416,7 @@ const actions = {
     return finishSignIn(req, who, acct, body.remember === true, acct.session);
   },
 
-  // Forgot password, by number (WhatsApp code) or by e-mail (n8n code), for every account.
+  // Forgot password, by number (WhatsApp code) or by e-mail (e-mail code), for every account.
   async reset_start(body, { context }) {
     const who = identify(body.identifier ?? body.phone);
     await assertNotLocked(who.key);
@@ -423,7 +425,7 @@ const actions = {
         ? fail(404, 'PHONE_UNKNOWN', 'هیچ هەژمارێک بەم ژمارەیە نییە')
         : fail(404, 'EMAIL_UNKNOWN', 'هیچ هەژمارێک بەم ئیمەیڵە نییە');
     }
-    const sent = who.kind === 'phone' ? await sendWhatsAppCode(who.phone, 'reset', context?.ip) : await sendEmailCode(who.email, 'reset_password');
+    const sent = who.kind === 'phone' ? await sendWhatsAppCode(who.phone, 'reset', context?.ip) : await sendEmailCode(who.email, 'reset_password', context?.ip);
     return { ok: true, otp_required: true, ...sent };
   },
 
@@ -499,13 +501,13 @@ const actions = {
     };
   },
 
-  // ── profile: e-mail (code to the NEW address, sent by n8n) ──────
-  async email_change_start(body, { user }) {
+  // ── profile: e-mail (code to the NEW address, sent through Resend) ──────
+  async email_change_start(body, { user, context }) {
     const account = accountOf(user);
     const email = requireGmail(body.email);
     await assertEmailChangeAllowed(account.id, email);
     await confirmAccountPassword(account, String(body.password ?? ''));
-    return { ok: true, otp_required: true, ...(await sendEmailCode(email, EMAIL_VERIFY_PURPOSE)) };
+    return { ok: true, otp_required: true, ...(await sendEmailCode(email, EMAIL_VERIFY_PURPOSE, context?.ip)) };
   },
 
   async email_change_finish(body, { user }) {
@@ -582,7 +584,7 @@ export default withSecurity(async (req, res, ctx) => {
         meta: { action: actionName, purpose: purposes[actionName] || null }
       });
     }
-    const known = ['WHATSAPP_FAILED', 'WHATSAPP_NOT_CONFIGURED', 'EMAIL_FAILED', 'SESSION_FAILED', 'SIGNUP_FAILED', 'PHONE_CHANGE_FAILED', 'PASSWORD_CHANGE_FAILED', 'EMAIL_CHANGE_FAILED'].includes(error.code);
+    const known = ['WHATSAPP_FAILED', 'WHATSAPP_NOT_CONFIGURED', 'EMAIL_FAILED', 'EMAIL_NOT_CONFIGURED', 'SESSION_FAILED', 'SIGNUP_FAILED', 'PHONE_CHANGE_FAILED', 'PASSWORD_CHANGE_FAILED', 'EMAIL_CHANGE_FAILED'].includes(error.code);
     // these never reach the generic 5xx logger below, so they are written here
     if (known) await logAuthFailure(error, body, ctx);
     if (error.code && error.status && error.status < 500 || known) {
