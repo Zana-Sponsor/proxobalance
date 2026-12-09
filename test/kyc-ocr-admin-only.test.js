@@ -80,7 +80,7 @@ test('admin review compares submitted and extracted dates and keeps approval/rej
   assert.match(admin, /kyc-ocr-card-grid/);
   assert.match(adminDetailsCss, /\.kyc-ocr-card-grid/);
   assert.match(adminHtml, /assets\/js\/kyc-name\.js\?v=1/);
-  assert.match(adminHtml, /admin\.js\?v=49/);
+  assert.match(adminHtml, /admin\.js\?v=50/);
 });
 
 test('OCR remains private; customer draft RPCs are owner-scoped and storage uploads are draft-aware', () => {

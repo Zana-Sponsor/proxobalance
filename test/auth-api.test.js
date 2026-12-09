@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-// /api/auth against a fake Supabase (REST + Auth) and a fake Wevlix.
+// /api/auth against a fake Supabase (REST + Auth + the whatsapp edge function, run from its real
+// code in supabase/functions/whatsapp/core.js) and a fake Wevlix.
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-test-key';
 process.env.WEVLIX_API_KEY = 'wevlix-test-key';
 const { default: handler, normalizeIraqiPhone, phoneEmail } = await import('../api-handlers/auth.js');
+const { handleCode } = await import('../supabase/functions/whatsapp/core.js');
 
 function backend() {
   const db = { users: new Map(), passwords: new Map(), codes: [], locks: new Map(), devices: new Map(), sent: [], emailCodes: [], sessions: 0, tokens: new Map(), profiles: new Map(), events: [] };
@@ -52,6 +54,15 @@ function backend() {
       c.used = true;
       if (p_purpose === 'reset') { c.grant = 'grant-' + c.id; return { ok: true, grant: c.grant }; }
       return { ok: true, grant: null };
+    },
+    ex_whatsapp_provider: () => ({ api_key: db.noVaultKey ? null : 'wevlix-vault-key', otp_template_id: 'fcb360b0-6bee-499c-990b-8fc181dccfbd' }),
+    ex_whatsapp_provider_seed: args => { (db.seeds = db.seeds || []).push(args); return { api_key_saved: true }; },
+    ex_auth_code_delivery: ({ p_id, p_ok, p_message_id, p_error }) => {
+      const c = db.codes.find(x => x.id === p_id);
+      if (!c || c.delivery) return { ok: false };
+      c.delivery = p_ok ? { messageId: p_message_id } : { error: p_error };
+      if (!p_ok) c.used = true;                              // a code that was not sent is cancelled
+      return { ok: true, cancelled: !p_ok };
     },
     ex_auth_reset_grant_use: ({ p_phone, p_grant }) => { const c = db.codes.find(x => x.phone === p_phone && x.grant && x.grant === p_grant); if (!c) return false; c.grant = null; return true; },
     ex_auth_password_set: ({ p_user, p_password }) => { db.passwords.set(p_user, p_password); return null; },
@@ -101,6 +112,18 @@ function backend() {
 
   globalThis.fetch = async (url, options = {}) => {
     const u = String(url); const body = options.body ? JSON.parse(options.body) : {};
+    if (u.endsWith('/functions/v1/whatsapp/code')) {
+      (db.edgeCalls = db.edgeCalls || []).push({ headers: options.headers, body });
+      const key = String(options.headers?.Authorization || '').replace(/^Bearer /, '');
+      const edgeDb = { rpc: async (name, args) => {
+        if (key !== 'service-test-key') return { data: null, status: 401, error: { message: 'permission denied for function ' + name } };
+        const out = rpcs[name]?.(args);
+        if (out && out.__error) return { data: null, status: 400, error: { message: out.__error, details: out.details ?? null } };
+        return { data: out ?? null, status: 200, error: null };
+      } };
+      const [status, out] = await handleCode({ body, db: edgeDb, fetchFn: globalThis.fetch });
+      return reply(status, out);
+    }
     if (u.includes('/rest/v1/rpc/')) {
       const name = u.split('/rpc/')[1];
       const out = rpcs[name]?.(body);
@@ -125,7 +148,7 @@ function backend() {
       return reply(200, { id: user.id, email: user.email });
     }
     if (u.startsWith('https://api.wevlix.com/') && db.wevlixDown) return reply(400, { success: false, code: 'RECIPIENT_NOT_ON_WHATSAPP', message: 'The number is not a WhatsApp account' });
-    if (u.startsWith('https://api.wevlix.com/')) { db.sent.push(body); return reply(200, { success: true, data: { messageId: 'm1' } }); }
+    if (u.startsWith('https://api.wevlix.com/')) { db.sent.push(body); (db.wevlixKeys = db.wevlixKeys || []).push(options.headers?.['x-api-key']); return reply(202, { success: true, data: { messageId: 'm1' } }); }
     if (u.includes('webhook/otp_exchange') && db.n8nDown) return reply(500, { success: false, message: 'SMTP connection refused' });
     if (u.includes('webhook/otp_exchange')) { db.emailCodes.push({ email: body.email, code: '777777' }); return reply(200, { success: true }); }
     if (u.includes('/auth/v1/admin/users')) {
@@ -396,6 +419,12 @@ test('v51: a code that could not be sent is written to the admin error log, with
   assert.equal(row.metadata.target, '0750•••4567');           // never the full number
   assert.equal(row.metadata.provider_status, '400');
   assert.doesNotMatch(JSON.stringify(row), /07501234567|\+9647501234567|longpassword/);
+  // the code that was not sent is cancelled in Supabase: asking again sends a new one at once
+  assert.match(db.codes.at(-1).delivery.error, /^400: RECIPIENT_NOT_ON_WHATSAPP/);
+  db.wevlixDown = false;
+  const again = await call({ action: 'login_start', identifier: '07501234567', password: 'longpassword' });
+  assert.equal(again.status, 200); assert.equal(again.already_sent, undefined);
+  assert.deepEqual(db.codes.at(-1).delivery, { messageId: 'm1' });
 
   // the e-mail code: n8n refuses
   db.n8nDown = true;
@@ -464,4 +493,31 @@ test('failed OTP attempts are logged without destination phone or submitted code
   const events = JSON.stringify(db.events);
   assert.match(events, /otp_verification_failed/);
   assert.doesNotMatch(events, /07509990004|\+9647509990004|000009/);
+});
+
+test('WhatsApp codes go through Supabase: this server never sees the code or uses the Wevlix key', async () => {
+  const { db, call } = backend();
+  const start = await call({ action: 'signup_start', phone: '07701239876', name: 'Dana Aziz', password: 'longpassword' });
+  assert.equal(start.status, 200); assert.equal(start.channel, 'whatsapp');
+  const edge = db.edgeCalls.at(-1);
+  assert.deepEqual(edge.body, { phone: '+9647701239876', purpose: 'signup', ip: '1.2.3.4' });
+  assert.equal(edge.headers.Authorization, 'Bearer service-test-key');
+  assert.doesNotMatch(JSON.stringify(edge), /wevlix/i);
+  assert.deepEqual(db.wevlixKeys, ['wevlix-vault-key']);              // the key Supabase keeps, not this server's
+  assert.equal(db.sent[0].clientMessageId, 'otp_' + db.codes.at(-1).id);
+  assert.deepEqual(db.codes.at(-1).delivery, { messageId: 'm1' });
+  // no key in Supabase yet: the customer is told, the admin log says why, no code is issued
+  db.noVaultKey = true;
+  const codes = db.codes.length;
+  const off = await call({ action: 'signup_start', phone: '07701230000', name: 'Dana Aziz', password: 'longpassword' });
+  assert.equal(off.status, 503); assert.equal(off.code, 'WHATSAPP_NOT_CONFIGURED');
+  assert.equal(db.codes.length, codes);
+  assert.match(db.errorRows.at(-1).message, /not in Supabase Vault/);
+});
+test('the 24-hour block and the send limits still come from the database', async () => {
+  const { db, call } = backend();
+  db.locks.set('phone:+9647501110000', { failures: 0, until: Date.now() + 3600e3 });
+  const locked = await call({ action: 'signup_start', phone: '07501110000', name: 'Lock Test', password: 'longpassword' });
+  assert.equal(locked.status, 423); assert.equal(locked.code, 'LOCKED');
+  assert.equal(db.sent.length, 0);
 });

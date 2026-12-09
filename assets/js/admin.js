@@ -501,13 +501,14 @@ let _errorPoll=null;
 let _lastErrorCount=null, _lastErrorTotal=null;
 
 // What each row means, in plain words. operation / code come from the API
-// (auth.js, admin.js, notify-order.js), the database (WhatsApp worker) and
+// (auth.js, admin.js, notify-order.js), the database and the whatsapp edge function, and
 // the customer app (reportAppError).
 const ERROR_TITLES={
   whatsapp_code:'کۆدی دڵنیایی بە واتسئاپ نەنێردرا',
   email_code:'کۆدی دڵنیایی بە ئیمەیڵ نەنێردرا',
   whatsapp_notification:'ئاگاداری واتسئاپی داواکاری نەگەیشتە کڕیار',
-  whatsapp_queue:'نامەکانی واتسئاپ لە نۆبەدا ماونەتەوە (n8n نایاننێرێت)',
+  whatsapp_queue:'نامەکانی واتسئاپ لە نۆبەدا ماونەتەوە و نانێردرێن',
+  whatsapp_templates:'دۆخی قاڵبەکانی واتسئاپ لە Wevlix نەهێنرا',
   telegram_notify:'ئاگاداری داواکاری نوێ بۆ تێلێگرام نەنێردرا',
   auth_session:'چوونەژوورەوە لە سێرڤەردا سەرکەوتوو نەبوو',
   auth_signup:'دروستکردنی هەژمار سەرکەوتوو نەبوو',
@@ -525,7 +526,7 @@ const ERROR_TITLES={
   support_cases_load:'بارکردنی کەیسەکانی پشتگیری سەرنەکەوت',
   client_runtime:'هەڵەی JavaScript لە وێبگەڕی کڕیار'
 };
-const ERROR_WHEN_CODE={WHATSAPP_NOT_CONFIGURED:'ناردنی کۆدی واتسئاپ ڕێکنەخراوە (کلیلی Wevlix نییە)'};
+const ERROR_WHEN_CODE={WHATSAPP_NOT_CONFIGURED:'ناردنی واتسئاپ ڕێکنەخراوە (کلیلی Wevlix لە Supabase نییە)'};
 const ERROR_ACTIONS={signup_start:'خۆتۆمارکردن',login_start:'چوونەژوورەوە',reset_start:'وشەی نهێنیی لەبیرچوو',phone_change_start:'گۆڕینی ژمارە',email_change_start:'گۆڕینی ئیمەیڵ',signup_finish:'خۆتۆمارکردن',login_finish:'چوونەژوورەوە'};
 const ERROR_CATEGORIES={all:'هەموو',codes:'کۆدی دڵنیایی',whatsapp:'واتسئاپ و تێلێگرام',requests:'ناردنی داواکاری',server:'سێرڤەر',client:'وێبگەڕ'};
 function errorCategory(row){
@@ -544,10 +545,10 @@ function errorTitle(row){
   if(row.source==='server') return 'هەڵەی سێرڤەر: '+op;
   return op||'هەڵە';
 }
-function errorSourceLabel(source){ return source==='server'?'سێرڤەر':source==='whatsapp'?'واتسئاپ (n8n)':'وێبگەڕی کڕیار'; }
+function errorSourceLabel(source){ return source==='server'?'سێرڤەر':source==='whatsapp'?'واتسئاپ (Wevlix)':'وێبگەڕی کڕیار'; }
 function errorSeverityLabel(severity){ return severity==='critical'?'گرنگ':severity==='warning'?'ئاگاداری':'هەڵە'; }
 function errorWhen(value){ return value?fmtDateTime(value):'—'; }
-// Wevlix / n8n answers arrive as JSON text: show the readable part
+// Wevlix answers arrive as JSON text: show the readable part
 function errorReason(row){
   const raw=String(row.message||'');
   try{

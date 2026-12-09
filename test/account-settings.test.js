@@ -68,7 +68,10 @@ test('v44: plain Kurdish labels, no explanations, and a new code only after the 
   assert.doesNotMatch(html, /ئیمەیڵی Gmail|example@gmail\.com|class="acx-hint"|class="auth-hint"|class="wa-hint"|Spam/);
   assert.doesNotMatch(app, /تەنها ئیمەیڵی Gmail|7XX XXX XXXX|07XX XXX XXXX/);
   assert.match(app, /startOtpTimer\(pxSecondsLeft\(expiresAt,channel==='whatsapp'\?300:600\)\)/);
-  assert.match(auth, /if \(issued\?\.active\) return \{ channel: 'whatsapp'/);
+  // the rule moved with the sending into supabase/functions/whatsapp; the server passes it on
+  const edge = readFileSync(new URL('../supabase/functions/whatsapp/core.js', import.meta.url), 'utf8');
+  assert.match(edge, /if \(row\.active\) return \[200, \{ ok: true, already_sent: true/);
+  assert.match(auth, /\.\.\.\(out\.already_sent \? \{ already_sent: true \} : \{\}\)/);
   assert.match(sql44, /message = 'CODE_STILL_VALID'/);
   assert.match(sql44, /before insert on public\.ex_otp_codes/);
 });

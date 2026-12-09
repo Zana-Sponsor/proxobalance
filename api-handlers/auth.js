@@ -20,6 +20,9 @@
 // Every account can keep a verified number AND a verified Gmail address and sign in
 // with either one (ex_auth_resolve), so a lost SIM never locks anyone out.
 //
+// WhatsApp codes are issued, sent and recorded in Supabase (supabase/functions/whatsapp,
+// POST /functions/v1/whatsapp/code): this file never sees the code or the Wevlix key.
+//
 // Number rules (supabase/migrations/20261115010000_account_name_phone_rules.sql):
 // once every 30 days, and a verified number belongs to one account only.
 //
@@ -34,8 +37,7 @@ import { json, readJson, recordAppError, rpc, serviceFetch, withSecurity, config
 
 const SUPABASE_URL = config.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-const WEVLIX_URL = 'https://api.wevlix.com/v1/messages/template';
-const OTP_TEMPLATE_ID = process.env.WEVLIX_OTP_TEMPLATE_ID || 'fcb360b0-6bee-499c-990b-8fc181dccfbd'; // proxo_otp
+const WHATSAPP_CODE_URL = `${SUPABASE_URL}/functions/v1/whatsapp/code`;
 const EMAIL_OTP_WEBHOOK = process.env.N8N_OTP_WEBHOOK || 'https://email.proxopages.com/webhook/otp_exchange';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GMAIL_RE = /^[a-z0-9._%+-]+@gmail\.com$/;              // sign-in by e-mail: Gmail only
@@ -186,44 +188,46 @@ async function logAuthFailure(error, body, ctx) {
   } catch { /* logging must never change the answer the customer gets */ }
 }
 
+// One time only: the Wevlix key (and the code template, when this server has its own) move from
+// this server's environment into Supabase Vault, where the whatsapp function reads them. Server to
+// server, so the key passes through no person; the database never overwrites a saved one.
+let providerSeed = null;
+function seedWhatsAppProvider() {
+  if (!process.env.WEVLIX_API_KEY) return Promise.resolve(null);
+  providerSeed ||= rpc('ex_whatsapp_provider_seed', {
+    p_api_key: process.env.WEVLIX_API_KEY,
+    p_otp_template: process.env.WEVLIX_OTP_TEMPLATE_ID || null
+  }).catch(() => { providerSeed = null; return null; });
+  return providerSeed;
+}
+
+// Supabase issues the code (hashed, 5 minutes, send limits), sends it with Wevlix and records
+// what Wevlix answered; a code that could not be sent is cancelled there.
 async function sendWhatsAppCode(phone, purpose, ip) {
-  if (!process.env.WEVLIX_API_KEY) {
-    throw withLog(fail(503, 'WHATSAPP_NOT_CONFIGURED', 'ناردنی کۆدی واتساپ هێشتا ڕێکنەخراوە'),
-      { operation: 'whatsapp_code', purpose, target: maskPhone(phone), provider_message: 'WEVLIX_API_KEY is not set' });
-  }
-  let issued;
-  try {
-    issued = await rpc('ex_auth_code_issue', { p_phone: phone, p_purpose: purpose, p_ip: ip || null });
-  } catch (error) {
-    if (error.message === 'LOCKED') throw lockedError(error.details?.details || null);
-    if (error.message === 'TOO_MANY_CODES') throw fail(429, 'TOO_MANY_CODES', 'کۆدی زۆر داواکراوە. تکایە 10 خولەکی تر هەوڵ بدەرەوە');
-    throw error;
-  }
-  // the previous code is still valid: nothing new is sent until it expires
-  if (issued?.active) return { channel: 'whatsapp', target: maskPhone(phone), expires_at: issued.expires_at || null, already_sent: true };
-  const response = await fetch(WEVLIX_URL, {
+  await seedWhatsAppProvider();
+  const response = await fetch(WHATSAPP_CODE_URL, {
     method: 'POST',
-    headers: { 'x-api-key': process.env.WEVLIX_API_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      to: phone,
-      templateId: OTP_TEMPLATE_ID,
-      clientMessageId: `otp_${issued.id}`,
-      components: [
-        { type: 'body', parameters: [{ type: 'text', text: issued.code }] },
-        { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: issued.code }] }
-      ]
-    }),
-    signal: AbortSignal.timeout(15000)
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone, purpose, ip: ip || null }),
+    signal: AbortSignal.timeout(20000)
   }).catch(() => null);
-  const result = response ? await response.json().catch(() => null) : null;
-  if (!response?.ok || result?.success === false) {
-    throw withLog(fail(502, 'WHATSAPP_FAILED', 'نەتوانرا کۆد بنێردرێت بۆ واتساپ. دڵنیابە کە ژمارەکە واتساپی هەیە'), {
-      operation: 'whatsapp_code', purpose, target: maskPhone(phone),
-      provider_status: response ? response.status : 'no_response',
-      provider_message: providerText(result) || (response ? `HTTP ${response.status}` : 'Wevlix did not answer within 15 seconds')
-    });
+  const out = response ? await response.json().catch(() => null) : null;
+  if (response?.ok && out?.ok) {
+    return { channel: 'whatsapp', target: maskPhone(phone), expires_at: out.expires_at || null, ...(out.already_sent ? { already_sent: true } : {}) };
   }
-  return { channel: 'whatsapp', target: maskPhone(phone), expires_at: issued.expires_at || null };
+  const log = { operation: 'whatsapp_code', purpose, target: maskPhone(phone) };
+  if (out?.code === 'LOCKED') throw lockedError(out.locked_until || null);
+  if (out?.code === 'TOO_MANY_CODES') throw fail(429, 'TOO_MANY_CODES', 'کۆدی زۆر داواکراوە. تکایە 10 خولەکی تر هەوڵ بدەرەوە');
+  if (out?.code === 'WHATSAPP_NOT_CONFIGURED') {
+    throw withLog(fail(503, 'WHATSAPP_NOT_CONFIGURED', 'ناردنی کۆدی واتساپ هێشتا ڕێکنەخراوە'),
+      { ...log, provider_message: out.provider_message || 'The Wevlix API key is not in Supabase' });
+  }
+  throw withLog(fail(502, 'WHATSAPP_FAILED', 'نەتوانرا کۆد بنێردرێت بۆ واتساپ. دڵنیابە کە ژمارەکە واتساپی هەیە'), {
+    ...log,
+    provider_status: out?.provider_status ?? (response ? response.status : 'no_response'),
+    provider_message: out?.provider_message
+      || (response ? `Supabase whatsapp function: HTTP ${response.status}${out?.code ? ` ${out.code}` : ''}` : 'The Supabase whatsapp function did not answer within 20 seconds')
+  });
 }
 // When the live e-mail code for this address expires (null: none, or the database rule is not there yet).
 async function emailCodeExpiry(email, purpose) {
@@ -572,6 +576,7 @@ const ACTION_SECTION = {
 };
 
 export default withSecurity(async (req, res, ctx) => {
+  await seedWhatsAppProvider();
   const body = await readJson(req, 8 * 1024);
   const action = Object.hasOwn(actions, body?.action) ? actions[body.action] : null;
   if (!action) return json(res, 400, { error: 'Unknown action', code: 'UNKNOWN_ACTION' });

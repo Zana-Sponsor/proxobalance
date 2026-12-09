@@ -1,5 +1,5 @@
 // Admin: WhatsApp order-approved notifications — totals, log and manual retry.
-// Data comes from Supabase RPCs (ex_admin_whatsapp_stats / _log / _retry); n8n does the sending.
+// Data comes from Supabase RPCs (ex_admin_whatsapp_stats / _log / _retry); the whatsapp edge function in Supabase sends them.
 (function(){
   'use strict';
   let rows = [], filter = 'all', searchTimer = null, pollTimer = null, busy = false;
